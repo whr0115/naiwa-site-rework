@@ -1,0 +1,16 @@
+{
+  "tint": 0,
+  "eyes": false,
+  "byColor": true,
+  "food": [
+    "food-1.png",
+    "food-2.png",
+    "food-3.png"
+  ],
+  "body": [
+    "body-1.png",
+    "body-2.png",
+    "body-3.png"
+  ],
+  "head": []
+}

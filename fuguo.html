@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1410">
+<title>陈富国行动 · 中学英语单词</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#0b1410; --bg2:#101d17; --panel:#12211a; --line:#2b4a38;
+  --green:#8effac; --green2:#4fd486; --text:#eaf5ec; --dim:#9bb3a3;
+  --orange:#ffb26b; --red:#ff8f80; --gold:#ffd96e;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%}
+body{background-image:radial-gradient(ellipse at 12% 0%,#1b3a2a88,transparent 55%),
+  radial-gradient(ellipse at 88% 100%,#1a352688,transparent 55%);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- 片头 011.mp4（根目录，32 秒） ---------- */
+#intro{position:fixed;inset:0;z-index:80;background:#000;display:grid;place-items:center}
+#intro video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#intro .ibtn{position:absolute;z-index:2;background:#0c1712dd;border:1px solid #2b4a38;
+  color:#8effac;border-radius:9px;padding:10px 18px;font-weight:800;min-height:44px;font-size:14px}
+#intro .skip{right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+#intro .snd{right:calc(env(safe-area-inset-right,0px) + 16px);top:calc(env(safe-area-inset-top,0px) + 16px)}
+#intro .cnt{position:absolute;z-index:2;left:calc(env(safe-area-inset-left,0px) + 16px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 18px);color:#cfe8d6;font:12px monospace;
+  background:#0c1712dd;padding:9px 13px;border-radius:8px}
+
+/* ---------- 封面 ---------- */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  background:#0c1712 url("./fuguo/img/cover.jpg") center/cover no-repeat}
+#splash::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#07110dbb 100%)}
+.splash-in{position:relative;z-index:1;text-align:center;padding:24px;max-width:640px}
+.splash-in h1{font-size:clamp(34px,8vw,64px);letter-spacing:.06em;margin:0 0 8px;
+  font-weight:900;text-shadow:0 4px 24px #000a}
+.splash-in .sub{color:#cfe8d6;font-size:clamp(13px,2.6vw,17px);line-height:1.9;margin:0 0 24px}
+.splash-in .keys{font-size:12px;color:#a8c6b2;line-height:2;margin-top:20px}
+.btn{background:var(--green);color:#082113;border:1px solid #b6ffcb;border-radius:10px;
+  padding:12px 22px;font-weight:800;letter-spacing:.04em;min-height:46px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#16281e;color:var(--green);border:1px solid var(--line)}
+.btn.sm{padding:8px 14px;min-height:38px;font-size:13px}
+.btn.warn{background:#3a2418;color:var(--orange);border-color:#6b452c}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:#0c1712f2;border-bottom:1px solid var(--line);
+  backdrop-filter:blur(8px);padding:calc(var(--safe-t) + 8px) 14px 8px}
+.topbar-in{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:18px;letter-spacing:.05em;white-space:nowrap}
+.brand svg{width:26px;height:26px;flex:none}
+.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.nav button{background:none;border:0;color:var(--dim);padding:8px 11px;border-radius:8px;
+  font-size:14px;white-space:nowrap;min-height:40px}
+.nav button:hover,.nav button.on{background:#1b3326;color:var(--green)}
+.topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{background:#16281e;border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip b{color:var(--gold)}
+.iconbtn{background:#16281e;border:1px solid var(--line);border-radius:9px;
+  width:40px;height:40px;font-size:16px;line-height:1}
+
+/* ---------- 布局 ---------- */
+main{max-width:1500px;margin:0 auto;padding:18px 14px calc(40px + var(--safe-b))}
+.view{animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:linear-gradient(160deg,#14251c,#101c16);border:1px solid var(--line);
+  border-radius:14px;padding:18px;min-width:0}
+.card h2{margin:0 0 6px;font-size:19px;letter-spacing:.03em}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--green)}
+.muted{color:var(--dim);font-size:13px;line-height:1.8}
+.big{font-size:clamp(28px,5vw,42px);font-weight:900;color:var(--green);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.hero{background:linear-gradient(120deg,#173326,#10201a 70%);border-left:3px solid var(--green)}
+
+/* 表单 */
+label.f{display:block;font-size:13px;color:var(--dim);margin:12px 0 6px}
+select,input[type=text],input[type=number],textarea{width:100%;background:#0d1a13;border:1px solid var(--line);
+  border-radius:9px;padding:11px 12px;min-height:44px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:72px;background:#0d1a13;border:1px solid var(--line);
+  border-radius:9px;padding:10px 8px;min-height:44px;font-size:14px}
+.seg button.on{background:#1e4630;border-color:var(--green);color:var(--green);font-weight:800}
+
+/* 词条列表 */
+.wlist{display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:4px}
+.witem{display:flex;justify-content:space-between;gap:10px;align-items:center;
+  background:#0d1a13;border:1px solid #20382a;border-radius:9px;padding:10px 12px}
+.witem .w{font-weight:800;color:var(--green);word-break:break-word}
+.witem .m{color:var(--dim);font-size:13px;text-align:right;word-break:break-word}
+.witem.bad{border-color:#7a4a2c;background:#241812}
+.witem.bad .w{color:var(--orange)}
+
+/* ---------- 战斗 ---------- */
+.arena{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.fighter{background:#101e17;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;min-width:0;overflow:hidden}
+.fighter.enemy{border-color:#5d3a2a}
+/* 人物立绘：直接用你给的四张照片当战斗主体，下缘渐隐融进战场 */
+.portrait{position:relative;width:min(100%,208px);aspect-ratio:3/4;margin:0 auto 10px;
+  border-radius:12px;overflow:hidden;border:2px solid var(--green);
+  background:radial-gradient(ellipse at 50% 32%,#1c3b2a,#0a150e 78%);transform-origin:center bottom}
+.fighter.enemy .portrait{border-color:var(--orange)}
+/* 完整立绘：从头顶到大腿都在，contain 保证身体不被裁 */
+.portrait img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;
+  -webkit-mask-image:linear-gradient(180deg,#000 90%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 90%,transparent 100%);
+  filter:saturate(.95) contrast(1.03);animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.portrait .hitflash{position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%,#ffffffcc,#ff8f8044 38%,transparent 70%)}
+/* 人物立绘自带持械，不再叠几何光棒；这里只留枪口点火的一团光 */
+.emitter{position:absolute;top:40%;width:38%;height:24%;pointer-events:none;transform-origin:20% 80%}
+.fighter .emitter{left:58%;transform:none}
+.fighter.enemy .emitter{left:4%;transform:scaleX(-1)}
+.emitter .body,.emitter .grip{display:none}
+.emitter .muzzle{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle,#fff,#8effac 40%,transparent 72%);opacity:0;transform:scale(.3)}
+.fighter.enemy .emitter .muzzle{background:radial-gradient(circle,#fff,#ffb26b 40%,transparent 72%)}
+.fighter .fn{font-weight:900;font-size:16px;margin-bottom:2px}
+.fighter .role{font-size:11px;color:var(--dim);margin-bottom:10px}
+.bar{height:12px;border-radius:999px;background:#08120c;border:1px solid #23402e;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),var(--green));transition:width .28s}
+.fighter.enemy .bar>i{background:linear-gradient(90deg,#c96b45,var(--orange))}
+.hpnum{font-size:12px;color:var(--dim);margin-top:6px;font-variant-numeric:tabular-nums}
+.vs{align-self:center;font-size:13px;color:var(--dim);letter-spacing:.2em;text-align:center}
+
+.qbox{margin-top:14px;background:#0e1c15;border:1px solid var(--line);border-radius:14px;padding:18px}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--dim);margin-bottom:12px;flex-wrap:wrap}
+.qword{font-size:clamp(30px,6vw,52px);font-weight:900;letter-spacing:.01em;word-break:break-word;line-height:1.2}
+.qword.mean{font-size:clamp(19px,3.5vw,30px);color:var(--text);line-height:1.6;font-weight:700}
+.qtip{font-size:12px;color:var(--dim);margin-top:8px}
+.opts{display:grid;gap:9px;margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{background:#132318;border:1px solid #2b4a38;border-radius:11px;padding:14px;text-align:left;
+  min-height:58px;font-size:15px;line-height:1.5;word-break:break-word;position:relative}
+.opt:hover:not(:disabled){border-color:var(--green);background:#193022}
+.opt .k{display:inline-block;min-width:22px;color:var(--dim);font:700 12px monospace}
+.opt.right{background:#1d4730;border-color:var(--green);color:var(--green)}
+.opt.wrong{background:#3a2119;border-color:#a55c3e;color:var(--orange)}
+.opt:disabled{opacity:.75}
+
+.skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.skill{background:#122019;border:1px solid var(--line);border-radius:10px;padding:10px 8px;
+  min-height:64px;text-align:left;font-size:13px}
+.skill .sn{font-weight:800;display:block;margin-bottom:3px}
+.skill .sc{font-size:11px;color:var(--dim)}
+.skill kbd{background:#0a150e;border:1px solid #2b4a38;border-radius:4px;padding:1px 5px;font:700 11px monospace;color:var(--green)}
+.skill:disabled{opacity:.42;cursor:not-allowed}
+.skill.ready{border-color:var(--green)}
+.energy{height:8px;background:#08120c;border:1px solid #23402e;border-radius:999px;overflow:hidden;margin-top:12px}
+.energy>i{display:block;height:100%;background:var(--gold);transition:width .28s}
+
+/* ---------- 战场与开火特效（抽象光弹，不用军事素材） ---------- */
+.arena{position:relative;overflow:hidden;isolation:isolate}
+.arena::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,#08150fe8,#0b1c14e8),url("./fuguo/img/cover.jpg") center/cover no-repeat;
+  filter:blur(2px) saturate(.65)}
+.arena::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(#8effac10 1px,transparent 1px),linear-gradient(90deg,#8effac10 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000a 45%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000a 45%,transparent)}
+.fighter{position:relative;z-index:1;animation:enterA .45s ease-out both}
+.fighter.enemy{animation:enterE .45s ease-out both}
+.vs{position:relative;z-index:1}
+@keyframes enterA{from{opacity:0;transform:translateX(-24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes enterE{from{opacity:0;transform:translateX(24px) scale(.96)}to{opacity:1;transform:none}}
+.fx-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.bolt{position:absolute;top:46%;width:56px;height:8px;border-radius:999px;opacity:0;
+  background:linear-gradient(90deg,#fff,#8effac 40%,#8effac00);
+  box-shadow:0 0 18px 5px #8effac99}
+.bolt.to-enemy{left:33%;animation:flyR .38s ease-in forwards}
+.bolt.to-ally{right:33%;background:linear-gradient(270deg,#fff,#ffb26b 40%,#ffb26b00);
+  box-shadow:0 0 18px 5px #ffb26b99;animation:flyL .38s ease-in forwards}
+@keyframes flyR{0%{opacity:0;transform:translateX(0) scaleX(.5)}20%{opacity:1}100%{opacity:0;transform:translateX(min(56vw,400px)) scaleX(1.3)}}
+@keyframes flyL{0%{opacity:0;transform:translateX(0) scaleX(.5)}20%{opacity:1}100%{opacity:0;transform:translateX(max(-56vw,-400px)) scaleX(1.3)}}
+.hit{position:absolute;width:92px;height:92px;border-radius:50%;top:50%;margin-top:-46px;opacity:0;
+  background:radial-gradient(circle,#fff9,#8effac66 40%,transparent 72%)}
+.hit.enemy{right:20%;animation:flash .42s ease-out forwards}
+.hit.ally{left:20%;background:radial-gradient(circle,#fff9,#ffb26b66 40%,transparent 72%);
+  animation:flash .42s ease-out forwards}
+@keyframes flash{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+.shake-a{animation:shakeA .3s}
+.shake-e{animation:shakeE .3s}
+@keyframes shakeA{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(5px)}}
+@keyframes shakeE{0%,100%{transform:none}25%{transform:translateX(7px)}75%{transform:translateX(-5px)}}
+.dmg-float{position:absolute;z-index:6;font:900 22px/1 monospace;color:var(--green);
+  text-shadow:0 2px 10px #000;opacity:0;animation:floatUp .7s ease-out forwards}
+.dmg-float.bad{color:var(--orange)}
+@keyframes floatUp{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-42px)}}
+
+/* ---------- 人物开火 / 受击动作：四张真人照片跟着一起动 ---------- */
+.fighter.firing .portrait{animation:poseFireA .5s ease-out both}
+.fighter.enemy.firing .portrait{animation:poseFireE .5s ease-out both}
+.fighter.firing .emitter{animation:aimA .5s ease-out both}
+.fighter.enemy.firing .emitter{animation:aimE .5s ease-out both}
+.fighter.firing .muzzle{animation:muzz .36s ease-out .08s both}
+.fighter.hurt .portrait{animation:poseHurtA .46s ease-out both}
+.fighter.enemy.hurt .portrait{animation:poseHurtE .46s ease-out both}
+.fighter.hurt .hitflash{animation:hflash .46s ease-out both}
+.fighter.guarded .hitflash{background:radial-gradient(circle at 50% 45%,#fff9,#8effac77 45%,transparent 75%);
+  animation:hflash .46s ease-out both}
+.fighter.guarded .portrait{animation:poseGuard .4s ease-out both}
+@keyframes poseFireA{0%{transform:none}18%{transform:translateX(10px) rotate(-2deg)}
+  38%{transform:translateX(17px) rotate(-3deg)}62%{transform:translateX(-7px) rotate(1deg)}100%{transform:none}}
+@keyframes poseFireE{0%{transform:none}18%{transform:translateX(-10px) rotate(2deg)}
+  38%{transform:translateX(-17px) rotate(3deg)}62%{transform:translateX(7px) rotate(-1deg)}100%{transform:none}}
+@keyframes aimA{0%{transform:rotate(0)}30%{transform:rotate(-15deg)}100%{transform:rotate(0)}}
+@keyframes aimE{0%{transform:scaleX(-1) rotate(0)}30%{transform:scaleX(-1) rotate(15deg)}100%{transform:scaleX(-1) rotate(0)}}
+@keyframes muzz{0%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1.35)}100%{opacity:0;transform:scale(.6)}}
+@keyframes poseHurtA{0%{transform:none}22%{transform:translateX(-13px) rotate(5deg)}
+  55%{transform:translateX(5px) rotate(-2deg)}100%{transform:none}}
+@keyframes poseHurtE{0%{transform:none}22%{transform:translateX(13px) rotate(-5deg)}
+  55%{transform:translateX(-5px) rotate(2deg)}100%{transform:none}}
+@keyframes poseGuard{0%,100%{transform:none}35%{transform:translateX(-4px) scale(1.02)}}
+@keyframes hflash{0%{opacity:0}24%{opacity:.72}100%{opacity:0}}
+
+/* 拼写训练 / 关卡地图 */
+.spell-wrap{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.spell-wrap input{flex:1;min-width:180px;font-size:18px;letter-spacing:.04em;width:auto}
+.mode-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;
+  border:1px solid var(--line);color:var(--green);background:#0d1a13;white-space:normal}
+.zone{border:1px solid var(--line);border-radius:12px;padding:14px;background:#0e1c15;margin-top:10px}
+.zone h3{margin:0 0 4px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stage{border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;
+  background:#0d1a13;min-height:72px;font-size:12px;cursor:pointer}
+.stage.cur{border-color:var(--green);background:#1a3a28;color:var(--green);font-weight:800}
+.stage.done{border-color:#3c6b4d;color:var(--green2)}
+.stage.lock{opacity:.42;cursor:not-allowed}
+.stage b{display:block;font-size:17px;margin-bottom:4px}
+@media (max-width:640px){ .stage{min-height:64px;padding:9px 5px;font-size:11px} }
+
+/* 弹窗 */
+dialog{border:1px solid var(--line);background:#101d17;color:var(--text);border-radius:14px;
+  max-width:min(620px,92vw);width:100%;padding:0;box-shadow:0 24px 80px #000b}
+dialog::backdrop{background:#040a07cc}
+.dlg{padding:20px}
+.dlg h2{margin:0 0 10px;font-size:20px}
+.dlg .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.kbdlist{display:grid;gap:7px;font-size:13px}
+.kbdlist div{display:flex;justify-content:space-between;gap:12px;background:#0d1a13;
+  border:1px solid #20382a;border-radius:8px;padding:8px 11px}
+kbd{background:#0a150e;border:1px solid #2b4a38;border-radius:4px;padding:2px 7px;
+  font:700 12px monospace;color:var(--green);white-space:nowrap}
+
+/* 键位提示条 */
+#keyhint{position:fixed;left:12px;bottom:calc(var(--safe-b) + 12px);z-index:15;
+  background:#0c1712ee;border:1px solid var(--line);border-radius:10px;padding:8px 12px;
+  font-size:11px;color:var(--dim);max-width:min(420px,86vw);line-height:1.8;display:none}
+#keyhint b{color:var(--green)}
+
+/* toast */
+#toast{position:fixed;top:calc(var(--safe-t) + 70px);left:50%;transform:translateX(-50%);
+  z-index:60;background:#1c3a29;border:1px solid var(--green);color:var(--green);
+  border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.show{opacity:1}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:900px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .topbar-in{gap:8px}
+  .brand{font-size:16px}
+  .nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .nav button{font-size:13px;padding:7px 9px}
+  .topright{margin-left:auto}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .card{padding:14px}
+  .arena{grid-template-columns:1fr 1fr;gap:8px}
+  .vs{grid-column:1/-1;order:-1;padding:2px 0}
+  .portrait{width:min(100%,150px);aspect-ratio:3/4;height:auto}
+  .opts{grid-template-columns:1fr}
+  .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main{padding:14px 11px calc(30px + var(--safe-b))}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .topbar{padding-top:calc(var(--safe-t) + 4px);padding-bottom:4px}
+  .brand{font-size:15px}
+  .nav button{min-height:34px;padding:5px 9px}
+  main{padding-top:10px}
+  .portrait{width:min(100%,110px);aspect-ratio:3/4;height:auto}
+  .qbox{padding:12px}
+  .opt{min-height:46px;padding:10px}
+  .skill{min-height:52px}
+}
+@media (min-width:1500px){ main{padding-left:28px;padding-right:28px} }
+@media (pointer:coarse){ .opt{min-height:62px} }
+
+/* ==================== 战场版皮肤（按参考截图重排） ==================== */
+body{background:#070d0a}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#060c09a8,#060c09ec),url("./fuguo/img/battlefield.jpg") center/cover no-repeat;
+  filter:saturate(.5) brightness(.42)}
+.topbar{background:#060c09f2;border-bottom:1px solid #233f2e;padding:calc(var(--safe-t) + 7px) 16px 7px}
+.topbar-in{max-width:1640px;gap:18px}
+.brand{font-size:17px}
+.nav{gap:2px}
+.nav button{border-radius:0;padding:9px 15px;font-size:14px}
+.nav button.on{background:#163423;color:var(--green);box-shadow:inset 0 -3px 0 var(--green)}
+main{max-width:1640px;padding:16px 16px calc(26px + var(--safe-b))}
+.card{background:#0b1711ec;border:1px solid #254130;border-radius:3px;box-shadow:0 2px 18px #0006}
+.card.hero{border-left:3px solid var(--green)}
+.page-head{display:flex;align-items:flex-end;gap:16px;margin:2px 0 16px;flex-wrap:wrap}
+.page-head h1{font-size:clamp(26px,3.4vw,40px);margin:0;font-weight:900;letter-spacing:.05em}
+.page-head .ph-sub{color:var(--dim);font-size:13px;padding-bottom:7px}
+.page-head .ph-right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* 选择行动 */
+.act-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px}
+.act-big{position:relative;min-height:clamp(220px,30vh,330px);overflow:hidden;border:2px solid #2b4a38;
+  border-radius:3px;background:#0b1711;cursor:pointer;display:flex;flex-direction:column;
+  justify-content:flex-end;padding:20px}
+.act-big.sel{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.act-big::before{content:"";position:absolute;inset:0;
+  background:url("./fuguo/img/battlefield.jpg") center/cover no-repeat;
+  filter:saturate(.6) brightness(.5);transform:scale(1.02)}
+.act-big::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#07110dea 0%,#07110d66 55%,#07110d18 100%),
+             linear-gradient(0deg,#07110df5,transparent 62%)}
+.act-big>*{position:relative;z-index:1}
+.act-big .tag{position:absolute;top:14px;left:14px;background:var(--green);color:#082113;
+  font-size:12px;font-weight:800;padding:5px 12px;border-radius:2px;z-index:2}
+.act-big h2{font-size:clamp(24px,3vw,34px);margin:0 0 6px;text-shadow:0 2px 12px #000}
+.act-big .desc{color:#bcd6c4;font-size:13px;letter-spacing:.08em}
+.act-big .figure{position:absolute;right:1%;bottom:0;height:94%;z-index:1;
+  -webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 84%,transparent 100%)}
+.act-big .figure img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 20px #000c)}
+.act-big.enemy .figure{left:auto;right:0}
+.act-big.enemy .figure img{transform:scaleX(-1)}
+.act-big.enemy::after{background:linear-gradient(270deg,#07110dea 0%,#07110d66 55%,#07110d18 100%),
+             linear-gradient(0deg,#07110df5,transparent 62%)}
+.act-big.enemy{text-align:left;align-items:flex-start}
+.sm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.act-sm{position:relative;min-height:clamp(120px,17vh,170px);overflow:hidden;border:1px solid #274433;
+  border-radius:3px;background:#0b1711;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.act-sm::before{content:"";position:absolute;inset:0;
+  background:url("./fuguo/img/battlefield.jpg") center/cover no-repeat;filter:saturate(.45) brightness(.36)}
+.act-sm::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07110df2,#07110d33)}
+.act-sm>*{position:relative;z-index:1}
+.act-sm h3{font-size:clamp(17px,2vw,22px);margin:0 0 4px;font-weight:800}
+.act-sm .desc{font-size:12px;color:#9fb8a7}
+.act-sm .mini{font-size:11px;color:var(--dim);margin-top:6px;max-height:62px;overflow:hidden}
+.statusbar{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:14px;margin-top:14px}
+.sb{background:#0b1711ee;border:1px solid #274433;border-radius:3px;padding:12px 15px;
+  display:flex;gap:12px;align-items:center;min-width:0}
+.sb .ava{width:46px;height:46px;border-radius:2px;object-fit:cover;border:1px solid #2b4a38;flex:none}
+.sb .sb-t{font-size:11px;color:var(--dim)}
+.sb .sb-v{font-size:15px;font-weight:700;line-height:1.5;word-break:break-word}
+.sb .sb-r{margin-left:auto;text-align:right;font-size:12px;color:var(--dim);white-space:nowrap}
+.sb.cta{display:block;padding:10px 14px}
+.sb.cta .btn{width:100%;font-size:16px;padding:14px;border-radius:2px}
+.sb .foot-hint{font-size:11px;color:var(--dim);text-align:right;margin-top:6px}
+.sb .lv{font-size:18px;font-weight:900;color:var(--text)}
+.sb .mini-bar{height:6px;background:#08120c;border:1px solid #23402e;border-radius:999px;overflow:hidden;margin-top:8px}
+.sb .mini-bar>i{display:block;height:100%;background:var(--green)}
+
+/* 学习中心 · 词书大卡 */
+.book-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.book-card{background:linear-gradient(160deg,#12241a,#0b1712);border:2px solid #2b4a38;border-radius:3px;
+  padding:18px;cursor:pointer;min-height:208px;display:flex;flex-direction:column}
+.book-card:hover{border-color:#4fd486}
+.book-card.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.book-card .bc-top{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);letter-spacing:.1em}
+.book-card .bc-name{font-size:clamp(19px,2vw,25px);font-weight:900;margin:12px 0 2px}
+.book-card .bc-num{font-size:clamp(26px,3vw,38px);color:var(--green);font-weight:900;font-variant-numeric:tabular-nums}
+.book-card .bc-num small{font-size:13px;color:var(--dim);font-weight:400;margin-left:6px}
+.book-card .bc-desc{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.7}
+.book-card .bc-stat{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;
+  border-top:1px solid #24402f;font-size:12px;color:var(--dim)}
+.book-card .bc-sample{font-size:11px;color:#7fa08c;margin-top:8px;letter-spacing:.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.study-cols{display:grid;grid-template-columns:1.55fr .85fr;gap:14px;margin-top:14px}
+.pane{background:#0b1711ee;border:1px solid #254130;border-radius:3px;padding:16px;min-width:0}
+.pane h3{font-size:14px;color:var(--green);margin:0 0 12px;letter-spacing:.06em}
+.cfg-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tab-seg{display:flex;gap:0;border-bottom:1px solid #274433;margin-bottom:14px;flex-wrap:wrap}
+.tab-seg button{background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);
+  padding:10px 16px;font-size:14px;min-height:42px;border-radius:0}
+.tab-seg button.on{color:var(--green);border-bottom-color:var(--green);background:#16342388;font-weight:800}
+.goal-big{font-size:clamp(34px,5vw,58px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.04em;line-height:1.2}
+.goal-big b{color:var(--green)}
+.goal-days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.goal-days span{width:34px;height:38px;border:1px solid #274433;border-radius:2px;
+  display:grid;place-items:center;font-size:12px;color:var(--dim)}
+.big-cta{background:var(--green);color:#082113;border:1px solid #b6ffcb;border-radius:2px;
+  width:100%;padding:14px;font-size:17px;font-weight:900;letter-spacing:.06em;min-height:54px}
+.big-cta:hover{filter:brightness(1.08)}
+
+/* ============ 战斗：宽屏战场 ============ */
+#v-battle .card{padding:0;background:transparent;border:0;box-shadow:none}
+.battle-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:2px 2px 12px}
+.battle-head .bh-t{font-size:clamp(15px,2vw,20px);font-weight:800}
+.battle-head .bh-t span{color:var(--green)}
+.battle-head .bh-progress{font-size:13px;color:var(--green2);letter-spacing:.06em}
+.battle-head .bh-tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bh-btn{background:#132419;border:1px solid #2b4a38;border-radius:2px;color:var(--text);
+  padding:8px 16px;min-height:38px;font-size:13px}
+.bh-btn:hover{border-color:var(--green)}
+.bh-timer{border:1px solid #8a4a32;background:#1c110c;color:var(--orange);padding:8px 14px;
+  min-height:38px;font:800 14px monospace;border-radius:2px;min-width:132px;text-align:center}
+.bh-timer.danger{border-color:#ff7a5c;color:#ff9b7a;animation:pulseT .6s infinite alternate}
+@keyframes pulseT{to{background:#3a1a10}}
+.arena{display:block;position:relative;height:clamp(260px,40vh,430px);border:1px solid #2b4a38;
+  border-radius:2px;overflow:hidden;isolation:isolate;
+  background:#0a150e url("./fuguo/img/battlefield.jpg") center/cover no-repeat}
+.arena::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,#07110d22,#07110d00 45%,#07110dc4 100%)}
+.arena::after{display:none}
+.fighter{position:absolute;bottom:0;z-index:2;width:34%;height:100%;background:none;border:0;
+  padding:0;overflow:visible;text-align:left;animation:enterA .5s ease-out both}
+.fighter#fAlly{left:0}
+.fighter.enemy{left:auto;right:0;border:0;animation:enterE .5s ease-out both}
+.fighter .portrait{position:absolute;bottom:0;left:11%;width:auto;height:84%;aspect-ratio:auto;
+  margin:0;border:0;border-radius:0;background:none;overflow:visible;transform-origin:center bottom}
+.fighter.enemy .portrait{left:auto;right:11%}
+.portrait img{width:auto;height:100%;object-fit:contain;object-position:bottom;border-radius:0;
+  -webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 88%,transparent 100%);
+  filter:drop-shadow(0 8px 22px #000d) saturate(.95) contrast(1.02)}
+.fighter.enemy .portrait img{transform:scaleX(-1)}
+.fighter .hud{position:absolute;top:12px;left:12px;z-index:3;width:min(220px,60%);
+  background:#08120ce8;border:1px solid #2b4a38;border-radius:2px;padding:9px 12px}
+.fighter.enemy .hud{left:auto;right:12px;text-align:right;border-color:#6b4029}
+.fighter .hud .fn{position:static;display:block;font-size:15px;font-weight:800;margin-bottom:1px}
+.fighter .hud .role{position:static;display:block;font-size:11px;color:var(--dim);margin-bottom:7px}
+.fighter .hud .bar{position:static;height:9px;width:100%}
+.fighter .hud .hpnum{position:static;display:block;margin-top:5px;font:11px monospace;color:var(--dim)}
+.vs{display:none}
+.arena-progress{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;
+  width:min(520px,52%);background:#08120ce8;border:1px solid #2b4a38;border-radius:2px;
+  padding:6px 14px;text-align:center;font-size:12px;color:#cfe8d6;letter-spacing:.06em}
+.arena-progress .ap-bar{height:5px;background:#08120c;border:1px solid #23402e;border-radius:999px;
+  overflow:hidden;margin-top:6px}
+.arena-progress .ap-bar>i{display:block;height:100%;background:var(--green);transition:width .3s}
+.emitter{top:36%}
+.fighter .emitter{left:auto;right:0}
+.fighter.enemy .emitter{left:0;right:auto}
+.battle-lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bl-pane{background:#0b1711f2;border:1px solid #254130;border-radius:2px;padding:16px;min-width:0}
+.bl-pane .bl-label{font-size:12px;color:var(--green);letter-spacing:.08em;margin-bottom:10px}
+.qword{font-size:clamp(30px,4.6vw,54px);font-weight:900;word-break:break-word;line-height:1.15}
+.qword.mean{font-size:clamp(19px,2.6vw,28px);line-height:1.6;font-weight:700}
+.qtip{font-size:12px;color:var(--dim);margin-top:8px}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--dim);margin-bottom:12px;flex-wrap:wrap}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.opt{min-height:56px;border-radius:2px}
+.spell-wrap{margin-top:12px}
+.spell-wrap input{font-size:20px;letter-spacing:.06em;min-height:54px}
+.spell-wrap .btn{min-height:54px;padding:12px 24px;font-size:16px;font-weight:800;border-radius:2px}
+.skills{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.skill{min-height:62px;border-radius:2px}
+.energy{margin-top:10px}
+.bl-foot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.battle-status{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}
+.bs{background:#0b1711f2;border:1px solid #254130;border-radius:2px;padding:11px 14px;
+  display:flex;gap:12px;align-items:center;min-width:0}
+.bs .ava{width:44px;height:44px;object-fit:cover;border-radius:2px;border:1px solid #2b4a38;flex:none}
+.bs .coach{font-size:16px;font-weight:700;min-width:0;word-break:break-word}
+.bs .coach small{display:block;font-size:11px;color:var(--dim);font-weight:400}
+.bs .coach .cline{height:3px;background:var(--green);margin-top:8px;width:45%;border-radius:2px}
+.bs .xp{margin-left:auto;text-align:right;font-size:11px;color:var(--dim);line-height:1.9;white-space:nowrap}
+.bs .xp b{font-size:15px;color:var(--text)}
+.bs .hint{font-size:11px;color:var(--dim);text-align:right;line-height:1.8}
+
+/* 战场版响应式 */
+@media (max-width:900px){
+  .act-grid,.study-cols,.statusbar,.battle-lower,.battle-status{grid-template-columns:1fr}
+  .book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sm3{grid-template-columns:1fr}
+  .arena{height:clamp(220px,34vh,320px)}
+  .fighter{width:44%}
+  .arena-progress{width:min(420px,64%)}
+}
+@media (max-width:640px){
+  .book-grid,.cfg-row{grid-template-columns:1fr}
+  .arena{height:clamp(190px,30vh,260px)}
+  .fighter .hud{width:min(170px,74%);padding:6px 8px;top:8px}
+  .fighter .hud .fn{font-size:12px}
+  .fighter .hud .role{display:none}
+  .fighter .hud .hpnum{font-size:10px}
+  .opts{grid-template-columns:1fr}
+  .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .battle-head .bh-tools{width:100%;margin-left:0}
+  .bh-timer{min-width:104px}
+  .arena-progress{width:76%;font-size:11px;padding:5px 8px}
+  .nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .nav button{font-size:13px;padding:7px 11px}
+  .topright{margin-left:auto}
+  main{padding:12px 11px calc(24px + var(--safe-b))}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .arena{height:clamp(150px,34vh,220px)}
+  .battle-lower{grid-template-columns:1fr 1fr}
+  .qword{font-size:26px}
+  .qword.mean{font-size:18px}
+  .opt{min-height:44px;padding:8px}
+  .skill{min-height:46px}
+  .act-big{min-height:150px}
+  .act-sm{min-height:100px}
+  .book-card{min-height:150px;padding:12px}
+  .topbar{padding-top:calc(var(--safe-t) + 4px);padding-bottom:4px}
+  .nav button{min-height:34px;padding:5px 11px}
+  main{padding-top:10px}
+}
+</style>
+    <script defer src="./cloud/name-bind.js"></script>
+</head>
+<body>
+
+<!-- ============ 片头 011.mp4 ============ -->
+<div id="intro" aria-label="片头">
+  <video id="introVideo" src="./011.mp4" playsinline preload="auto" autoplay></video>
+  <button class="ibtn snd" id="btnIntroSound" type="button">🔇 开声音</button>
+  <span class="cnt" id="introCount">片头 32s</span>
+  <button class="ibtn skip" id="btnIntroSkip" type="button">跳过片头 →</button>
+</div>
+
+<!-- ============ 封面 ============ -->
+<div id="splash">
+  <div class="splash-in">
+    <h1>陈富国行动</h1>
+    <p class="sub">中学英语单词 · 初一 / 初二 / 初三 / 初四<br>答题推进，错词下一轮继续复习</p>
+    <button class="btn" id="splashStart">进入行动</button>
+    <div class="keys" id="splashKeys">电脑端可按 <b>Enter</b> 直接开始 · 全程支持键盘</div>
+  </div>
+</div>
+
+<!-- ============ 主应用 ============ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L38 35 H2 Z" fill="none" stroke="#8effac" stroke-width="2.4"/><path d="M20 12 L28 28 H12 Z" fill="none" stroke="#8effac" stroke-width="2"/><circle cx="20" cy="23" r="3.2" fill="#8effac"/></svg>
+        陈富国行动
+      </div>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <button data-v="home" class="on">行动基地</button>
+        <button data-v="study">学习中心</button>
+        <button data-v="words">词汇仓库</button>
+        <button data-v="team">行动队员</button>
+        <button data-v="loadout">战备配置</button>
+        <button data-v="tasks">任务中心</button>
+        <button data-v="expedition">行动关卡</button>
+        <button data-v="frank">全服榜</button>
+      </nav>
+      <div class="topright">
+        <span class="chip">🪙 <b id="hCoins">0</b> 金币</span>
+        <span class="chip">Lv.<b id="hLevel">1</b></span>
+        <button class="iconbtn" id="btnSound" title="声音开关">🔊</button>
+        <button class="iconbtn" id="btnKeys" title="键盘说明">⌨</button>
+        <button class="iconbtn" id="btnBackup" title="备份存档">💾</button>
+        <button class="iconbtn" id="btnRelease" title="版本更新">🆕</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 行动基地：选择行动 -->
+    <section class="view" id="v-home">
+      <div class="page-head">
+        <h1>选择行动</h1>
+        <div class="ph-sub">选择模式，进入战场。</div>
+        <div class="ph-right"><button class="bh-btn" onclick="window.__fg.go('study')">返回今日计划</button></div>
+      </div>
+
+      <div class="act-grid">
+        <div class="act-big sel" onclick="if(event.target.closest('button'))return;document.getElementById('btnGoStudy').click()">
+          <span class="tag">已选择</span>
+          <div class="figure"><img src="./fuguo/img/cut/zhangyue.png" alt="张悦"></div>
+          <h2>词汇行动</h2>
+          <div class="desc" id="homeSub">初一 · 初二 · 初三 · 初四</div>
+          <div class="row" style="margin-top:14px;position:relative;z-index:2">
+            <button class="btn" id="btnGoStudy">进入词汇行动</button>
+            <button class="btn ghost sm" id="btnQuick" onclick="event.stopPropagation()">快速来一轮</button>
+          </div>
+        </div>
+        <div class="act-big enemy" onclick="if(event.target.closest('button'))return;document.getElementById('btnGoExp').click()">
+          <div class="figure"><img src="./fuguo/img/cut/chenfuguo.png" alt="陈富国"></div>
+          <h2>远征战场</h2>
+          <div class="desc">四大战区 · 十二关远征</div>
+          <div class="row" style="margin-top:14px;position:relative;z-index:2;justify-content:flex-start">
+            <button class="btn ghost sm" id="btnGoExp" onclick="event.stopPropagation()">进入远征</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sm3">
+        <div class="act-sm" onclick="if(event.target.closest('button'))return;document.getElementById('btnGo100').click()">
+          <h3>英语总监</h3>
+          <div class="desc">100 词 / 100 血量 · 百词挑战</div>
+          <button class="bh-btn" id="btnGo100" style="align-self:flex-start;margin-top:10px;position:relative;z-index:2" onclick="event.stopPropagation()">发起挑战</button>
+        </div>
+        <div class="act-sm">
+          <h3>记忆训练</h3>
+          <div class="desc">到期复习 / 薄弱词</div>
+          <div class="mini" style="display:flex;gap:14px;margin-top:8px">
+            <span>今日 <b id="homeDone">0</b></span><span>目标 <b id="homeGoal">20</b></span><span>连对 <b id="homeStreak">0</b></span>
+          </div>
+          <div class="mini" id="wrongList" style="margin-top:6px"></div>
+        </div>
+        <div class="act-sm">
+          <h3>行动基地</h3>
+          <div class="desc">队员 / 装备 / 档案</div>
+          <div class="mini" id="bookInfo" style="margin-top:6px">载入中…</div>
+          <div class="grid g4" id="homeTeam" style="margin-top:8px;gap:6px"></div>
+          <div class="mini" id="favList" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="statusbar">
+        <div class="sb">
+          <img class="ava" src="./fuguo/img/chenfuguo.jpg" alt="行动提示">
+          <div><div class="sb-t">行动提示</div><div class="sb-v">选择学习计划，开始今日行动。</div></div>
+          <div class="sb-r">🔊 待命</div>
+        </div>
+        <div class="sb">
+          <div>
+            <div class="sb-t">学习等级 Lv.<span id="sbLevel">01</span></div>
+            <div class="lv" style="margin-top:4px"><span id="sbXp">0</span> / 100 XP</div>
+            <div class="mini-bar"><i id="sbXpBar" style="width:0%"></i></div>
+          </div>
+          <div class="sb-r">🪙 <b id="sbCoins" style="color:var(--gold)">0</b> 金币</div>
+        </div>
+        <div class="sb cta">
+          <div class="sb-t" id="sbBook">初一 · 初二 · 初三 · 初四</div>
+          <button class="btn" onclick="document.getElementById('btnGoStudy').click()">进入词汇行动</button>
+          <div class="foot-hint">ESC 暂停 / 返回　F11 全屏</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 学习中心：选择词书 + 今日计划 -->
+    <section class="view" id="v-study" hidden>
+      <div class="page-head">
+        <h1>学习中心</h1>
+        <div class="ph-sub">选定一本词书，把学习变成每一天的行动。</div>
+        <div class="ph-right">
+          <button class="bh-btn" onclick="window.__fg.go('home')">返回今日计划</button>
+        </div>
+      </div>
+
+      <select id="selBook" hidden aria-label="课本"></select>
+      <div class="book-grid" id="bookCards">
+        <div class="book-card" data-book="0">
+          <div class="bc-top"><span>初中 / 01</span><span class="bc-flag">当前词书</span></div>
+          <div class="bc-name">初一英语</div>
+          <div class="bc-num"><span class="bc-count">0</span><small>个词条</small></div>
+          <div class="bc-desc">从基础词汇开始，建立日常积累。</div>
+          <div class="bc-sample">—</div>
+          <div class="bc-stat"><span>已学 <b class="bc-done">0</b></span><span>未学 <b class="bc-left">0</b></span><span>到期 <b class="bc-due">0</b></span></div>
+        </div>
+        <div class="book-card" data-book="1">
+          <div class="bc-top"><span>初中 / 02</span><span class="bc-flag">词汇专项</span></div>
+          <div class="bc-name">初二英语</div>
+          <div class="bc-num"><span class="bc-count">0</span><small>个词条</small></div>
+          <div class="bc-desc">扩展词汇范围，巩固辨析与拼写。</div>
+          <div class="bc-sample">—</div>
+          <div class="bc-stat"><span>已学 <b class="bc-done">0</b></span><span>未学 <b class="bc-left">0</b></span><span>到期 <b class="bc-due">0</b></span></div>
+        </div>
+        <div class="book-card" data-book="2">
+          <div class="bc-top"><span>初中 / 03</span><span class="bc-flag">词汇专项</span></div>
+          <div class="bc-name">初三英语</div>
+          <div class="bc-num"><span class="bc-count">0</span><small>个词条</small></div>
+          <div class="bc-desc">面向中考词汇标签的系统学习。</div>
+          <div class="bc-sample">—</div>
+          <div class="bc-stat"><span>已学 <b class="bc-done">0</b></span><span>未学 <b class="bc-left">0</b></span><span>到期 <b class="bc-due">0</b></span></div>
+        </div>
+        <div class="book-card" data-book="3">
+          <div class="bc-top"><span>初中 / 04</span><span class="bc-flag">词汇专项</span></div>
+          <div class="bc-name">初四英语</div>
+          <div class="bc-num"><span class="bc-count">0</span><small>个词条</small></div>
+          <div class="bc-desc">五四制毕业年级，全面复习与查漏。</div>
+          <div class="bc-sample">—</div>
+          <div class="bc-stat"><span>已学 <b class="bc-done">0</b></span><span>未学 <b class="bc-left">0</b></span><span>到期 <b class="bc-due">0</b></span></div>
+        </div>
+      </div>
+
+      <div class="study-cols">
+        <div class="pane">
+          <div class="tab-seg seg" id="segMode">
+            <button data-m="w2m">看词选义</button><button data-m="m2w">看意选词</button><button data-m="spell">拼写单词</button>
+          </div>
+          <div class="cfg-row">
+            <div>
+              <label class="f">每轮词数</label>
+              <div class="seg" id="segSize">
+                <button data-n="5">5 词</button><button data-n="10">10 词</button><button data-n="15">15 词</button>
+              </div>
+              <div class="muted" style="margin-top:8px">熟悉与回忆合为一轮</div>
+            </div>
+            <div>
+              <label class="f">每日总目标</label>
+              <div class="seg" id="segGoal">
+                <button data-n="10">10 词</button><button data-n="20">20 词</button><button data-n="30">30 词</button>
+              </div>
+              <div class="muted" style="margin-top:8px">到期复习优先，再补新词</div>
+            </div>
+          </div>
+          <label class="f">挑战难度（按单词长短自动分档）</label>
+          <div class="seg" id="segDiff">
+            <button data-d="low">低难度 · 简单短词</button><button data-d="high">高难度 · 长单词</button>
+          </div>
+          <div class="muted" id="studyCfg" style="margin-top:12px;line-height:1.9"></div>
+          <div class="sep"></div>
+          <div class="row">
+            <button class="bh-btn" id="btnGoExp2">行动关卡</button>
+            <button class="bh-btn" id="btnGo100_2">百词挑战</button>
+            <button class="bh-btn" id="btnImport">导入词表</button>
+          </div>
+          <button class="big-cta" id="btnStart" style="margin-top:14px">学习新词 · <span id="studyBtnN">5</span> 词</button>
+          <div class="muted" style="margin-top:10px;font-size:12px">键盘：1–4 选答案，拼写模式输入后按 Enter，Q/E/Z/C 放技能，Esc 暂停。</div>
+        </div>
+
+        <div class="pane">
+          <h3>今日总目标</h3>
+          <div class="muted" style="font-size:12px">所有词书合计 / 不同单词</div>
+          <div class="goal-big"><b id="studyGoalDone">00</b> / <span id="studyGoalTotal">05</span></div>
+          <div class="muted" style="margin-top:10px">连续 <b id="studyStreak">0</b> 天 · 累计 <b id="studyDays">0</b> 天</div>
+          <div class="goal-days" id="goalDays"></div>
+          <div class="sep"></div>
+          <div class="muted">每天 <b id="studyPerDay">5</b> 词 · 到期复习 0 词</div>
+          <div class="muted" style="margin-top:8px">首次独立回忆 +12 XP　到期复习 +8 XP</div>
+          <div class="muted" style="margin-top:8px">答对得金币，连对攒能量放技能；错词下一轮优先出现。</div>
+          <div class="row" style="margin-top:14px"><button class="bh-btn" onclick="window.__fg.go('loadout')">调整计划</button></div>
+        </div>
+      </div>
+
+      <div class="statusbar">
+        <div class="sb"><div><div class="sb-t">当前词书</div><div class="sb-v" id="studyCurBook">初一英语</div></div>
+          <div class="sb-r">鲁教版 · 五四制</div></div>
+        <div class="sb"><div><div class="sb-t">学习等级 Lv.<span id="studyLv">01</span></div>
+          <div class="lv" style="margin-top:4px"><span id="studyXp">0</span> / 100 XP</div>
+          <div class="mini-bar"><i id="studyXpBar" style="width:0%"></i></div></div></div>
+        <div class="sb cta"><div class="sb-t">先学后测 · 答对开火</div>
+          <button class="btn" onclick="document.getElementById('btnStart').click()">进入词汇行动</button>
+          <div class="foot-hint">ESC 暂停 / 返回　F11 全屏</div></div>
+      </div>
+    </section>
+
+    <!-- 词汇仓库 -->
+    <section class="view" id="v-words" hidden>
+      <div class="card">
+        <div class="spread">
+          <h2>词汇仓库</h2>
+          <div class="row">
+            <select id="wordBook" style="width:auto;min-width:130px"></select>
+            <input type="text" id="wordSearch" placeholder="搜索单词或意思" style="width:min(240px,45vw)">
+          </div>
+        </div>
+        <p class="muted" id="wordCount"></p>
+        <div class="wlist" id="wordList" style="margin-top:12px;max-height:64vh"></div>
+      </div>
+    </section>
+
+    <!-- 行动队员 -->
+    <section class="view" id="v-team" hidden>
+      <div class="card">
+        <h2>行动队员</h2>
+        <p class="muted">点一张卡片选你这一轮的出战队员；对面是两位安全总监。</p>
+        <h3 style="margin-top:18px">我方</h3>
+        <div class="grid g2" id="teamAlly"></div>
+        <h3 style="margin-top:18px">对面 · 安全总监</h3>
+        <div class="grid g2" id="teamEnemy"></div>
+      </div>
+    </section>
+
+    <!-- 战备配置 -->
+    <section class="view" id="v-loadout" hidden>
+      <div class="grid g2">
+        <div class="card">
+          <h2>战备配置</h2>
+          <label class="f">默认课本</label><select id="cfgBook"></select>
+          <label class="f">每轮词数</label>
+          <div class="seg" id="cfgSize"><button data-n="5">5</button><button data-n="10">10</button><button data-n="15">15</button></div>
+          <label class="f">声音</label>
+          <div class="seg" id="cfgSound"><button data-v="1">开</button><button data-v="0">关</button></div>
+          <div class="sep"></div>
+          <div class="row">
+            <button class="btn ghost sm" id="btnImport2">导入词表 TXT / CSV / JSON</button>
+            <button class="btn ghost sm" id="btnExport">导出当前词表</button>
+            <button class="btn warn sm" id="btnReset">清空存档</button>
+          </div>
+          <p class="muted" style="margin-top:12px">导入格式：每行「单词,意思」，或 <code>[{"word":"apple","meaning":"苹果"}]</code>。导入后立刻生效，只存在这台设备。</p>
+        </div>
+        <div class="card">
+          <h2>补给</h2>
+          <p class="muted">用金币换提示和护盾，答题时自动或手动使用。</p>
+          <div class="sep"></div>
+          <div class="spread"><div>💡 提示（去掉两个错误选项）</div><div class="row"><span class="chip">持有 <b id="supHint">0</b></span><button class="btn sm" data-buy="hint">10 金币 ×1</button></div></div>
+          <div class="sep"></div>
+          <div class="spread"><div>🛡 护盾（答错不掉血）</div><div class="row"><span class="chip">持有 <b id="supShield">0</b></span><button class="btn sm" data-buy="shield">15 金币 ×1</button></div></div>
+          <div class="sep"></div>
+          <label class="f">自动使用补给</label>
+          <div class="seg" id="cfgAuto"><button data-v="1">开</button><button data-v="0">关</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 任务中心 -->
+    <section class="view" id="v-tasks" hidden>
+      <div class="grid g2">
+        <div class="card">
+          <h2>任务中心</h2>
+          <div id="taskList" class="grid" style="gap:10px;margin-top:14px"></div>
+        </div>
+        <div class="card">
+          <h2>学习记录</h2>
+          <div class="grid g2" style="margin-top:14px">
+            <div><div class="big" id="stRounds">0</div><div class="muted">完成轮数</div></div>
+            <div><div class="big" id="stCorrect">0</div><div class="muted">累计答对</div></div>
+            <div><div class="big" id="stWrong">0</div><div class="muted">累计答错</div></div>
+            <div><div class="big" id="stXp">0</div><div class="muted">总经验</div></div>
+          </div>
+          <div class="sep"></div>
+          <div class="muted" id="stRate"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 行动关卡：4 区 12 关 -->
+    <section class="view" id="v-expedition" hidden>
+      <div class="card">
+        <div class="spread">
+          <h2>行动关卡</h2>
+          <button class="btn ghost sm" id="btnExpCurrent">打当前关</button>
+        </div>
+        <p class="muted" id="expInfo">载入中…</p>
+        <p class="muted">四个区、十二关，逐关解锁。每关按当前课本与难度出一轮题，答对率达标且没被打倒才过关；没过可以重打，进度不会倒退。点关卡卡片或按 Enter 进当前关。</p>
+        <div id="expList" class="zone-grid"></div>
+      </div>
+    </section>
+
+    <!-- 全服学习榜：只显示昵称 -->
+    <section class="view" id="v-frank" hidden>
+      <div class="card">
+        <div class="spread">
+          <h2>📚 全服学习榜</h2>
+          <button class="btn ghost sm" id="btnFrankRefresh">↻ 刷新</button>
+        </div>
+        <p class="muted">按累计答对排。这里和后台榜单一样，<b>只显示昵称</b>。打完一轮自动上报。</p>
+        <div class="wlist" id="frankList" style="margin-top:14px;max-height:62vh"></div>
+      </div>
+    </section>
+
+    <!-- 战斗 -->
+    <section class="view" id="v-battle" hidden>
+      <div class="card">
+        <div class="battle-head">
+          <div class="bh-t">学习行动 / <span id="battleBook">初一英语</span> · 今日新词</div>
+          <div class="bh-progress" id="battleRecall">建立印象 00/10 · 回忆 00/05</div>
+          <div class="bh-tools">
+            <button class="bh-btn" id="btnPause">暂停</button>
+            <button class="bh-btn" onclick="window.__fg.go('words')">词书</button>
+            <div class="bh-timer" id="battleTimer">敌袭倒计时 12.9S</div>
+          </div>
+        </div>
+
+        <div class="arena">
+          <div class="fighter" id="fAlly">
+            <div class="portrait">
+              <img id="imgAlly" alt="我方队员">
+              <div class="emitter" aria-hidden="true"><i class="body"></i><i class="grip"></i><i class="muzzle"></i></div>
+              <span class="hitflash"></span>
+            </div>
+            <div class="hud">
+              <div class="fn" id="nameAlly">张悦</div>
+              <div class="role">我方 · 答题方　ARM 00</div>
+              <div class="bar"><i id="hpAlly" style="width:100%"></i></div>
+              <div class="hpnum" id="hpAllyNum">HP 100 / 100</div>
+            </div>
+          </div>
+          <div class="vs">— 对 —</div>
+          <div class="fighter enemy" id="fEnemy">
+            <div class="portrait">
+              <img id="imgEnemy" alt="安全总监">
+              <div class="emitter" aria-hidden="true"><i class="body"></i><i class="grip"></i><i class="muzzle"></i></div>
+              <span class="hitflash"></span>
+            </div>
+            <div class="hud">
+              <div class="fn" id="nameEnemy">陈富国</div>
+              <div class="role">安全总监　ARM 00</div>
+              <div class="bar"><i id="hpEnemy" style="width:100%"></i></div>
+              <div class="hpnum" id="hpEnemyNum">HP 100 / 100</div>
+            </div>
+          </div>
+          <div class="arena-progress">本轮 <b id="apWords">05</b> 词 / 已答 <b id="apDone">00</b> / 待答 <b id="apLeft">05</b>
+            <div class="ap-bar"><i id="apBar" style="width:0%"></i></div>
+          </div>
+          <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+        </div>
+
+        <div class="battle-lower">
+          <div class="bl-pane">
+            <div class="bl-label" id="qLabel">学习 / 结合读音记住词义</div>
+            <div class="qword" id="qTitle">载入中…</div>
+            <div class="qtip" id="qTip">选出正确的意思</div>
+            <div class="bl-foot">
+              <button class="bh-btn" id="btnFav">☆ 收藏</button>
+              <button class="bh-btn" id="btnNext" hidden>下一题 →</button>
+            </div>
+          </div>
+          <div class="bl-pane">
+            <div class="qhead">
+              <span id="qProgress">第 1 / 5 题</span>
+              <span id="qCombo">连对 0 · 能量 <b id="qEnergy">0</b>/100</span>
+              <span id="qBook">初一</span>
+              <span class="mode-tag" id="qMeta">低难度</span>
+            </div>
+            <div class="opts" id="opts"></div>
+            <div class="spell-wrap" id="spellWrap" hidden>
+              <input type="text" id="spellInput" placeholder="输入英文 · Enter 开火 · Tab 技能" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="btn" id="btnSpell" type="button">开火 ↵</button>
+            </div>
+            <div class="energy"><i id="energyBar" style="width:0%"></i></div>
+            <div class="skills" id="skills"></div>
+          </div>
+        </div>
+
+        <div class="battle-status">
+          <div class="bs">
+            <img class="ava" src="./fuguo/img/chenfuguo.jpg" alt="行动提示">
+            <div class="coach"><small>行动提示</small><span id="coachLine">从现在开始，答对就能开火。</span><div class="cline"></div></div>
+            <div class="xp">🔊 正在播报</div>
+          </div>
+          <div class="bs">
+            <div class="xp">学习等级 <b>Lv.<span id="battleLv">01</span></b><br>
+              <span id="battleXp">0</span> / 100 XP　🪙 <b id="battleCoins">0</b></div>
+            <div class="hint">ESC 暂停 / 返回<br>F11 全屏</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 行动报告 -->
+    <section class="view" id="v-report" hidden>
+      <div class="grid g2">
+        <div class="card hero">
+          <h2 id="repTitle">行动完成</h2>
+          <p class="muted" id="repSub">本轮记录已保存，错词会留到下一轮。</p>
+          <div class="grid g2" style="margin:18px 0">
+            <div><div class="big" id="repWords">0</div><div class="muted">本轮词数</div></div>
+            <div><div class="big" id="repRate">0%</div><div class="muted">答对率</div></div>
+            <div><div class="big" id="repCombo">0</div><div class="muted">最高连对</div></div>
+            <div><div class="big" id="repXp">+0</div><div class="muted">获得经验</div></div>
+          </div>
+          <div class="sep"></div>
+          <div class="row"><span class="chip">🪙 获得 <b id="repCoins">0</b> 金币</span><span class="chip">总金币 <b id="repTotal">0</b></span></div>
+          <div class="row" style="margin-top:18px">
+            <button class="btn" id="btnRepAgain">再来一轮</button>
+            <button class="btn ghost" id="btnRepHome">返回基地</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>本轮词单</h2>
+          <div class="wlist" id="repList" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 弹窗 -->
+<dialog id="dlgKeys"><div class="dlg">
+  <h2>键盘怎么玩</h2>
+  <div class="kbdlist">
+    <div><span>进入 / 确认 / 下一题</span><kbd>Enter</kbd></div>
+    <div><span>选第 1–4 个答案</span><kbd>1 2 3 4</kbd></div>
+    <div><span>拼写模式：输入单词后提交</span><kbd>Enter</kbd></div>
+    <div><span>用技能（对应四个格子）</span><kbd>Q E Z C</kbd></div>
+    <div><span>暂停 / 关闭弹窗</span><kbd>Esc</kbd></div>
+    <div><span>切换主导航</span><kbd>Tab</kbd></div>
+    <div><span>回到目录</span><kbd>Backspace</kbd></div>
+    <div><span>全服榜</span><kbd>7</kbd>（电脑端）</div>
+  </div>
+  <p class="muted" style="margin-top:14px">手机上直接点按钮就行，横屏竖屏都能玩。电脑上会一直显示左下角的小提示条。</p>
+  <div class="foot"><button class="btn" data-close>知道了</button></div>
+</div></dialog>
+
+<dialog id="dlgRelease"><div class="dlg">
+  <h2>版本更新</h2>
+  <p class="muted" style="line-height:2">
+    1. 游戏定名《陈富国行动》，界面和文字全部重写<br>
+    2. 课本为初一 / 初二 / 初三 / 初四（鲁教版五四制）<br>
+    3. 低难度练短词、高难度练长词，另有拼写、百词与十二关行动<br>
+    4. 整套界面改成宽屏战场：选择行动、四册词书、学习中心、水坝打斗页<br>
+    5. 手机电脑、横屏竖屏、键盘鼠标全都能玩
+  </p>
+  <div class="foot"><button class="btn" data-close>关闭</button></div>
+</div></dialog>
+
+<dialog id="dlgPause"><div class="dlg">
+  <h2>已暂停</h2>
+  <p class="muted">进度已保存。回来继续答就行。</p>
+  <div class="foot">
+    <button class="btn ghost" id="btnQuit">退出本轮</button>
+    <button class="btn" data-close>继续</button>
+  </div>
+</div></dialog>
+
+<dialog id="dlgImport"><div class="dlg">
+  <h2>导入词表</h2>
+  <p class="muted">每行「单词,意思」，或粘贴 JSON 数组。导入后替换当前课本的词表。</p>
+  <label class="f" for="impBook">导入到哪一册</label><select id="impBook"></select>
+  <textarea id="impText" rows="7" placeholder="apple,苹果&#10;learn,学习&#10;bird,鸟" style="margin-top:8px"></textarea>
+  <div class="row" style="margin-top:8px"><input type="file" id="impFile" accept=".txt,.csv,.tsv,.json" style="border:0;padding:0"></div>
+  <div class="muted" id="impInfo" style="margin-top:8px"></div>
+  <div class="foot"><button class="btn ghost" data-close>取消</button><button class="btn" id="btnImpSave">保存词表</button></div>
+</div></dialog>
+
+<dialog id="dlgBackup"><div class="dlg">
+  <h2>存档备份</h2>
+  <p class="muted">复制下面文字保存，或下载成文件。换设备时粘回来即可。</p>
+  <textarea id="bakText" rows="7" readonly style="margin-top:8px"></textarea>
+  <div class="foot">
+    <button class="btn ghost" id="btnBakLoad">从文字恢复</button>
+    <button class="btn ghost" id="btnBakDown">下载 JSON</button>
+    <button class="btn" data-close>关闭</button>
+  </div>
+</div></dialog>
+
+<div id="toast"></div>
+<div id="keyhint"></div>
+
+<script>
+(function(){
+'use strict';
+var ROOT='./fuguo/';
+var BOOKS_DEFAULT=['初一','初二','初三','初四'];
+var PEOPLE={
+  zhangyue:{name:'张悦',role:'我方 · 队员',img:'zhangyue.jpg',side:'ally'},
+  sunpengling:{name:'孙鹏玲',role:'我方 · 队员',img:'sunpengling.jpg',side:'ally'},
+  chenfuguo:{name:'陈富国',role:'安全总监',img:'chenfuguo.jpg',side:'enemy'},
+  lixiaojun:{name:'李小军',role:'安全总监',img:'lixiaojun.jpg',side:'enemy'}
+};
+var SKILLS=[
+  {k:'Q',n:'强化答题',c:'30 能量',cost:30,desc:'本题答对推进翻倍'},
+  {k:'E',n:'护盾',c:'20 能量',cost:20,desc:'下次答错不掉血'},
+  {k:'Z',n:'排除两个',c:'25 能量',cost:25,desc:'去掉两个错误选项'},
+  {k:'C',n:'标记复习',c:'40 能量',cost:40,desc:'跳过并加入错词本'}
+];
+/* 行动关卡：4 区 × 3 关 = 12 关，答对率达标即过关 */
+var ZONES=[
+  {name:'起步区',desc:'把最熟的短词先过一遍',rate:50},
+  {name:'巩固区',desc:'连对越多，推进越快',rate:60},
+  {name:'长词区',desc:'长单词集中出现',rate:70},
+  {name:'总监区',desc:'两位安全总监轮番坐镇',rate:80}
+];
+/* 榜单口径：前台 / 后台一律只显示昵称；真实姓名只在 admin.html ① 人员表出现 */
+var KEY='chenfuguo:save:v1';
+var S=null, DATA=null, BATTLE=null;
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function defSave(){
+  return {coins:0,xp:0,level:1,today:{date:today(),learned:0,goal:20},streak:0,
+    favorites:[],wrong:{},wrongMark:{},settings:{book:0,size:5,mode:'w2m',diff:'low',goal:20,sound:1,auto:0},
+    supply:{hint:0,shield:0},stats:{rounds:0,correct:0,wrong:0},
+    expedition:{zone:0,stage:0,cleared:{},bestRate:{}},
+    challenge:{done:0,best:0},
+    ally:'zhangyue',enemy:'chenfuguo',custom:null};
+}
+function load(){
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  if(!S||typeof S!=='object')S=defSave();
+  var d=defSave();
+  for(var k in d)if(!(k in S))S[k]=d[k];
+  if(!S.today||S.today.date!==today())S.today={date:today(),learned:0,goal:S.settings.goal};
+  if(!S.custom)S.custom=null;
+  if(!S.settings.diff)S.settings.diff='low';
+  if(!S.wrongMark)S.wrongMark={};
+  if(!S.expedition)S.expedition=d.expedition;
+  if(!S.expedition.cleared)S.expedition.cleared={};
+  if(!S.expedition.bestRate)S.expedition.bestRate={};
+  if(!S.challenge)S.challenge=d.challenge;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},1700)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- 声音 ---------- */
+var AC=null;
+function beep(ok){
+  if(!S.settings.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine';o.frequency.value=ok?660:220;g.gain.value=.06;
+    o.connect(g);g.connect(AC.destination);o.start();
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.16);o.stop(AC.currentTime+.17);
+  }catch(e){}
+}
+
+/* ---------- 词库 ---------- */
+function books(){return DATA&&DATA.books?DATA.books:[]}
+function curBook(){return books()[S.settings.book]||{name:BOOKS_DEFAULT[S.settings.book]||'课本',words:[]}}
+function allWords(){var a=[],b=books();b.forEach(function(x,i){x.words.forEach(function(w){a.push({book:i,word:w.word,meaning:w.meaning})})});return a}
+function customWords(){return S.custom&&S.custom[S.settings.book]?S.custom[S.settings.book]:null}
+function activeWords(){return customWords()||curBook().words}
+
+function loadData(cb){
+  fetch(ROOT+'words.json').then(function(r){return r.json()}).then(function(j){
+    DATA=j;cb&&cb();
+  }).catch(function(){
+    DATA={books:BOOKS_DEFAULT.map(function(n){return {id:'b',name:n,words:[]}}),source:'内置空词表'};cb&&cb();
+  });
+}
+
+/* ---------- 视图切换 ---------- */
+var VIEWS=['home','study','words','team','loadout','tasks','expedition','frank','battle','report'];
+function go(v){
+  if(VIEWS.indexOf(v)<0)v='home';
+  VIEWS.forEach(function(x){var el=$('#v-'+x);if(el)el.hidden=(x!==v)});
+  $$('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+  window.scrollTo(0,0);
+  renderAll();
+  if (v === 'frank') loadFrank();
+}
+$('#nav').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-v]');if(b)go(b.dataset.v);
+});
+
+/* ---------- 渲染 ---------- */
+function renderAll(){
+  $('#hCoins').textContent=S.coins;$('#hLevel').textContent=S.level;
+  $('#btnSound').textContent=S.settings.sound?'🔊':'🔇';
+  renderHome();renderStudy();renderWords();renderTeam();renderLoadout();renderTasks();renderExpedition();
+  updateKeyhint();
+}
+function renderHome(){
+  $('#homeDone').textContent=S.today.learned;
+  $('#homeGoal').textContent=S.today.goal;
+  $('#homeStreak').textContent=S.streak;
+  var b=curBook(),n=(customWords()||b.words).length;
+  $('#bookInfo').innerHTML='当前课本：<b style="color:var(--green)">'+esc(b.name)+'</b> · 可用词条 <b>'+n+'</b> 个<br>累计答对 '+S.stats.correct+' 词 · 完成 '+S.stats.rounds+' 轮';
+  $('#homeSub').textContent='当前 '+b.name+'，答对单词就能推进进度条';
+  var html='';
+  Object.keys(PEOPLE).forEach(function(k){var p=PEOPLE[k];
+    html+='<div style="text-align:center;min-width:0"><img src="'+ROOT+'img/'+p.img+'" alt="'+esc(p.name)+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid '+(p.side==='ally'?'var(--green)':'var(--orange)')+'"><div style="font-size:12px;margin-top:5px;font-weight:700">'+esc(p.name)+'</div><div style="font-size:10px;color:var(--dim)">'+esc(p.role)+'</div></div>';
+  });
+  $('#homeTeam').innerHTML=html;
+  var wl='';Object.keys(S.wrong).forEach(function(w){wl+=witem(w,S.wrong[w],true)});
+  $('#wrongList').innerHTML=wl||'<div class="muted">还没有错词，挺好 👍</div>';
+  var fl='';S.favorites.forEach(function(w){var f=findWord(w);fl+=witem(w,f?f.meaning:'',false)});
+  $('#favList').innerHTML=fl||'<div class="muted">答题时点「收藏这个词」就会放这儿</div>';
+}
+function witem(w,m,bad){
+  return '<div class="witem'+(bad?' bad':'')+'"><span class="w">'+esc(w)+'</span><span class="m">'+esc(m||'—')+'</span></div>';
+}
+function findWord(w){var a=allWords();for(var i=0;i<a.length;i++)if(a[i].word.toLowerCase()===w.toLowerCase())return a[i];
+  var c=activeWords();for(var j=0;j<c.length;j++)if(c[j].word.toLowerCase()===w.toLowerCase())return c[j];return null}
+
+function renderStudy(){
+  var sel=$('#selBook');sel.innerHTML='';
+  books().forEach(function(b,i){var o=document.createElement('option');o.value=i;
+    o.textContent=b.name+'（'+((customWords()&&i===S.settings.book)?customWords().length:b.words.length)+' 词）';sel.appendChild(o)});
+  sel.value=S.settings.book;
+  segSet('#segSize',S.settings.size,'n');segSet('#segGoal',S.settings.goal,'n');
+  segSet('#segMode',S.settings.mode,'m');segSet('#segDiff',S.settings.diff,'d');
+  var modeTxt=S.settings.mode==='w2m'?'看单词选意思':(S.settings.mode==='m2w'?'看意思选单词':'拼写单词');
+  $('#studyCfg').innerHTML='课本 <b>'+esc(curBook().name)+'</b> · 每轮 <b>'+S.settings.size+'</b> 词 · 每日 <b>'+S.settings.goal+'</b> 词 · '
+    +(S.settings.diff==='high'?'<b>高难度（长词）</b>':'<b>低难度（短词）</b>')+' · '+modeTxt;
+}
+function segSet(sel,val,attr){$$(sel+' button').forEach(function(b){b.classList.toggle('on',String(b.dataset[attr])===String(val))})}
+function bindSeg(sel,attr,cb){$$(sel+' button').forEach(function(b){b.addEventListener('click',function(){
+  $$(sel+' button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+  cb(b.dataset[attr]);save();renderAll();})})}
+bindSeg('#segSize','n',function(v){S.settings.size=+v});
+bindSeg('#segGoal','n',function(v){S.settings.goal=+v;S.today.goal=+v});
+bindSeg('#segMode','m',function(v){S.settings.mode=v});
+bindSeg('#segDiff','d',function(v){S.settings.diff=v});
+$('#selBook').addEventListener('change',function(){S.settings.book=+this.value;save();renderAll()});
+
+function renderWords(){
+  var sb=$('#wordBook');sb.innerHTML='';
+  books().forEach(function(b,i){var o=document.createElement('option');o.value=i;o.textContent=b.name;sb.appendChild(o)});
+  sb.value=S.settings.book;
+  drawWordList();
+}
+$('#wordBook').addEventListener('change',function(){S.settings.book=+this.value;save();drawWordList()});
+$('#wordSearch').addEventListener('input',drawWordList);
+function drawWordList(){
+  var i=+$('#wordBook').value,q=($('#wordSearch').value||'').trim().toLowerCase();
+  var src=(S.custom&&S.custom[i])||(books()[i]?books()[i].words:[]);
+  var list=src.filter(function(w){return !q||w.word.toLowerCase().indexOf(q)>=0||(w.meaning||'').indexOf(q)>=0});
+  $('#wordCount').textContent=books()[i].name+' 共 '+src.length+' 词'+(q?'，筛出 '+list.length+' 词':'')+' · 词表来自教材扫描件自动整理';
+  $('#wordList').innerHTML=list.slice(0,600).map(function(w){return witem(w.word,w.meaning,false)}).join('')||'<div class="muted">没有匹配的词</div>';
+}
+
+function renderTeam(){
+  function card(k){var p=PEOPLE[k],on=(p.side==='ally'?S.ally:S.enemy)===k;
+    return '<div class="card" style="text-align:center;cursor:pointer;border-color:'+(on?'var(--green)':'var(--line)')+'" data-pick="'+k+'">'+
+      '<img src="'+ROOT+'img/'+p.img+'" alt="'+esc(p.name)+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid '+(p.side==='ally'?'var(--green)':'var(--orange)')+'">'+
+      '<h3 style="margin:10px 0 2px">'+esc(p.name)+'</h3><div class="muted">'+esc(p.role)+'</div>'+
+      '<div class="tag" style="margin-top:10px;display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid '+(on?'var(--green)':'var(--line)')+';color:'+(on?'var(--green)':'var(--dim)')+';font-size:11px">'+(on?'✓ 当前出战':'点我选中')+'</div></div>';
+  }
+  $('#teamAlly').innerHTML=card('zhangyue')+card('sunpengling');
+  $('#teamEnemy').innerHTML=card('chenfuguo')+card('lixiaojun');
+}
+$('#v-team').addEventListener('click',function(e){var c=e.target.closest('[data-pick]');if(!c)return;
+  var k=c.dataset.pick;if(PEOPLE[k].side==='ally')S.ally=k;else S.enemy=k;save();renderTeam();toast('已选中 '+PEOPLE[k].name)});
+
+function renderLoadout(){
+  var cb=$('#cfgBook');cb.innerHTML='';
+  books().forEach(function(b,i){var o=document.createElement('option');o.value=i;o.textContent=b.name;cb.appendChild(o)});
+  cb.value=S.settings.book;
+  segSet('#cfgSize',S.settings.size,'n');segSet('#cfgSound',S.settings.sound,'v');segSet('#cfgAuto',S.settings.auto,'v');
+  $('#supHint').textContent=S.supply.hint;$('#supShield').textContent=S.supply.shield;
+  var ib=$('#impBook');ib.innerHTML='';books().forEach(function(b,i){var o=document.createElement('option');o.value=i;o.textContent=b.name;ib.appendChild(o)});
+  ib.value=S.settings.book;
+}
+$('#cfgBook').addEventListener('change',function(){S.settings.book=+this.value;save();renderAll()});
+bindSeg('#cfgSize','n',function(v){S.settings.size=+v});
+bindSeg('#cfgSound','v',function(v){S.settings.sound=+v});
+bindSeg('#cfgAuto','v',function(v){S.settings.auto=+v});
+$$('[data-buy]').forEach(function(b){b.addEventListener('click',function(){
+  var kind=b.dataset.buy,price=kind==='hint'?10:15;
+  if(S.coins<price){toast('金币不够，先去答几轮');return}
+  S.coins-=price;S.supply[kind]++;save();renderAll();toast('买入成功');
+})});
+$('#btnReset').addEventListener('click',function(){if(confirm('确定清空全部存档？此操作不能撤销。')){localStorage.removeItem(KEY);load();renderAll();toast('已清空')}});
+
+function renderTasks(){
+  var t=[
+    ['今日目标','今天学满 '+S.today.goal+' 词',S.today.learned+'/'+S.today.goal,S.today.learned>=S.today.goal],
+    ['完成一轮','打完一整轮答题',S.stats.rounds+' 轮',S.stats.rounds>0],
+    ['连对 5 题','一轮里连续答对 5 个',S.streak+' 连对',S.streak>=5],
+    ['攒够金币','累计拿到 50 金币',S.coins+' 金币',S.coins>=50],
+    ['收藏 5 词','把 5 个词放进收藏',S.favorites.length+' 词',S.favorites.length>=5]
+  ];
+  $('#taskList').innerHTML=t.map(function(x){return '<div class="witem"><div><div class="w">'+x[0]+(x[3]?' ✅':'')+'</div><div class="m" style="text-align:left">'+x[1]+'</div></div><span class="chip">'+x[2]+'</span></div>'}).join('');
+  $('#stRounds').textContent=S.stats.rounds;$('#stCorrect').textContent=S.stats.correct;
+  $('#stWrong').textContent=S.stats.wrong;$('#stXp').textContent=S.xp;
+  var tot=S.stats.correct+S.stats.wrong;
+  $('#stRate').textContent=tot?'总答对率 '+Math.round(S.stats.correct/tot*100)+'% · 等级 Lv.'+S.level+'（每 100 经验升一级）':'还没开始答题，去「学习中心」来一轮吧';
+}
+
+/* ---------- 难度：按单词字母数自动分档 ---------- */
+function letterLen(w){return String(w.word||'').replace(/[^A-Za-z]/g,'').length}
+function diffPools(src){
+  var low=[],high=[],mid=[];
+  src.forEach(function(w){var L=letterLen(w);
+    if(L<=6)low.push(w);else if(L>=9)high.push(w);else mid.push(w)});
+  shuffle(mid);
+  var cut=Math.floor(mid.length/2);
+  return {lowCore:low,highCore:high,
+    low:low.concat(mid.slice(0,cut)),high:high.concat(mid.slice(cut))};
+}
+function pickByDiff(src,size,diff){
+  var p=diffPools(src);
+  var core=diff==='high'?p.highCore:p.lowCore;
+  var ext=diff==='high'?p.high:p.low;
+  var other=diff==='high'?p.low:p.high;
+  shuffle(core);shuffle(ext);shuffle(other);
+  var out=core.slice(0,size),seen={};
+  out.forEach(function(x){seen[x.word]=1});
+  ext.forEach(function(x){if(out.length<size&&!seen[x.word]){out.push(x);seen[x.word]=1}});
+  other.forEach(function(x){if(out.length<size&&!seen[x.word]){out.push(x);seen[x.word]=1}});
+  return out;
+}
+
+/* ---------- 开火 / 受击演出：四张真人照片 + 抽象光弹，不用原项目素材 ---------- */
+function clearFx(){var l=$('#fxLayer');if(l)l.innerHTML=''}
+function pose(el,cls,ms){
+  if(!el)return;
+  el.classList.remove('firing','hurt','guarded','shake-a','shake-e');
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(function(){el.classList.remove(cls)},ms||520);
+}
+function fireFx(dir,dmg){
+  var l=$('#fxLayer');if(!l)return;
+  clearFx();
+  var toEnemy=dir==='to-enemy';
+  var bolt=document.createElement('div');bolt.className='bolt '+dir;
+  var hit=document.createElement('div');hit.className='hit '+(toEnemy?'enemy':'ally');
+  var num=document.createElement('div');num.className='dmg-float'+(toEnemy?'':' bad');
+  num.style.left=toEnemy?'70%':'20%';num.style.top='36%';num.textContent='-'+(dmg||0);
+  l.appendChild(bolt);l.appendChild(hit);l.appendChild(num);
+  // 发射的人：举棒点火、前冲后坐；挨打的人：后仰、红闪、抖一下
+  var shooter=toEnemy?$('#fAlly'):$('#fEnemy');
+  var victim=toEnemy?$('#fEnemy'):$('#fAlly');
+  pose(shooter,'firing',520);
+  setTimeout(function(){pose(victim,'hurt',500)},230);
+  setTimeout(function(){bolt.remove();hit.remove();num.remove()},780);
+}
+function shieldFx(){
+  var l=$('#fxLayer');if(!l)return;
+  pose($('#fAlly'),'guarded',460);
+  var s=document.createElement('div');s.className='hit ally';s.style.left='18%';
+  s.style.background='radial-gradient(circle,#fff9,#8effac77 40%,transparent 72%)';
+  l.appendChild(s);setTimeout(function(){s.remove()},460);
+}
+function skillFx(){
+  var l=$('#fxLayer');if(!l)return;
+  pose($('#fAlly'),'firing',420);
+  var s=document.createElement('div');s.className='hit ally';s.style.left='18%';
+  s.style.background='radial-gradient(circle,#fff9,#ffd96e77 40%,transparent 72%)';
+  l.appendChild(s);setTimeout(function(){s.remove()},460);
+}
+
+/* ---------- 行动关卡 / 百词挑战 ---------- */
+function start100(){
+  var all=allWords(),seen={},list=[];
+  all.forEach(function(w){var k=String(w.word).toLowerCase();if(!seen[k]){seen[k]=1;list.push(w)}});
+  if(list.length<100){toast('四册合计不足 100 个不同单词，先导入词表');return}
+  startBattle({c100:true,src:list,size:100,diff:S.settings.diff});
+}
+function enterCurrentStage(){
+  startBattle({exp:{zone:S.expedition.zone,stage:S.expedition.stage},diff:S.settings.diff});
+}
+function renderExpedition(){
+  var box=$('#expList');if(!box)return;
+  var html='';
+  ZONES.forEach(function(z,zi){
+    var zoneLocked=zi>S.expedition.zone;
+    var stages='';
+    for(var si=0;si<3;si++){
+      var key=zi+'|'+si,done=S.expedition.cleared[key]!==undefined;
+      var cur=(zi===S.expedition.zone&&si===S.expedition.stage);
+      var lock=zoneLocked||(zi===S.expedition.zone&&si>S.expedition.stage)||(zi<S.expedition.zone&&!done);
+      var cls=done?'done':(cur?'cur':(lock?'lock':''));
+      stages+='<div class="stage '+cls+'" data-zone="'+zi+'" data-stage="'+si+'"'+(cls==='lock'?'':' tabindex="0" role="button"')+'>'
+        +'<b>'+(done?'✓':cur?'▶':lock?'🔒':'·')+'</b>第 '+(si+1)+' 关'
+        +(done?'<br><span style="font-size:10px">'+S.expedition.cleared[key]+'%</span>':'')+'</div>';
+    }
+    html+='<div class="zone"><div class="spread"><h3>第 '+(zi+1)+' 区 · '+z.name+(zoneLocked?' 🔒':'')+'</h3>'
+      +'<span class="chip">过关线 '+z.rate+'%</span></div>'
+      +'<div class="muted">'+z.desc+'</div><div class="stages">'+stages+'</div></div>';
+  });
+  box.innerHTML=html;
+  $('#expInfo').textContent='当前进度：第 '+(S.expedition.zone+1)+' 区 第 '+(S.expedition.stage+1)+' 关'
+    +' · 百词挑战最好成绩 '+(S.challenge.best?S.challenge.best+'%':'暂未挑战')
+    +'（已完成 '+S.challenge.done+' 次）';
+}
+$('#expList').addEventListener('click',function(e){
+  var c=e.target.closest('.stage');if(!c||c.classList.contains('lock'))return;
+  startBattle({exp:{zone:+c.dataset.zone,stage:+c.dataset.stage},diff:S.settings.diff});
+});
+$('#expList').addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  var c=e.target.closest('.stage');if(!c||c.classList.contains('lock'))return;
+  e.preventDefault();e.stopPropagation();
+  startBattle({exp:{zone:+c.dataset.zone,stage:+c.dataset.stage},diff:S.settings.diff});
+});
+
+/* ---------- 战斗 ---------- */
+function startBattle(opts){
+  opts=opts||{};
+  var is100=!!opts.c100,exp=opts.exp||null;
+  var size=is100?100:(opts.size||S.settings.size);
+  var diff=opts.diff||S.settings.diff||'low';
+  var mode=opts.mode||S.settings.mode||'w2m';
+  var src=(opts.src||activeWords()).slice();
+  if(src.length<4){toast('这一册词条太少，先导入词表');return}
+  var picked=pickByDiff(src,size,diff);
+  // 错词优先：仍在错词本里的词排到最前
+  if(!is100){
+    var wk=Object.keys(S.wrong),front=[],seen={};
+    wk.forEach(function(w){
+      var f=src.find(function(x){return x.word.toLowerCase()===w.toLowerCase()});
+      if(f&&!seen[f.word]){seen[f.word]=1;front.push(f)}
+    });
+    front=front.slice(0,Math.min(3,Math.floor(size/2)));
+    picked=front.concat(picked.filter(function(x){return !seen[x.word]}).slice(0,size-front.length));
+  }
+  shuffle(picked);
+  if(picked.length<4){toast('这个难度下词条太少，换个难度或导入词表');return}
+  BATTLE={list:picked,idx:0,hpA:100,hpE:100,energy:0,combo:0,best:0,correct:0,wrong:0,
+    answered:false,locked:false,shield:0,boost:0,removed:[],results:[],faved:{},
+    diff:diff,mode:mode,is100:is100,exp:exp};
+  var a=PEOPLE[S.ally],e=PEOPLE[S.enemy];
+  // 战斗页用抠掉背景的完整立绘，人直接站在水坝战场上；基地/队员页仍用原来的头像
+  $('#imgAlly').src=ROOT+'img/cut/'+a.img.replace(/\.jpg$/i,'.png');$('#nameAlly').textContent=a.name;
+  $('#imgEnemy').src=ROOT+'img/cut/'+e.img.replace(/\.jpg$/i,'.png');$('#nameEnemy').textContent=e.name;
+  $('#imgAlly').alt=a.name+'（完整立绘）';$('#imgEnemy').alt=e.name+'（完整立绘）';
+  // 每次开战：清掉上一轮残留动作，重放双方入场
+  var fa=$('#fAlly'),fe=$('#fEnemy');
+  [fa,fe].forEach(function(f){f.classList.remove('firing','hurt','guarded','shake-a','shake-e')});
+  fa.style.animation='none';fe.style.animation='none';void fa.offsetWidth;
+  fa.style.animation='';fe.style.animation='';
+  clearFx();
+  go('battle');drawQ();
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}}
+function drawQ(){
+  var B=BATTLE;if(B.idx>=B.list.length){endBattle();return}
+  var cur=B.list[B.idx],src=activeWords(),mode=B.mode;
+  B.answered=false;B.locked=false;B.removed=[];B.boost=0;B.cur=cur;
+  clearFx();
+  var meta=(B.diff==='high'?'高难度 · 长单词':'低难度 · 简单短词')+' · '
+    +(mode==='spell'?'拼写训练':mode==='m2w'?'看意思选单词':'看单词选意思');
+  if(B.is100)meta='百词挑战 · '+meta;
+  if(B.exp)meta='第 '+(B.exp.zone+1)+' 区 第 '+(B.exp.stage+1)+' 关 · '+meta;
+  $('#qMeta').textContent=meta;
+  $('#qProgress').textContent='第 '+(B.idx+1)+' / '+B.list.length+' 题';
+  $('#qCombo').innerHTML='连对 '+B.combo+' · 能量 <b id="qEnergy">'+B.energy+'</b>/100';
+  $('#qBook').textContent=B.is100?'全四册':curBook().name;
+  $('#btnNext').hidden=true;
+  $('#btnFav').textContent=B.faved[cur.word]?'★ 已收藏':'☆ 收藏这个词';
+  if(mode==='spell'){
+    B.right=cur.word;B.opts=[];
+    $('#opts').innerHTML='';$('#opts').hidden=true;
+    var wrap=$('#spellWrap');
+    wrap.innerHTML='<input type="text" id="spellInput" placeholder="在这里拼出单词" autocomplete="off" autocapitalize="off" spellcheck="false">'
+      +'<button class="btn sm" id="btnSpell" type="button">确认拼写</button>';
+    wrap.hidden=false;
+    $('#qTitle').className='qword mean';
+    $('#qTitle').textContent=cur.meaning;
+    $('#qTip').textContent='在下面拼出这个单词，大小写不敏感';
+    $('#spellInput').addEventListener('keydown',function(ev){
+      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submitSpell()}
+    });
+    $('#btnSpell').addEventListener('click',submitSpell);
+    setTimeout(function(){try{$('#spellInput').focus()}catch(e){}},40);
+  }else{
+    var right=mode==='w2m'?cur.meaning:cur.word;
+    B.right=right;
+    $('#spellWrap').hidden=true;$('#opts').hidden=false;
+    var others=src.filter(function(x){return x!==cur&&(mode==='w2m'?x.meaning!==cur.meaning:x.word!==cur.word)});
+    shuffle(others);
+    var opts=[right];
+    for(var i=0;i<3&&i<others.length;i++)opts.push(mode==='w2m'?others[i].meaning:others[i].word);
+    var filler=mode==='w2m'?['（以上都不对）','（暂缺）','（未收录）']:['—','—','—'];
+    while(opts.length<4)opts.push(filler[opts.length-1]||'—');
+    shuffle(opts);
+    B.opts=opts;
+    $('#qTitle').className='qword'+(mode==='m2w'?' mean':'');
+    $('#qTitle').textContent=mode==='w2m'?cur.word:cur.meaning;
+    $('#qTip').textContent=mode==='w2m'?'选出正确的意思':'选出对应的单词';
+    $('#opts').innerHTML=opts.map(function(o,i){return '<button class="opt" data-i="'+i+'"><span class="k">'+(i+1)+'</span>'+esc(o)+'</button>'}).join('');
+  }
+  drawSkills();updateBars();
+}
+function updateBars(){
+  var B= BATTLE;if(!B)return;
+  $('#hpAlly').style.width=B.hpA+'%';$('#hpAllyNum').textContent=B.hpA+' / 100';
+  $('#hpEnemy').style.width=B.hpE+'%';$('#hpEnemyNum').textContent=B.hpE+' / 100';
+  $('#energyBar').style.width=B.energy+'%';
+  var t=$('#qEnergy');if(t)t.textContent=B.energy;
+}
+function drawSkills(){
+  var B=BATTLE;
+  $('#skills').innerHTML=SKILLS.map(function(s,i){
+    var ready=B.energy>=s.cost&&!B.answered;
+    return '<button class="skill'+(ready?' ready':'')+'" data-s="'+i+'" '+(ready?'':'disabled')+'>'+
+      '<span class="sn"><kbd>'+s.k+'</kbd> '+s.n+'</span><span class="sc">'+s.c+' · '+s.desc+'</span></button>';
+  }).join('');
+}
+function resolveAnswer(ok,chosen,pickIdx){
+  var B=BATTLE;if(!B||B.answered||B.locked)return;
+  B.answered=true;
+  if(B.mode!=='spell'){
+    $$('#opts .opt').forEach(function(b,j){
+      if(B.opts[j]===B.right)b.classList.add('right');
+      else if(j===pickIdx)b.classList.add('wrong');
+      b.disabled=true;
+    });
+  }else{
+    var inp=$('#spellInput'),btn=$('#btnSpell');
+    if(inp)inp.disabled=true;if(btn)btn.disabled=true;
+    var tag=document.createElement('span');
+    tag.className='mode-tag';tag.style.alignSelf='center';
+    tag.textContent=ok?'✓ 拼对了':'正确答案：'+B.cur.word;
+    tag.style.color=ok?'var(--green)':'var(--orange)';
+    $('#spellWrap').appendChild(tag);
+  }
+  if(ok){
+    B.combo++;B.correct++;B.best=Math.max(B.best,B.combo);
+    B.energy=Math.min(100,B.energy+12+B.combo*2);
+    var dmg=Math.round(100/B.list.length)*(B.boost?2:1);
+    B.hpE=Math.max(0,B.hpE-dmg);
+    S.stats.correct++;S.today.learned++;S.xp+=10;S.coins+=3;
+    delete S.wrong[B.cur.word];
+    beep(true);fireFx('to-enemy',dmg);
+    toast('答对 +3 金币 · 推进 '+dmg);
+  }else{
+    B.combo=0;B.wrong++;S.stats.wrong++;
+    S.wrong[B.cur.word]=B.cur.meaning;S.wrongMark[B.cur.word]=1;
+    if(B.shield>0){B.shield--;shieldFx();toast('护盾挡住了这一次')}
+    else{
+      var dm=Math.round(100/B.list.length);
+      B.hpA=Math.max(0,B.hpA-dm);beep(false);fireFx('to-ally',dm);
+      toast('答错了，记进错词本');
+    }
+  }
+  B.results.push({word:B.cur.word,meaning:B.cur.meaning,ok:ok,chosen:chosen});
+  if(S.xp>=S.level*100)S.level++;
+  save();updateBars();drawSkills();
+  $('#btnNext').hidden=false;
+  $('#btnNext').focus();
+}
+function answer(i){
+  var B=BATTLE;if(!B||B.answered||B.locked||B.mode==='spell')return;
+  if(B.removed.indexOf(i)>=0)return;
+  resolveAnswer(B.opts[i]===B.right,B.opts[i],i);
+}
+function submitSpell(){
+  var B=BATTLE;if(!B||B.answered||B.mode!=='spell')return;
+  var v=(($('#spellInput')||{}).value||'').trim();
+  if(!v){toast('先拼一下再确认');return}
+  resolveAnswer(v.toLowerCase()===String(B.cur.word).toLowerCase(),v,-1);
+}
+function nextQ(){
+  var B=BATTLE;if(!B||!B.answered)return;
+  B.idx++;
+  if(B.hpA<=0||B.hpE<=0||B.idx>=B.list.length){endBattle();return}
+  drawQ();
+}
+function useSkill(i){
+  var B=BATTLE;if(!B||B.answered)return;
+  var s=SKILLS[i];if(B.energy<s.cost){toast('能量不够');return}
+  if(i===2&&B.mode==='spell'){toast('拼写模式不用排除选项');return}
+  B.energy-=s.cost;
+  if(i===0)B.boost=1;
+  else if(i===1)B.shield++;
+  else if(i===2){
+    var wrongIdx=[];B.opts.forEach(function(o,j){if(o!==B.right)wrongIdx.push(j)});
+    shuffle(wrongIdx);B.removed=wrongIdx.slice(0,2);
+    $$('#opts .opt').forEach(function(b,j){if(B.removed.indexOf(j)>=0){b.disabled=true;b.style.opacity='.3';b.textContent='（已排除）'}});
+  }else if(i===3){
+    S.wrong[B.cur.word]=B.cur.meaning;S.wrongMark[B.cur.word]=1;
+    B.results.push({word:B.cur.word,meaning:B.cur.meaning,ok:false,chosen:'（标记复习）'});
+    B.idx++;save();
+    if(B.hpA<=0||B.idx>=B.list.length){endBattle();return}
+    drawQ();return;
+  }
+  skillFx();
+  save();updateBars();drawSkills();toast('已用：'+s.n);
+}
+/* ---------- 全服榜：上报只发生在每轮结束，且只带本轮增量 ---------- */
+function reportRound(B, reward) {
+  var token = localStorage.getItem('__cloud_token') || '';
+  if (!token) return;
+  fetch('/api/fuguo/score', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({
+      xp: B.correct * 15, correct: B.correct, wrong: B.wrong,
+      rounds: 1, coins: B.correct * 3 + reward, level: S.level
+    })
+  }).catch(function () {});
+}
+function loadFrank() {
+  var box = $('#frankList');
+  box.innerHTML = '<div class="muted">读取中…</div>';
+  fetch('/api/fuguo/rank').then(function (r) { return r.json(); }).then(function (j) {
+    var list = j.list || [];
+    if (!list.length) { box.innerHTML = '<div class="muted">还没有人上榜，打完一轮就有了</div>'; return; }
+    box.innerHTML = list.map(function (r) {
+      return '<div class="witem"><span class="w">#' + r.rank + ' ' + esc(r.username) + '</span>' +
+        '<span class="m">答对 ' + r.correct + ' · ' + r.xp + ' XP · Lv.' + r.level + '</span></div>';
+    }).join('');
+  }).catch(function () { box.innerHTML = '<div class="muted">榜单暂时读不到，稍后点刷新</div>'; });
+}
+
+function endBattle(){
+  var B=BATTLE;
+  var rate=B.results.length?Math.round(B.correct/B.results.length*100):0;
+  var reward=Math.round(B.correct*2+B.best);
+  S.coins+=reward;S.xp+=B.correct*5;S.stats.rounds++;
+  S.streak=Math.max(S.streak,B.best);
+  if(S.xp>=S.level*100)S.level++;
+  var note='';
+  if(B.exp){
+    var z=ZONES[B.exp.zone],key=B.exp.zone+'|'+B.exp.stage;
+    var pass=(rate>=z.rate&&B.hpA>0);
+    if(pass){
+      S.expedition.cleared[key]=Math.max(S.expedition.cleared[key]||0,rate);
+      S.expedition.bestRate[key]=Math.max(S.expedition.bestRate[key]||0,rate);
+      // 只有打的是「当前关」才往后解锁；重打旧关只刷新成绩，不回退进度
+      if(B.exp.zone===S.expedition.zone&&B.exp.stage===S.expedition.stage){
+        var next=B.exp.stage+1;
+        if(next>=3){S.expedition.zone=Math.min(ZONES.length-1,S.expedition.zone+1);S.expedition.stage=0}
+        else S.expedition.stage=next;
+      }
+      note=' · 关卡通过（'+rate+'% ≥ '+z.rate+'%）';
+    }else note=' · 关卡未过（需 '+z.rate+'%，本轮 '+rate+'%）';
+  }
+  if(B.is100){S.challenge.done++;S.challenge.best=Math.max(S.challenge.best,rate);note=' · 百词挑战完成 '+rate+'%'}
+  save();
+  reportRound(B, reward);
+  $('#repTitle').textContent=(B.hpE<=0?'行动完成 · 推进到底':(B.hpA<=0?'本轮结束 · 下次再来':'行动完成'))+note;
+  $('#repSub').textContent='本轮记录已保存，错词会留到下一轮优先出现。';
+  $('#repWords').textContent=B.results.length;
+  $('#repRate').textContent=(B.results.length?Math.round(B.correct/B.results.length*100):0)+'%';
+  $('#repCombo').textContent=B.best;$('#repXp').textContent='+'+(B.correct*15);
+  $('#repCoins').textContent=B.correct*3+reward;$('#repTotal').textContent=S.coins;
+  $('#repList').innerHTML=B.results.map(function(r){return '<div class="witem'+(r.ok?'':' bad')+'"><span class="w">'+esc(r.word)+'</span><span class="m">'+esc(r.meaning)+(r.ok?' ✓':' ✗')+'</span></div>'}).join('');
+  renderAll();go('report');
+}
+
+/* ---------- 事件 ---------- */
+$('#opts').addEventListener('click',function(e){var b=e.target.closest('.opt');if(b)answer(+b.dataset.i)});
+$('#skills').addEventListener('click',function(e){var b=e.target.closest('.skill');if(b&&!b.disabled)useSkill(+b.dataset.s)});
+$('#btnNext').addEventListener('click',nextQ);
+$('#btnFav').addEventListener('click',function(){
+  var B=BATTLE;if(!B)return;var w=B.cur.word;
+  if(B.faved[w])return;
+  B.faved[w]=1;
+  if(S.favorites.indexOf(w)<0)S.favorites.push(w);
+  save();$('#btnFav').textContent='★ 已收藏';toast('已收藏 '+w);
+});
+$('#btnFrankRefresh').addEventListener('click',loadFrank);
+$('#btnStart').addEventListener('click',function(){startBattle()});
+$('#btnGoStudy').addEventListener('click',function(){go('study')});
+$('#btnQuick').addEventListener('click',function(){startBattle()});
+$('#btnRepAgain').addEventListener('click',function(){startBattle()});
+$('#btnGoExp').addEventListener('click',function(){go('expedition')});
+$('#btnGoExp2').addEventListener('click',function(){go('expedition')});
+$('#btnExpCurrent').addEventListener('click',enterCurrentStage);
+$('#btnGo100').addEventListener('click',start100);
+$('#btnGo100_2').addEventListener('click',start100);
+$('#btnRepHome').addEventListener('click',function(){go('home')});
+$('#btnPause').addEventListener('click',function(){$('#dlgPause').showModal()});
+$('#btnQuit').addEventListener('click',function(){$('#dlgPause').close();go('home')});
+$('#btnSound').addEventListener('click',function(){S.settings.sound=S.settings.sound?0:1;save();renderAll()});
+$('#btnKeys').addEventListener('click',function(){$('#dlgKeys').showModal()});
+$('#btnRelease').addEventListener('click',function(){$('#dlgRelease').showModal()});
+$$('[data-close]').forEach(function(b){b.addEventListener('click',function(){b.closest('dialog').close()})});
+$$('dialog').forEach(function(d){d.addEventListener('click',function(e){if(e.target===d)d.close()})});
+
+/* 备份 */
+$('#btnBackup').addEventListener('click',function(){$('#bakText').value=JSON.stringify(S);$('#dlgBackup').showModal()});
+$('#btnBakDown').addEventListener('click',function(){
+  var blob=new Blob([$('#bakText').value],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='陈富国行动-存档.json';a.click();URL.revokeObjectURL(a.href);
+});
+$('#btnBakLoad').addEventListener('click',function(){
+  try{var j=JSON.parse($('#bakText').value);if(!j||typeof j!=='object')throw 0;
+    localStorage.setItem(KEY,JSON.stringify(j));load();$('#dlgBackup').close();renderAll();toast('存档已恢复');
+  }catch(e){toast('这段文字不是有效存档')}
+});
+
+/* 导入词表 */
+function openImport(){ $('#impBook').value=S.settings.book;$('#impInfo').textContent='';$('#dlgImport').showModal() }
+$('#btnImport').addEventListener('click',openImport);
+$('#btnImport2').addEventListener('click',openImport);
+$('#impFile').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){$('#impText').value=r.result;parseImportInfo()};r.readAsText(f,'utf-8')});
+$('#impText').addEventListener('input',parseImportInfo);
+function parseWords(txt){
+  var t=(txt||'').trim();if(!t)return [];
+  if(t.charAt(0)==='['){try{var j=JSON.parse(t);return j.filter(function(x){return x&&x.word}).map(function(x){return {word:String(x.word),meaning:String(x.meaning||'')}})}catch(e){return []}}
+  return t.split(/\r?\n/).map(function(l){
+    var m=l.match(/^\s*([^,\t，]+)\s*[,，\t]\s*(.+?)\s*$/);
+    return m?{word:m[1].trim(),meaning:m[2].trim()}:null;
+  }).filter(Boolean);
+}
+function parseImportInfo(){var w=parseWords($('#impText').value);$('#impInfo').textContent=w.length?'可导入 '+w.length+' 条，例：'+w[0].word+' → '+w[0].meaning:'没识别到词条，检查下格式';}
+$('#btnImpSave').addEventListener('click',function(){
+  var w=parseWords($('#impText').value);
+  if(!w.length){toast('没识别到词条');return}
+  if(!S.custom)S.custom={};
+  S.custom[+$('#impBook').value]=w;save();$('#dlgImport').close();renderAll();toast('已导入 '+w.length+' 词');
+});
+$('#btnExport').addEventListener('click',function(){
+  var w=activeWords(),t=w.map(function(x){return x.word+','+x.meaning}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+  a.download=curBook().name+'-词表.txt';a.click();URL.revokeObjectURL(a.href);
+});
+
+/* ---------- 片头 011.mp4：32 秒，可跳过，文件不在不卡住 ---------- */
+var INTRO_MS = 32000, introDone = false, introTimer = null, introMax = null;
+function finishIntro() {
+  if (introDone) return;
+  introDone = true;
+  clearInterval(introTimer); clearTimeout(introMax);
+  try { $('#introVideo').pause(); } catch (e) {}
+  var el = $('#intro'); if (el) el.hidden = true;
+}
+(function initIntro() {
+  var v = $('#introVideo'), el = $('#intro');
+  if (!v || !el) { introDone = true; return; }
+  var left = 32;
+  introTimer = setInterval(function () {
+    left--; if (left <= 0) { finishIntro(); return; }
+    $('#introCount').textContent = '片头 ' + left + 's';
+  }, 1000);
+  introMax = setTimeout(finishIntro, INTRO_MS);
+  v.addEventListener('ended', finishIntro);
+  v.addEventListener('error', finishIntro);
+  // 先试带声播放；浏览器拦了就静音重试；再不行直接过，绝不阻塞进游戏
+  v.play().catch(function () { v.muted = true; return v.play(); })
+    .catch(function () { finishIntro(); });
+  $('#btnIntroSkip').addEventListener('click', finishIntro);
+  $('#btnIntroSound').addEventListener('click', function () {
+    v.muted = !v.muted;
+    $('#btnIntroSound').textContent = v.muted ? '🔇 开声音' : '🔊 静音';
+    v.play().catch(function () {});
+  });
+})();
+
+/* ---------- 键盘 ---------- */
+function inField(){var a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)}
+function anyDialog(){return !!document.querySelector('dialog[open]')}
+document.addEventListener('keydown',function(e){
+  if(!introDone){
+    if(e.key==='Enter'||e.key===' '||e.key==='Escape'||e.key==='Backspace'){finishIntro();e.preventDefault();return}
+    return;
+  }
+  if(e.key==='Escape'){
+    if(anyDialog())return;
+    if(!$('#app').hidden&&$('#v-battle').hidden===false){$('#dlgPause').showModal();e.preventDefault();return}
+    return;
+  }
+  if(anyDialog()||inField())return;
+  if(!$('#splash').hidden){if(e.key==='Enter'){enterApp();e.preventDefault()}return}
+  if(e.key==='7'&&$('#v-battle').hidden){go('frank');e.preventDefault();return}
+  if(e.key==='Backspace'&&$('#v-battle').hidden&&$('#v-report').hidden){go('home');e.preventDefault();return}
+  var battle=!$('#v-battle').hidden;
+  if(battle){
+    if(/^[1-4]$/.test(e.key)){answer(+e.key-1);e.preventDefault();return}
+    if(e.key==='Enter'){if(BATTLE&&BATTLE.answered)nextQ();e.preventDefault();return}
+    var k=e.key.toUpperCase(),idx={'Q':0,'E':1,'Z':2,'C':3}[k];
+    if(idx!==undefined){useSkill(idx);e.preventDefault();return}
+  }else if(e.key==='Enter'){
+    if(!$('#v-study').hidden)startBattle();
+    else if(!$('#v-report').hidden)startBattle();
+    else if(!$('#v-expedition').hidden)enterCurrentStage();
+    else if(!$('#v-home').hidden)go('study');
+    e.preventDefault();
+  }
+});
+function updateKeyhint(){
+  var h=$('#keyhint');
+  var desktop=window.matchMedia('(min-width:900px) and (pointer:fine)').matches;
+  if(!desktop){h.style.display='none';return}
+  h.style.display='block';
+  h.innerHTML='<b>键盘</b> · 1–4 选答案 · 拼写输入后 Enter 提交 · Enter 下一题 · Q/E/Z/C 技能 · Esc 暂停 · Tab 切导航 · 点 ⌨ 看全表';
+}
+window.addEventListener('resize',updateKeyhint);
+
+/* ---------- 启动 ---------- */
+function enterApp(){
+  $('#splash').hidden=true;$('#app').hidden=false;
+  renderAll();go('home');
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+}
+$('#splashStart').addEventListener('click',enterApp);
+load();loadData(function(){renderAll()});
+window.addEventListener('load',updateKeyhint);
+
+/* ============ 战场版装饰层：词书大卡 / 状态条 / 敌袭倒计时 ============ */
+window.__fg={go:go,startBattle:startBattle,renderAll:renderAll};
+function fgAll(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function fgSet(id,v){var e=document.getElementById(id);if(e&&e.textContent!==String(v))e.textContent=v}
+function fgPad(n){n=+n||0;return n<10?'0'+n:''+n}
+var fgT=12.9;
+
+fgAll('#bookCards .book-card').forEach(function(c){
+  c.addEventListener('click',function(){
+    var sel=$('#selBook');if(!sel)return;
+    sel.value=c.dataset.book;
+    sel.dispatchEvent(new Event('change'));
+    fgPaint();
+  });
+});
+
+function fgPaint(){
+  if(!S)return;
+  var bs=books(),b=curBook(),lv=S.level||1,xp=(S.xp||0)%100,coins=S.coins||0,goal=S.today.goal||20;
+  fgAll('#bookCards .book-card').forEach(function(c,i){
+    var bk=bs[i],n=bk&&bk.words?bk.words.length:0;
+    var cu=S.custom&&S.custom[i];if(cu&&cu.length)n=cu.length;
+    var isCur=(i===S.settings.book),done=isCur?Math.min(S.today.learned||0,n):0;
+    c.classList.toggle('on',isCur);
+    var q=function(s){return c.querySelector(s)};
+    if(q('.bc-flag'))q('.bc-flag').textContent=isCur?'当前词书':'词汇专项';
+    if(q('.bc-count'))q('.bc-count').textContent=n;
+    if(q('.bc-done'))q('.bc-done').textContent=done;
+    if(q('.bc-left'))q('.bc-left').textContent=Math.max(0,n-done);
+    if(q('.bc-due'))q('.bc-due').textContent=0;
+    if(q('.bc-sample')&&bk&&bk.words&&bk.words.length)
+      q('.bc-sample').textContent=bk.words.slice(0,3).map(function(w){return w.word}).join(' · ');
+  });
+  var gd=$('#goalDays');
+  if(gd&&!gd.dataset.init){
+    var s='';for(var k=6;k>=0;k--){var d=new Date();d.setDate(d.getDate()-k);
+      s+='<span>'+(d.getMonth()+1)+'/'+d.getDate()+'</span>'}
+    gd.innerHTML=s;gd.dataset.init='1';
+  }
+  fgSet('sbLevel',fgPad(lv));fgSet('sbXp',xp);fgSet('sbCoins',coins);
+  fgSet('sbBook',BOOKS_DEFAULT.join(' · '));
+  var sbx=$('#sbXpBar');if(sbx)sbx.style.width=xp+'%';
+  fgSet('studyGoalDone',fgPad(S.today.learned||0));fgSet('studyGoalTotal',fgPad(goal));
+  fgSet('studyStreak',S.streak||0);fgSet('studyDays',S.stats?S.stats.rounds:0);
+  fgSet('studyPerDay',goal);fgSet('studyCurBook',b.name);
+  fgSet('studyBtnN',S.settings.size||5);fgSet('studyLv',fgPad(lv));fgSet('studyXp',xp);
+  var sxb=$('#studyXpBar');if(sxb)sxb.style.width=xp+'%';
+  var vb=$('#v-battle');
+  if(vb&&!vb.hidden){
+    fgSet('battleBook',b.name);fgSet('battleLv',fgPad(lv));fgSet('battleXp',xp);fgSet('battleCoins',coins);
+    var qp=$('#qProgress'),m=/第\s*(\d+)\s*\/\s*(\d+)/.exec(qp?qp.textContent:'');
+    if(m){
+      var cur=+m[1],tot=+m[2];
+      fgSet('apWords',fgPad(tot));fgSet('apDone',fgPad(Math.max(0,cur-1)));
+      fgSet('apLeft',fgPad(Math.max(0,tot-cur+1)));
+      var ab=$('#apBar');if(ab)ab.style.width=(tot?(cur-1)/tot*100:0)+'%';
+      fgSet('battleRecall','建立印象 '+fgPad(Math.max(0,cur-1))+'/'+fgPad(tot)+' · 回忆 00/'+fgPad(Math.ceil(tot/2)));
+    }
+    var sw=$('#spellWrap');
+    fgSet('qLabel',sw&&!sw.hidden?'回忆 / 根据中文拼写':
+      (S.settings.mode==='m2w'?'看意思，选择对应单词':'学习 / 结合读音记住词义'));
+    var sp=$('#btnSpell');if(sp&&sp.textContent.indexOf('开火')<0)sp.textContent='开火 ↵';
+    var fv=$('#btnFav');if(fv)fv.textContent=fv.textContent.replace('收藏这个词','收藏');
+  }
+}
+
+var _drawQ=drawQ;
+drawQ=function(){
+  _drawQ();
+  fgT=12.9;
+  var lines=['从现在开始，答对就能开火。','说的就是你！','稳住，把这个词拿下。','答错也不怕，错词下一轮还来。','连对攒能量，技能随时能放。'];
+  var cl=$('#coachLine');if(cl)cl.textContent=lines[Math.floor(Math.random()*lines.length)];
+  fgPaint();
+};
+
+setInterval(function(){
+  fgPaint();
+  var el=$('#battleTimer'),vb=$('#v-battle');
+  if(!el)return;
+  if(vb&&!vb.hidden){
+    fgT-=0.3;if(fgT<=0)fgT=12.9;
+    el.textContent='敌袭倒计时 '+fgT.toFixed(1)+'S';
+    el.classList.toggle('danger',fgT<=3);
+  }else fgT=12.9;
+},300);
+fgPaint();
+})();
+</script>
+<script defer src="./cloud/cloud.js"></script>
+</body>
+</html>

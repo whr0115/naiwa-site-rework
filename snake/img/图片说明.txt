@@ -1,0 +1,33 @@
+贪吃蛇 · 图片说明
+========================================
+图片池现在【只有这 3 张照片】，没有纯色圆点了：
+
+  food-1.png / body-1.png → 第 1 张照片（红）
+  food-2.png / body-2.png → 第 2 张照片（橙）
+  food-3.png / body-3.png → 第 3 张照片（黄）
+
+菜单里颜色只给 3 个可选，与三张照片一一对应。
+机器人、食物即使被服务端随机成别的颜色，也会按最接近原则
+归到这 3 张照片之一（见 清单.json 的 byColor=true），
+所以屏幕上不会再出现纯色圆点。
+
+想换照片：同名覆盖对应 PNG 即可。
+换图不用改代码、不用重启 PM2、不用动数据库，Ctrl+F5 强刷即生效。
+
+【服务器上可以删掉的旧文件】（不删也不影响，清单里已不引用）
+  snake/img/body-10.png
+  snake/img/body-4.png
+  snake/img/body-5.png
+  snake/img/body-6.png
+  snake/img/body-7.png
+  snake/img/body-8.png
+  snake/img/body-9.png
+  snake/img/food-10.png
+  snake/img/food-4.png
+  snake/img/food-5.png
+  snake/img/food-6.png
+  snake/img/food-7.png
+  snake/img/food-8.png
+  snake/img/food-9.png
+
+  另有旧文件 snake/img/把图片放这里.txt、food.png、body.png、head.png，删不删都行。

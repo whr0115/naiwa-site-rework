@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>九年级下册教材下载</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --pad:16px;
+  --ink:#1f2430; --muted:#9aa1b0; --line:#dfe3ea;
+  --blue:#3b6fd4; --card:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html{max-width:100%;overflow-x:clip}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f2f4f8;color:var(--ink);line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  max-width:100%;overflow-x:clip;
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+}
+.hero > div{min-width:0}
+.groups > .grp{min-width:0}
+.wrap{
+  width:100%;max-width:640px;margin:0 auto;
+  padding:0 var(--pad) calc(40px + env(safe-area-inset-bottom));
+}
+
+/* ---------- 顶部封面 ---------- */
+.hero{
+  margin:0 calc(-1 * var(--pad)) 22px;
+  padding:clamp(24px,6vw,44px) 24px clamp(20px,5vw,34px);
+  background:linear-gradient(150deg,#3b6fd4 0%,#5b8def 55%,#7aa8f5 100%);
+  color:#fff;text-align:center;position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero::before{content:"";position:absolute;left:-40px;bottom:-70px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero h1{font-size:clamp(21px,6vw,26px);font-weight:700;letter-spacing:1px;position:relative}
+.hero .sub{margin-top:8px;font-size:13px;opacity:.9;position:relative}
+.badges{margin-top:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;position:relative}
+.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:4px 12px;border-radius:999px;font-size:12px}
+
+/* ---------- 分区与卡片 ---------- */
+.sec{display:flex;align-items:center;gap:8px;margin:26px 0 12px}
+.sec span{font-size:14px;font-weight:600;color:#4a5160}
+.sec i{flex:1;height:1px;background:var(--line)}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{
+  display:flex;align-items:center;gap:14px;min-height:60px;
+  background:var(--card);border-radius:14px;padding:14px 16px;
+  text-decoration:none;color:inherit;touch-action:manipulation;
+  box-shadow:0 1px 3px rgba(20,30,60,.06);
+  transition:transform .15s,box-shadow .15s;
+}
+.card:active{transform:scale(.985);box-shadow:0 1px 8px rgba(20,30,60,.12)}
+.card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.icon{
+  width:44px;height:44px;border-radius:12px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:600;color:#fff;
+}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.dl{
+  flex:none;width:34px;height:34px;border-radius:50%;
+  background:#eef3fd;color:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+}
+.dl svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.c1{background:linear-gradient(135deg,#f0955a,#f5b478)}
+.c2{background:linear-gradient(135deg,#4f8ce8,#79a9f0)}
+.c3{background:linear-gradient(135deg,#39b98d,#63d0a8)}
+.c4{background:linear-gradient(135deg,#a06ce0,#bb8dee)}
+.c5{background:linear-gradient(135deg,#e35d6a,#ef8491)}
+.c6{background:linear-gradient(135deg,#5c6bc0,#8189d4)}
+.tip{
+  margin-top:26px;background:var(--card);border-radius:14px;padding:16px;
+  font-size:13px;color:#6b7280;box-shadow:0 1px 3px rgba(20,30,60,.06);
+}
+.tip b{color:#4a5160}
+footer{margin-top:22px;text-align:center;font-size:12px;color:#a8aeba}
+
+/* ---------- 竖屏小屏：收紧间距，别挤扁文字 ---------- */
+@media (max-width:360px){
+  :root{--pad:12px}
+  .hero{padding:26px 16px 22px}
+  .hero h1{font-size:21px}
+  .card{gap:10px;padding:12px}
+  .icon{width:38px;height:38px;font-size:17px}
+  .info b{font-size:15px}
+  .dl{width:30px;height:30px}
+}
+/* 平板竖屏：稍微放宽，别一直是窄窄一条 */
+@media (min-width:600px) and (orientation:portrait){
+  .wrap{max-width:720px}
+}
+
+/* ---------- 横屏 / 宽屏：三组并排，一屏基本看全 ---------- */
+@media (orientation:landscape) and (max-height:620px), (min-width:900px){
+  .wrap{max-width:1080px}
+  .hero{
+    margin:0 calc(-1 * var(--pad)) 12px;padding:12px 20px;
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;text-align:left;
+  }
+  .hero h1{font-size:clamp(18px,2.6vw,26px)}
+  .hero .sub{margin-top:2px;font-size:12px}
+  .badges{margin:0 0 0 auto}
+  .groups{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:12px;align-items:start}
+  .sec{margin:0 0 8px}
+  .list{gap:8px}
+  .tip{margin-top:12px;padding:10px 14px;font-size:12px}
+  footer{margin-top:10px}
+}
+
+/* ---------- 手机横屏（高度很小）：再压一档 ---------- */
+@media (orientation:landscape) and (max-height:430px){
+  .wrap{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .hero{padding:8px 16px;margin-bottom:8px}
+  .hero h1{font-size:17px}
+  .hero .sub{font-size:11px}
+  .badges{margin:0}
+  .badge{padding:2px 8px;font-size:10px}
+  .groups{gap:9px}
+  .sec{margin-bottom:5px}
+  .sec span{font-size:12px}
+  .list{gap:5px}
+  .card{min-height:48px;padding:6px 9px;gap:8px;border-radius:10px}
+  .icon{width:30px;height:30px;border-radius:8px;font-size:14px}
+  .info b{font-size:13px}
+  .info small{font-size:10px}
+  .dl{width:26px;height:26px}
+  .dl svg{width:13px;height:13px}
+  .tip{margin-top:8px;padding:7px 11px;font-size:10px}
+  footer{margin-top:6px;font-size:10px}
+}
+/* 窄横屏列太窄，藏掉副标题，只留学科名 + 下载按钮，别出现半截省略号 */
+@media (orientation:landscape) and (max-height:430px) and (max-width:700px){
+  .info small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+    <link rel="stylesheet" href="./site-adapt.css">
+    <script defer src="./site-adapt.js"></script>
+    <script defer src="./cloud/name-bind.js"></script>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+  <h1>九年级下册教材</h1>
+  <div>
+    <div class="sub">六科全 · 点一下直接下载</div>
+    <div class="badges">
+      <div class="badge">共 6 本</div>
+      <div class="badge">PDF</div>
+    </div>
+  </div>
+</div>
+
+<div class="groups">
+
+  <section class="grp">
+    <div class="sec"><span>主科</span><i></i></div>
+    <div class="list">
+      <a class="card" href="./PDF/数学.pdf" download="数学.pdf" type="application/pdf" aria-label="下载数学教材 PDF">
+        <div class="icon c2">数</div>
+        <div class="info"><b>数学</b><small>九年级下册 · PDF</small></div>
+        <div class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg></div>
+      </a>
+      <a class="card" href="./PDF/语文.pdf" download="语文.pdf" type="application/pdf" aria-label="下载语文教材 PDF">
+        <div class="icon c1">语</div>
+        <div class="info"><b>语文</b><small>九年级下册 · PDF</small></div>
+        <div class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg></div>
+      </a>
+      <a class="card" href="./PDF/英语.pdf" download="英语.pdf" type="application/pdf" aria-label="下载英语教材 PDF">
+        <div class="icon c3">英</div>
+        <div class="info"><b>英语</b><small>九年级全一册 · PDF</small></div>
+        <div class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="grp">
+    <div class="sec"><span>理科</span><i></i></div>
+    <div class="list">
+      <a class="card" href="./PDF/物理.pdf" download="物理.pdf" type="application/pdf" aria-label="下载物理教材 PDF">
+        <div class="icon c4">物</div>
+        <div class="info"><b>物理</b><small>九年级下册 · PDF</small></div>
+        <div class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg></div>
+      </a>
+      <a class="card" href="./PDF/化学.pdf" download="化学.pdf" type="application/pdf" aria-label="下载化学教材 PDF">
+        <div class="icon c5">化</div>
+        <div class="info"><b>化学</b><small>九年级全一册 · PDF</small></div>
+        <div class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="grp">
+    <div class="sec"><span>文科</span><i></i></div>
+    <div class="list">
+      <a class="card" href="./PDF/政治.pdf" download="政治.pdf" type="application/pdf" aria-label="下载政治教材 PDF">
+        <div class="icon c6">政</div>
+        <div class="info"><b>政治</b><small>九年级下册 · PDF</small></div>
+        <div class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg></div>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<div class="tip">
+  <b>下载不了？</b><br>
+  手机浏览器点下载后没反应，换系统自带浏览器再试一次；微信里打开要点右上角「在浏览器打开」。
+</div>
+<footer>仅供学习使用</footer>
+</div>
+<script defer src="./cloud/cloud.js"></script>
+</body>
+</html>

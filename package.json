@@ -1,0 +1,17 @@
+{
+  "name": "yongzhe-naiwa-chuan-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "奶蛙宇宙：教材 / 勇者奶蛙传 / 多人联机贪吃蛇 · MySQL 后端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6",
+    "socket.io": "^4.7.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

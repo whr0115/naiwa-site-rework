@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>选择名字</title>
+<link rel="icon" href="data:," />
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#1e2632;--sub:#6b7280;--line:#dfe3e8;--accent:#177a48;--accent2:#e9f5ee}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+    -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+    display:flex;align-items:center;justify-content:center;
+    padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+  }
+  .card{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 24px 22px;box-shadow:0 8px 30px rgba(20,30,45,.07)}
+  h1{margin:0 0 10px;font-size:25px;font-weight:800;letter-spacing:.08em;text-align:center}
+  .hint{margin:0 0 18px;font-size:13px;line-height:1.75;color:var(--sub);text-align:center}
+  input{display:block;width:100%;padding:12px 13px;min-height:46px;font-size:16px;
+    border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  #list{margin-top:12px;max-height:min(260px,38dvh);overflow:auto;display:grid;gap:7px;
+    grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start;padding:2px}
+  .nm{min-height:42px;padding:9px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;
+    color:var(--ink);font-size:14px;cursor:pointer;text-align:center}
+  .nm:hover:not(:disabled){border-color:var(--accent);background:var(--accent2)}
+  .nm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .nm.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .nm:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+  .picked{margin:12px 0 0;font-size:13px;color:var(--sub);min-height:20px;text-align:center}
+  .picked b{color:var(--accent)}
+  button.primary{width:100%;min-height:48px;margin-top:14px;border:1px solid var(--accent);border-radius:9px;
+    background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  button.primary:hover{background:#12663c}
+  button.primary:focus-visible{outline:3px solid #8fd6a5;outline-offset:2px}
+  button.primary:disabled{opacity:.55;cursor:not-allowed}
+  .msg{min-height:20px;margin-top:10px;font-size:13px;line-height:1.6;text-align:center;color:#b42318}
+  @media (max-height:520px){body{align-items:flex-start}.card{padding:16px 18px}h1{font-size:22px}
+    .hint{margin-bottom:10px}#list{max-height:150px}}
+  @media (max-width:380px){.card{padding:18px 14px}#list{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>选择名字</h1>
+  <p class="hint">从名单里选自己的真实姓名，绑定一次就行。<br>游戏和排行榜只显示昵称，真实姓名只在后台人员表里能看到。</p>
+  <input id="search" type="search" placeholder="输入名字搜索" autocomplete="off" autofocus>
+  <div id="list" role="group" aria-label="真实姓名名单"></div>
+  <p class="picked" id="picked">还没选名字</p>
+  <button class="primary" id="ok" type="button" disabled>确认</button>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var KEY='__cloud_token';
+  var ALLOW=['/','/index.html','/naiwa.html','/snake.html','/textbook.html','/jump.html',
+             '/fuguo.html','/admin.html','/rank.html','/idle/','/idle/index.html','/milk.html'];
+  function q(k){var m=new RegExp('(?:^|&)'+k+'=([^&]*)').exec(location.search.slice(1));return m?decodeURIComponent(m[1]):'';}
+  function safeGo(v){return ALLOW.indexOf(String(v||''))>=0?v:'/';}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function cookieToken(){var m=/(?:^|;\s*)naiwa_token=([^;]+)/.exec(document.cookie||'');return m?decodeURIComponent(m[1]).trim():'';}
+  function getToken(){try{return localStorage.getItem(KEY)||cookieToken();}catch(e){return cookieToken();}}
+  function setSession(t){try{localStorage.setItem(KEY,t);}catch(e){}
+    document.cookie='naiwa_token='+encodeURIComponent(t)+'; Path=/; SameSite=Lax; Max-Age=2592000';}
+  function clearSession(){try{localStorage.removeItem(KEY);}catch(e){}
+    document.cookie='naiwa_token=; Path=/; SameSite=Lax; Max-Age=0';}
+  function msg(s){document.getElementById('msg').textContent=s||'';}
+  var go=safeGo(q('go'));
+  var qs=go!=='/'?'?go='+encodeURIComponent(go):'';
+  var names=[],chosen=null,busy=false;
+  var box=document.getElementById('list'),search=document.getElementById('search'),ok=document.getElementById('ok');
+
+  function api(path,opt){
+    var t=getToken(),h={'Content-Type':'application/json'};
+    if(t)h.Authorization='Bearer '+t;
+    return fetch(path,Object.assign({headers:h},opt||{})).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(d){
+        if(!r.ok)throw new Error(d.error||('请求失败 '+r.status));return d;});});
+  }
+  function draw(kw){
+    var arr=names.filter(function(n){return !kw||n.name.indexOf(kw)>=0;});
+    if(!arr.length){box.innerHTML='<div style="color:#6b7280;font-size:13px;padding:8px">没找到，换个字试试</div>';return;}
+    box.innerHTML=arr.map(function(n){
+      return '<button type="button" class="nm'+(chosen===n.name?' on':'')+'"'+(n.taken?' disabled':'')+
+        ' data-n="'+esc(n.name)+'">'+esc(n.name)+(n.taken?'（已被选）':'')+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.nm:not([disabled])'),function(b){
+      b.addEventListener('click',function(){
+        chosen=b.dataset.n;
+        Array.prototype.forEach.call(box.querySelectorAll('.nm'),function(x){x.classList.remove('on');});
+        b.classList.add('on');
+        document.getElementById('picked').innerHTML='已选：<b>'+esc(chosen)+'</b>';
+        ok.disabled=false;msg('');
+      });
+    });
+  }
+  function load(){
+    return api('/api/names',{method:'GET'}).then(function(d){names=d.list||[];draw(search.value.trim());})
+      .catch(function(e){msg(e.message);});
+  }
+  function submit(){
+    if(!chosen||busy)return;
+    busy=true;ok.disabled=true;msg('');
+    api('/api/bind-name',{method:'POST',body:JSON.stringify({name:chosen})})
+      .then(function(){location.replace(go);})
+      .catch(function(e){msg(e.message);busy=false;ok.disabled=false;load();});
+  }
+  search.addEventListener('input',function(){draw(search.value.trim());});
+  ok.addEventListener('click',submit);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){search.value='';draw('');search.focus();}
+    if(e.key==='Enter'&&!ok.disabled){e.preventDefault();submit();}
+  });
+
+  // 先跟服务器对账：没登录回登录页，已绑名直接放行
+  var t=getToken();
+  if(!t){location.replace('/login.html'+qs);return;}
+  api('/api/me',{method:'GET'}).then(function(d){
+    var u=d.user||{};
+    setSession(t);
+    if(u.needBind===false){location.replace(go);return;}
+    load();
+  }).catch(function(){clearSession();location.replace('/login.html'+qs);});
+})();
+</script>
+</body>
+</html>

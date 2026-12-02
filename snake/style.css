@@ -1,0 +1,499 @@
+/* =========================================================================
+ * 奶蛙宇宙 · 贪吃蛇 手机优先样式（整份重写）
+ * 目标：竖屏单手能玩、横屏不挤、320 宽不溢出、刘海安全区不挡按钮、
+ *       控制键 ≥44px 触摸区、页面不滚动不缩放、DPR 由 game.js 处理。
+ * ========================================================================= */
+:root{
+  --bg:#0f0f23; --card:rgba(26,26,46,.92); --card-2:rgba(36,30,58,.94);
+  --line:rgba(226,205,165,.22); --txt:#f6f1e6; --dim:#a9a2bb;
+  --gold:#ffd96e; --cyan:#00d9ff; --red:#ff6b6b; --green:#8fd6a5;
+  --sp:12px; --r:16px;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+html{
+  background:var(--bg);-webkit-text-size-adjust:100%;
+  touch-action:none;overscroll-behavior:none;
+}
+body{
+  position:fixed;inset:0;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--txt);background:var(--bg);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  touch-action:none;overscroll-behavior:none;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+#gameCanvas{position:fixed;inset:0;display:block;z-index:0;touch-action:none}
+
+/* ---------------- 顶部条 ---------------- */
+.hub-topbar{
+  position:fixed;z-index:40;
+  top:calc(var(--safe-t) + 8px);left:calc(var(--safe-l) + 10px);right:calc(var(--safe-r) + 10px);
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;pointer-events:none;
+}
+.hub-topbar > *{pointer-events:auto}
+.hub-topbar a{
+  padding:7px 11px;border-radius:999px;background:rgba(20,16,34,.96);
+  border:1px solid var(--line);white-space:nowrap;
+}
+.hub-topbar .who{
+  padding:7px 10px;border-radius:999px;background:rgba(20,16,34,.72);
+  border:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  max-width:38vw;color:var(--gold);
+}
+.hub-topbar .best{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap}
+/* 背景音乐开关：常驻顶部条，菜单 / 游戏中 / 横竖屏都能点，不跟 HUD 打架 */
+.bgm-btn{
+  flex:0 0 auto;padding:6px 10px;border-radius:999px;
+  background:rgba(20,16,34,.96);border:1px solid var(--line);
+  color:var(--gold);font-size:14px;line-height:1;cursor:pointer;
+  white-space:nowrap;
+}
+.bgm-btn:active{transform:scale(.94)}
+.bgm-btn.off{color:var(--dim);opacity:.7}
+.bgm-btn.missing{border-color:#a4483f;color:#ff9b9b;background:rgba(60,24,16,.82)}
+
+/* ---------------- 通用遮罩层 ---------------- */
+.screen{
+  position:fixed;inset:0;z-index:30;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--safe-t) + 48px) calc(var(--safe-r) + 12px)
+          calc(var(--safe-b) + 16px) calc(var(--safe-l) + 12px);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:radial-gradient(ellipse at 50% 0%,#3a2a4d88,transparent 62%),rgba(9,8,20,.94);
+}
+.screen.hidden,.hidden{display:none !important}
+
+.menu-container{
+  width:100%;max-width:420px;margin:auto;
+  background:linear-gradient(160deg,var(--card-2),var(--card));
+  border:1px solid var(--line);border-radius:22px;
+  padding:18px 16px 16px;
+  box-shadow:0 18px 54px rgba(0,0,0,.55);
+}
+.title-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.game-title{margin:0;font-size:clamp(24px,7vw,32px);font-weight:900;letter-spacing:.02em}
+.live-dot{
+  font-size:11px;color:var(--green);background:rgba(143,214,165,.12);
+  border:1px solid rgba(143,214,165,.35);padding:3px 9px;border-radius:999px;white-space:nowrap;
+}
+.menu-sub{margin:6px 0 14px;font-size:12px;color:var(--dim);line-height:1.6}
+.field-label{display:block;font-size:11px;color:var(--dim);margin-bottom:5px}
+#playerNameInput{
+  width:100%;height:46px;padding:0 13px;border-radius:12px;
+  background:rgba(12,10,24,.8);border:1px solid var(--line);
+  font-size:15px;outline:none;
+}
+#playerNameInput:focus{border-color:var(--gold)}
+
+/* ---------------- 皮肤选择：横滑 chips，手机上不挤成一团 ---------------- */
+.skin-selector{margin-top:14px}
+.picker-title{font-size:11px;color:var(--dim);margin:10px 0 7px;display:flex;align-items:baseline;gap:6px}
+.picker-title small{font-size:10px;opacity:.7}
+.color-picker,.pattern-picker{
+  display:flex;gap:7px;overflow-x:auto;padding:2px 2px 7px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+}
+.color-picker::-webkit-scrollbar,.pattern-picker::-webkit-scrollbar{display:none}
+.color-picker button,.pattern-picker button{
+  flex:none;min-width:40px;height:38px;padding:0 10px;
+  border-radius:11px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);font-size:12px;white-space:nowrap;
+}
+.color-picker button.active,.pattern-picker button.active{
+  border-color:var(--gold);background:rgba(255,217,110,.2);color:var(--gold);
+  box-shadow:0 0 12px rgba(255,217,110,.25);
+}
+#skinPreview{
+  display:block;width:100%;max-width:200px;height:56px;margin:6px auto 2px;
+  border-radius:12px;background:rgba(9,8,20,.55);border:1px solid var(--line);
+}
+
+.btn-play{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;min-height:54px;margin-top:14px;
+  border:none;border-radius:14px;
+  background:linear-gradient(135deg,#ffd96e,#f0a94b);color:#241830;
+  font-size:17px;font-weight:900;letter-spacing:.04em;
+  box-shadow:0 8px 22px rgba(255,180,70,.28);
+}
+.btn-play:active{transform:scale(.975)}
+.btn-play span{font-size:16px}
+
+.controls-hint{
+  margin-top:12px;padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);
+  font-size:11px;line-height:1.75;color:var(--dim);
+}
+.controls-hint p{margin:0}
+.snake-rank{margin-top:12px}
+.snake-rank h3{margin:0 0 7px;font-size:13px;color:var(--gold)}
+.snake-rank ol{list-style:none;margin:0;padding:0;max-height:132px;overflow-y:auto}
+.snake-rank li{
+  display:flex;align-items:center;gap:8px;padding:7px 2px;
+  border-bottom:1px solid rgba(255,255,255,.07);font-size:12px;
+}
+.snake-rank li i{font-style:normal;color:var(--gold);width:20px}
+.snake-rank li b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snake-rank li span{color:var(--gold);font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.snake-rank-empty{color:var(--dim);justify-content:center}
+.img-note{
+  margin:12px 0 0;font-size:10px;line-height:1.65;color:#8d86a0;text-align:center;
+}
+.img-note b{color:var(--gold)}
+.img-note code{font-size:10px;background:rgba(0,0,0,.35);padding:1px 4px;border-radius:4px}
+
+/* ---------------- 结算 ---------------- */
+.death-container{
+  width:100%;max-width:340px;margin:auto;padding:22px 18px;
+  background:linear-gradient(160deg,var(--card-2),var(--card));
+  border:1px solid var(--line);border-radius:22px;text-align:center;
+  box-shadow:0 18px 54px rgba(0,0,0,.55);
+}
+.death-title{margin:0 0 16px;font-size:22px}
+.final-score,.final-length{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 13px;margin-bottom:8px;border-radius:12px;
+  background:rgba(255,255,255,.05);font-size:13px;color:var(--dim);
+}
+.final-score span:last-child,.final-length span:last-child{
+  font-size:22px;font-weight:900;color:var(--gold);
+}
+.death-container .btn-play{margin-top:16px}
+.back-link{display:inline-block;margin-top:12px;font-size:12px;color:var(--dim)}
+
+/* ---------------- 游戏内 HUD ---------------- */
+#hud{position:fixed;inset:0;z-index:50;pointer-events:none}
+#hud > *{pointer-events:auto}
+#playerStats{
+  position:absolute;top:calc(var(--safe-t) + 48px);left:calc(var(--safe-l) + 10px);
+  display:flex;gap:7px;
+}
+.stat{
+  background:rgba(20,16,34,.96);border:1px solid var(--line);
+  border-radius:11px;padding:5px 10px;min-width:62px;text-align:center;
+}
+.stat-label{display:block;font-size:9px;color:var(--dim)}
+.stat-value{display:block;font-size:16px;font-weight:800;color:var(--gold);line-height:1.2}
+
+#leaderboard{
+  position:absolute;top:calc(var(--safe-t) + 48px);right:calc(var(--safe-r) + 10px);
+  width:152px;max-width:42vw;
+  background:rgba(20,16,34,.96);border:1px solid var(--line);
+  border-radius:11px;padding:8px 9px;
+}
+.leaderboard-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#leaderboard h3{margin:0;font-size:11px;color:var(--dim);white-space:nowrap}
+.toggle-btn{background:none;border:none;color:var(--dim);font-size:11px;padding:2px 4px}
+#leaderboardList{
+  list-style:none;margin:6px 0 0;padding:0;font-size:11px;
+  max-height:min(120px,20vh);overflow-y:auto;
+}
+#leaderboardList li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+#leaderboardList li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 得分列：只显示名字+分数，分数给金色加粗，一眼扫得到 */
+#leaderboardList li span:last-child{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+#leaderboardList li.current-player{color:var(--cyan)}
+#leaderboard.collapsed{width:auto;padding:6px 9px}
+#leaderboard.collapsed #leaderboardList{display:none}
+
+#powerUpIndicator{
+  position:absolute;top:calc(var(--safe-t) + 96px);left:calc(var(--safe-l) + 10px);
+  display:flex;align-items:center;gap:6px;
+  background:rgba(20,16,34,.9);border:1px solid var(--gold);
+  border-radius:999px;padding:5px 11px;font-size:12px;color:var(--gold);
+}
+#minimap{
+  position:absolute;bottom:calc(var(--safe-b) + 14px);left:calc(var(--safe-l) + 10px);
+  width:100px;height:100px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(20,16,34,.8);
+}
+.icon-btn{
+  position:absolute;top:calc(var(--safe-t) + 48px);right:calc(var(--safe-r) + 10px);
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(20,16,34,.86);font-size:17px;display:flex;align-items:center;justify-content:center;
+}
+/* 手机上小地图 / 全屏键会和实时榜、控制键打架，默认让位 */
+#minimap,.icon-btn{display:none}
+
+/* ---------------- 方向键 + 技能栏 ---------------- */
+/* =========================================================================
+ * 控制键：固定大摇杆 + 图标技能键（手机优先重写）
+ * 方向按钮已全部删掉：左下外圈一个圆，中间一个圆点在圆里划，拖到哪蛇朝哪走。
+ * 所有尺寸用 --stick / --knob / --skill 三个变量分档，媒体查询只改变量。
+ * ========================================================================= */
+#padLayer{
+  --stick:168px; --knob:60px; --skill:64px;
+  position:fixed;inset:0;z-index:120;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+  padding:0 calc(var(--safe-r) + 12px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 12px);
+  pointer-events:none;
+}
+#padLayer.hidden{display:none}
+#padStick,#padSkills{pointer-events:auto;touch-action:none}
+
+/* ---------- 大摇杆 ---------- */
+.pad-stick{
+  position:relative;flex:none;
+  width:var(--stick);height:var(--stick);border-radius:50%;
+  background:radial-gradient(circle at 50% 44%,rgba(255,217,110,.24),rgba(20,16,34,.72) 72%);
+  border:3px solid rgba(255,217,110,.62);
+  box-shadow:0 6px 28px rgba(0,0,0,.55),0 0 20px rgba(255,217,110,.22),inset 0 0 30px rgba(0,0,0,.38);
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.pad-stick.dragging{
+  cursor:grabbing;border-color:rgba(255,217,110,.78);
+  box-shadow:0 0 30px rgba(255,217,110,.3),inset 0 0 30px rgba(0,0,0,.38);
+}
+.pad-stick-ring{
+  position:absolute;inset:15%;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.17);pointer-events:none;
+}
+.pad-stick-tick{
+  position:absolute;width:0;height:0;pointer-events:none;
+  border-left:6px solid transparent;border-right:6px solid transparent;
+  border-bottom:11px solid rgba(255,217,110,.85);
+}
+.tick-up{top:6px;left:50%;transform:translateX(-50%)}
+.tick-down{bottom:6px;left:50%;transform:translateX(-50%) rotate(180deg)}
+.tick-left{left:6px;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.tick-right{right:6px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.pad-stick-knob{
+  position:absolute;left:50%;top:50%;
+  width:var(--knob);height:var(--knob);border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fffbe8,#ffd76b 55%,#f09a2c);
+  border:3px solid #fff8dc;
+  box-shadow:0 4px 16px rgba(0,0,0,.5),0 0 18px rgba(255,217,110,.38);
+  transform:translate(-50%,-50%);
+  transition:transform .09s ease-out;
+  pointer-events:none;
+}
+.pad-stick.dragging .pad-stick-knob{
+  transition:none;
+  box-shadow:0 4px 20px rgba(0,0,0,.55),0 0 28px rgba(255,217,110,.65);
+}
+
+/* ---------- 技能图标 + 加速键 ---------- */
+.pad-skills{
+  display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;
+  background:rgba(28,22,48,.94);border:2px solid rgba(255,255,255,.42);
+  border-radius:20px;padding:10px;
+  box-shadow:0 6px 22px rgba(0,0,0,.5);
+}
+.pad-skill-row{display:grid;grid-template-columns:repeat(2,var(--skill));gap:7px}
+.pad-skill{
+  width:var(--skill);min-height:var(--skill);padding:6px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border-radius:16px;border:2px solid rgba(255,255,255,.55);
+  background:rgba(62,52,94,.96);color:#fff;font-size:11px;font-weight:700;line-height:1.2;
+  opacity:1;cursor:default;touch-action:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 10px rgba(0,0,0,.35);
+}
+.pad-skill-icon{
+  width:36px;height:36px;flex:none;
+  fill:none;stroke:currentColor;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));
+}
+.pad-skill-label{white-space:nowrap;font-size:11px;letter-spacing:.5px}
+/* 每个技能一个专属亮色，灰底上也能一眼认出来 */
+.pad-skill[data-skill="shield"]      .pad-skill-icon{color:#79e2ff}
+.pad-skill[data-skill="speed"]       .pad-skill-icon{color:#ffd45e}
+.pad-skill[data-skill="magnet"]      .pad-skill-icon{color:#dca8ff}
+.pad-skill[data-skill="slow_others"] .pad-skill-icon{color:#8ce8a8}
+.pad-skill[data-skill="shield"]{border-color:rgba(121,226,255,.7)}
+.pad-skill[data-skill="speed"]{border-color:rgba(255,212,94,.7)}
+.pad-skill[data-skill="magnet"]{border-color:rgba(220,168,255,.7)}
+.pad-skill[data-skill="slow_others"]{border-color:rgba(140,232,168,.7)}
+.pad-skill.active{
+  opacity:1;color:var(--gold);border-color:var(--gold);
+  background:rgba(255,217,110,.32);box-shadow:0 0 20px rgba(255,217,110,.7);
+}
+.pad-skill.active .pad-skill-icon{color:var(--gold)}
+.pad-boost-row{display:flex;align-items:center;gap:7px}
+.pad-boost{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  min-width:calc(var(--skill) * 2 + 7px);min-height:58px;padding:9px 14px;
+  border-radius:999px;border:3px solid #ff9c7d;
+  background:rgba(255,107,107,.52);color:#fff;
+  font-size:14px;font-weight:800;box-shadow:0 4px 18px rgba(0,0,0,.45),0 0 14px rgba(255,107,107,.4);
+  cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.pad-boost-icon{
+  width:28px;height:28px;flex:none;
+  fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.pad-boost:active,.pad-boost.pressed{
+  background:rgba(255,107,107,.62);transform:scale(.95);
+  box-shadow:0 0 18px rgba(255,107,107,.6);
+}
+.pad-skill-hint{font-size:10px;color:var(--dim);max-width:104px;line-height:1.35;text-align:right}
+
+/* ---------------- 浮动摇杆（屏幕别处按住拖动时的视觉反馈） ---------------- */
+#floatStick{
+  position:fixed;z-index:110;width:132px;height:132px;margin:-66px 0 0 -66px;
+  border-radius:50%;border:2px solid rgba(255,255,255,.32);
+  background:radial-gradient(circle,rgba(255,217,110,.1),rgba(20,16,34,.32));
+  box-shadow:0 0 24px rgba(0,0,0,.3) inset;pointer-events:none;
+  opacity:0;transform:scale(.8);transition:opacity .12s,transform .12s;
+}
+#floatStick.show{opacity:1;transform:scale(1)}
+#floatKnob{
+  position:absolute;left:50%;top:50%;width:52px;height:52px;
+  border-radius:50%;background:rgba(255,217,110,.55);
+  border:2px solid rgba(255,233,168,.85);
+  box-shadow:0 2px 12px rgba(0,0,0,.4);
+  transform:translate(-50%,-50%);
+}
+
+/* ---------------- 提示 / 加载 / 报错 ---------------- */
+.orient-tip{
+  position:fixed;z-index:130;left:50%;top:42%;
+  transform:translate(-50%,-8px);padding:8px 15px;border-radius:999px;
+  background:rgba(20,16,34,.8);border:1px solid var(--gold);color:var(--gold);
+  font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.25s;
+}
+.orient-tip.show{opacity:1;transform:translate(-50%,0)}
+#loadingOverlay{
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;background:var(--bg);font-size:13px;color:var(--dim);
+}
+.loader{width:42px;height:42px;border:4px solid rgba(255,255,255,.12);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.connect-err{
+  position:fixed;z-index:210;left:50%;bottom:calc(var(--safe-b) + 24px);transform:translateX(-50%);
+  padding:12px 18px;border-radius:999px;background:rgba(255,107,107,.18);
+  border:1px solid var(--red);color:#ffd7d7;font-size:13px;text-align:center;
+  cursor:pointer;max-width:88vw;
+}
+
+/* =========================================================================
+ * 响应式：只调 --stick / --knob / --skill 三个变量
+ * 摇杆做得比旧方向键大得多，技能键统一 2×2，右下角不会再撑破屏幕
+ * ========================================================================= */
+
+/* 手机横屏两列菜单（与控制键无关，保留） */
+@media (orientation:landscape) and (max-height:620px),(min-width:900px){
+  .menu-container{
+    max-width:640px;display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:0 16px;padding:14px 16px;
+  }
+  .menu-container > *{min-width:0}
+  .skin-selector{min-width:0}
+  .color-picker,.pattern-picker{min-width:0}
+  #skinPreview{max-width:100%}
+  .title-wrap,.menu-sub,.field-label,#playerNameInput,.btn-play{grid-column:1}
+  .skin-selector{grid-column:2;grid-row:1 / span 5;margin-top:0}
+  .controls-hint,.snake-rank,.img-note{grid-column:1 / -1}
+  .menu-sub{margin-bottom:8px}
+  .btn-play{min-height:48px;margin-top:10px}
+  .snake-rank ol{max-height:88px}
+  #padLayer{--stick:160px;--knob:56px;--skill:60px}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .menu-container{max-width:720px;padding:9px 14px}
+  .game-title{font-size:20px}
+  .menu-sub{margin:3px 0 6px;font-size:11px}
+  #playerNameInput{height:38px}
+  .controls-hint{display:none}
+  .snake-rank{display:none}
+  .img-note{margin-top:6px}
+  #skinPreview{height:40px}
+  #padLayer{
+    --stick:128px;--knob:46px;--skill:48px;
+    padding:0 10px calc(var(--safe-b) + 7px);
+  }
+  .pad-skills{padding:6px;border-radius:13px}
+  .pad-skill-icon{width:26px;height:26px}
+  .pad-boost{min-height:40px;padding:5px 10px;font-size:11px}
+  .pad-boost-icon{width:20px;height:20px}
+  .pad-skill-hint{display:none}
+  #playerStats{top:calc(var(--safe-t) + 40px)}
+  #leaderboard{top:calc(var(--safe-t) + 40px)}
+}
+
+/* 竖屏手机：摇杆放到拇指最舒服的尺寸 */
+@media (max-width:480px) and (orientation:portrait){
+  #padLayer{--stick:158px;--knob:56px;--skill:64px;gap:8px}
+  .pad-skill-hint{display:none}
+  .hub-topbar .best{display:none}
+  #leaderboard{width:138px}
+}
+@media (min-width:401px) and (max-width:480px) and (orientation:portrait){
+  #padLayer{--skill:64px;padding-left:calc(var(--safe-l) + 8px);padding-right:calc(var(--safe-r) + 8px)}
+}
+@media (max-width:400px){
+  .menu-container{padding:15px 13px 13px;border-radius:18px}
+  .hub-topbar{font-size:11px;gap:6px}
+  #padLayer{--stick:154px;--knob:54px;--skill:60px;gap:6px;
+    padding:0 calc(var(--safe-r) + 9px) calc(var(--safe-b) + 10px) calc(var(--safe-l) + 9px)}
+  .controls-hint{font-size:10px}
+}
+/* 极窄屏 320：技能灯再收一点，仍保持 2×2 大格 */
+@media (max-width:360px){
+  #padLayer{--stick:136px;--knob:50px;--skill:52px;gap:4px;
+    padding:0 7px calc(var(--safe-b) + 8px)}
+  .pad-skills{padding:6px;border-radius:13px}
+  .pad-skill-icon{width:27px;height:27px}
+  .pad-boost-row{flex-direction:column;align-items:flex-end;gap:4px}
+  .pad-boost{min-height:40px;padding:4px 9px;font-size:11px}
+}
+
+/* 平板竖屏：整体再放大一档，左右往中间靠 */
+@media (min-width:600px) and (orientation:portrait){
+  .screen{padding-top:calc(var(--safe-t) + 60px)}
+  .menu-container{max-width:520px;padding:24px 22px}
+  .death-container{max-width:420px;padding:28px 24px}
+  .game-title{font-size:34px}
+  #padLayer{
+    --stick:188px;--knob:68px;--skill:72px;
+    justify-content:center;gap:min(18vw,150px);
+    padding-bottom:calc(var(--safe-b) + 30px);
+  }
+  .pad-skill-icon{width:40px;height:40px}
+  .pad-boost{min-height:58px;font-size:14px}
+  #leaderboard{width:180px}
+}
+
+/* 超矮横屏（568×320 这类） */
+@media (orientation:landscape) and (max-height:340px){
+  #padLayer{--stick:112px;--knob:42px;--skill:42px}
+  .pad-skills{padding:5px}
+  .pad-skill-icon{width:22px;height:22px}
+  .pad-boost{min-height:34px;font-size:10px}
+  #leaderboardList{max-height:52px}
+}
+
+/* 横屏两列时颜色/花纹是横滑的，给个可见提示 */
+@media (orientation:landscape) and (max-height:620px),(min-width:900px){
+  .picker-title::after{
+    content:'← 滑动 →';margin-left:auto;font-size:9px;
+    color:var(--dim);opacity:.7;white-space:nowrap;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition:none !important}
+}
+
+/* ===== 链路诊断角标（延迟排查用，正常时很低调）===== */
+#netBadge{
+  position:absolute;right:10px;bottom:10px;z-index:12;
+  padding:3px 9px;border-radius:999px;
+  font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.4px;color:#8ce8a8;
+  background:rgba(12,10,24,.72);border:1px solid rgba(140,232,168,.35);
+  pointer-events:auto;user-select:none;white-space:nowrap;
+}
+#netBadge.slow{
+  color:#ffd45e;background:rgba(60,24,16,.82);
+  border-color:rgba(255,212,94,.55);
+}
+@media (max-width:480px){ #netBadge{font-size:10px;padding:2px 7px;bottom:6px;right:6px} }

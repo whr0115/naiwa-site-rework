@@ -1,0 +1,48 @@
+/* 全站通用适配补丁 · 只补充，不覆盖原有配色与文案 */
+/* 电脑宽屏：别把内容压成中间一条 */
+@media (min-width: 1180px) {
+  .wrap { max-width: min(1240px, 94vw); }
+  .card { padding-left: 26px; padding-right: 26px; }
+}
+/* 键盘焦点：电脑上必须看得见 */
+@media (pointer: fine) {
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible,
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #8effac;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px #8effac22;
+  }
+  a.card:focus-visible { border-color: #8effac; }
+}
+/* 横屏矮屏：收紧上下留白，别留两条大黑边 */
+@media (max-height: 560px) and (orientation: landscape) {
+  header { padding-top: 10px; padding-bottom: 10px; }
+  footer { margin-top: 12px; }
+  .wrap { padding-top: 8px; padding-bottom: 8px; }
+}
+/* 目录主页：在线人数徽标（只加样式，不改主页任何文案） */
+#hub-bar .hub-online {
+  flex: none; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid rgba(143, 214, 165, .45);
+  background: rgba(20, 40, 28, .55);
+  color: #a8e6bd; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#hub-bar .hub-online.err { border-color: #a4483f; color: #ffb3a7; }
+#online-badge.hub-online-sync { color: #a8e6bd; }
+
+/* 电脑端键位提示条 */
+#sa-hint {
+  position: fixed; right: 14px; bottom: 14px; z-index: 2147483000;
+  max-width: min(430px, 88vw); padding: 9px 13px;
+  background: #0c1712f7; border: 1px solid #2b4a38; border-radius: 10px;
+  color: #9bb3a3; font: 12px/1.9 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  pointer-events: none;
+}
+#sa-hint b { color: #8effac; }
+#sa-hint kbd {
+  background: #0a150e; border: 1px solid #2b4a38; border-radius: 4px;
+  padding: 1px 6px; font: 700 11px monospace; color: #8effac;
+}
+#sa-hint .sa-title { color: #8effac; font-weight: 800; margin-bottom: 3px; }
+@media (max-width: 899px), (pointer: coarse) { #sa-hint { display: none !important; } }

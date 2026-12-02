@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#050b0d" />
+<link rel="icon" href="data:," />
+<title>全服排行榜名单 · 奶蛙传 / 贪吃蛇 / 陈富国行动</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #050b0d; color: #8ff5cf; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 16px 16px 40px; -webkit-text-size-adjust: 100%;
+  }
+  .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+  a { color: #6d9cff; }
+
+  header { max-width: 1280px; margin: 0 auto 6px; }
+  h1 { font-size: 22px; margin: 0 0 4px; color: #ffe9a8; letter-spacing: .05em; }
+  h1 em { font-style: normal; color: #8ff5cf; font-size: 13px; letter-spacing: .1em; margin-left: 8px; }
+  .sub { font-size: 12px; color: #4fbb9a; letter-spacing: .06em; line-height: 1.8; }
+  .nav { max-width: 1280px; margin: 0 auto 14px; font-size: 12px; }
+  .nav a { text-decoration: none; border-bottom: 1px dashed #6d9cff; }
+
+  .bar {
+    max-width: 1280px; margin: 0 auto 14px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  button, input {
+    font: inherit; font-size: 13px; border-radius: 8px; padding: 8px 13px;
+    border: 1px solid #37f5c0; background: #08201c; color: #8ff5cf;
+  }
+  button { cursor: pointer; }
+  button:active { transform: scale(.97); }
+  button.ghost { border-color: #2b6d5e; color: #6fd8b7; background: transparent; }
+  input { min-width: 170px; background: #03090a; }
+  input::placeholder { color: #397a68; }
+  #q { min-width: 210px; }
+  .stats { margin-left: auto; font-size: 12px; color: #4fbb9a; letter-spacing: .06em; }
+  .stats b { color: #fff3b0; }
+
+  .addbar {
+    max-width: 1280px; margin: 0 auto 10px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .addbar .addhint { font-size: 11px; color: #3f8f79; line-height: 1.6; }
+  .addbar .addhint b { color: #ff9b9b; font-weight: 600; }
+  .add-panel {
+    max-width: 1280px; margin: 0 auto 18px;
+    border: 1px solid #37f5c0; border-radius: 10px; overflow: hidden;
+    background: #061315; box-shadow: 0 0 22px #28e8b022;
+  }
+  .add-panel-hidden { display: none !important; }
+  .add-panel > h2 {
+    margin: 0; padding: 10px 14px; font-size: 14px; color: #6ff5cd;
+    letter-spacing: .08em; background: #07181a; border-bottom: 1px solid #1c5a4c;
+  }
+  .add-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px 12px; padding: 14px;
+  }
+  .add-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #4fbb9a; }
+  .add-grid input { width: 100%; min-width: 0; }
+  .add-grid .span2 { grid-column: span 2; }
+  .add-note {
+    margin: 0 14px 12px; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid #a4483f; background: #1a0d0d; color: #ffc9c9;
+    font-size: 11px; line-height: 1.8;
+  }
+  .add-note b { color: #ff9b9b; }
+  .add-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 14px 14px; }
+  .add-msg { font-size: 12px; line-height: 1.7; }
+  .add-msg.ok { color: #8ff5cf; }
+  .add-msg.err { color: #ff9b9b; }
+  .cards {
+    max-width: 1280px; margin: 0 auto 18px;
+    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 10px;
+  }
+  .card {
+    border: 1px solid #1c5a4c; border-radius: 10px; padding: 12px 14px;
+    background: linear-gradient(145deg, #07181a, #061012);
+  }
+  .card .k { font-size: 11px; color: #3f8f79; letter-spacing: .08em; }
+  .card .v { font-size: 19px; color: #ffe9a8; font-weight: 700; margin-top: 4px; line-height: 1.3; }
+  .card .v small { font-size: 11px; color: #6fd8b7; font-weight: 400; margin-left: 4px; }
+  .card-date { font-size: 13px; line-height: 1.5; letter-spacing: 0; }
+  .card.gold { border-color: #c8a263; background: linear-gradient(145deg, #241c11, #120e0a); }
+  .card.gold .v { color: #ffd75e; }
+
+  section {
+    max-width: 1280px; margin: 0 auto 18px;
+    border: 1px solid #1c5a4c; border-radius: 10px; overflow: hidden; background: #061315;
+  }
+  section > h2 {
+    margin: 0; padding: 10px 14px; font-size: 14px; color: #6ff5cd;
+    letter-spacing: .1em; background: #07181a; border-bottom: 1px solid #1c5a4c;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  section > h2 small { margin-left: auto; color: #3f8f79; font-weight: 400; letter-spacing: 0; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; min-width: 900px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #123a32; vertical-align: top; white-space: nowrap; }
+  th { color: #4fbb9a; font-weight: 600; background: #071a1c; position: sticky; top: 0; z-index: 1; }
+  td { color: #b6ffe0; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #0a2320; }
+  .rank { font-size: 15px; font-weight: 800; color: #4fbb9a; width: 54px; }
+  tr.top1 .rank { color: #ffd75e; text-shadow: 0 0 10px #ffd75e66; }
+  tr.top2 .rank { color: #d8d8e6; }
+  tr.top3 .rank { color: #e0a878; }
+  tr.top1 td { background: #191408; }
+  .medal { font-size: 15px; margin-right: 4px; }
+  .who { color: #fff3b0; font-weight: 700; font-size: 13px; }
+  .time { color: #ffd166; font-weight: 700; }
+  .dim { color: #4f9a85; font-size: 11px; }
+  .hash { color: #6d9cff; font-size: 11px; }
+  .num { color: #8ff5cf; font-variant-numeric: tabular-nums; }
+  .rev { color: #ff9b9b; }
+  .tag { color: #c9a2ff; }
+  .tabs { max-width: 1280px; margin: 0 auto 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs button { font-size: 14px; padding: 10px 18px; border-color: #2b6d5e; color: #6fd8b7; background: transparent; }
+  .tabs button.on { border-color: #37f5c0; color: #06221c; background: #37f5c0; font-weight: 700; }
+  .tabs button.on.snake { border-color: #ffd75e; background: #ffd75e; }
+  .tabs button.fuguo { border-color: #5aa87c; color: #9ee8bd; }
+  .tabs button.on.fuguo { border-color: #8effac; background: #8effac; color: #082113; }
+  .empty { padding: 18px; color: #3f8f79; font-size: 12px; }
+  .err { max-width: 1280px; margin: 0 auto; padding: 14px; border: 1px solid #ff6b6b; color: #ffc9c9; border-radius: 8px; font-size: 13px; line-height: 1.8; }
+  footer { max-width: 1280px; margin: 20px auto 0; font-size: 11px; color: #2f6e5c; line-height: 1.9; }
+  @media (max-width: 900px) {
+    .cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    body { padding: 12px 10px 30px; }
+    h1 { font-size: 18px; }
+    .stats { width: 100%; margin: 4px 0 0; }
+    .card .v { font-size: 17px; }
+    #q { min-width: 0; width: 100%; }
+    th, td { padding: 8px; }
+  }
+</style>
+    <link rel="stylesheet" href="./site-adapt.css">
+    <script defer src="./site-adapt.js"></script>
+    <script defer src="./cloud/name-bind.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>🏆 全服排行榜名单<em class="mono">NAIWA://RANK · FULL DUMP</em></h1>
+  <div class="sub mono">只读 · 全量 · 不截断（/api/admin/rank）· 三榜 · 只显示昵称，真实姓名仅在明文人员表可见</div>
+</header>
+<div class="nav">本页只列三份榜单。<span class="mono">账号 / 登录 token / 云存档</span> 在 <a href="./admin.html">明文数据查看页</a>。</div>
+
+<div class="tabs" role="tablist">
+  <button id="tab-naiwa" class="on" type="button">🐸 奶蛙传 · 通关榜</button>
+  <button id="tab-snake" class="snake" type="button">🐍 贪吃蛇 · 最高分榜</button>
+  <button id="tab-fuguo" class="fuguo" type="button">📚 陈富国行动 · 学习榜</button>
+</div>
+
+<div class="bar">
+  <button id="btn-refresh">↻ 刷新</button>
+  <button id="btn-json" class="ghost">⬇ 导出 JSON</button>
+  <button id="btn-csv" class="ghost">⬇ 导出 CSV</button>
+  <button id="btn-copy" class="ghost">📋 复制名单</button>
+  <input id="q" class="mono" type="search" placeholder="🔍 按用户名 / 称号 / ID 筛选（不改数据）" autocomplete="off" />
+  <input id="admin-key" class="mono" type="password" placeholder="查看口令（没设就留空）" autocomplete="off" />
+  <span class="stats" id="stats">读取中…</span>
+</div>
+
+<div class="addbar">
+  <button id="btn-add-toggle" class="ghost">＋ 给已注册玩家补录通关成绩</button>
+  <span class="addhint">只认<b>已经注册过</b>的用户名 · 不用打游戏、不用写 SQL · <b>本后台唯一会写库的操作</b></span>
+</div>
+
+<div class="add-panel add-panel-hidden" id="add-panel">
+  <h2>✎ 手动补录一条通关成绩</h2>
+  <div class="add-grid">
+    <label>已注册的用户名 <span style="color:#ff9b9b">（必填，必须和注册时一模一样）</span>
+      <input id="a-user" class="mono" type="text" placeholder="例如 奶蛙大王" autocomplete="off" /></label>
+    <label>通关用时 <span style="color:#ff9b9b">（必填，mm:ss）</span>
+      <input id="a-time" class="mono" type="text" placeholder="02:05" inputmode="numeric" autocomplete="off" /></label>
+    <label>击败敌人数 <input id="a-kills" class="mono" type="number" min="0" value="0" /></label>
+    <label>最高连击 <input id="a-combo" class="mono" type="number" min="0" value="0" /></label>
+    <label>死亡复活次数 <input id="a-rev" class="mono" type="number" min="0" value="0" /></label>
+    <label>称号 <input id="a-title" class="mono" type="text" value="补录通关" maxlength="40" /></label>
+  </div>
+  <div class="add-note">
+    <b>⚠ 看一眼再点：</b>这表按「账号 ID」存成绩，<b>每人只能有一条</b>。所以补录 = 给这个已注册账号设一条成绩；
+    他要是已经有成绩，会被这一条<b>整条覆盖</b>（不会保留旧的、也不会留两条）。不用造新账号，也不用动密码和存档。<br>
+    用户名写错会提示「没找到这个已注册用户」；没设查看口令时这个页面谁都能补，建议按部署说明设一个 <span class="mono">ADMIN_KEY</span>。
+  </div>
+  <div class="add-actions">
+    <button id="btn-add-submit">✅ 确认补录并刷新榜单</button>
+    <button id="btn-add-cancel" class="ghost">收起</button>
+    <span class="add-msg" id="add-msg"></span>
+  </div>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<section>
+  <h2>完整名单 <small id="table-note">读取中…</small></h2>
+  <div id="out"><div class="empty">正在连接 /api/admin/rank …</div></div>
+</section>
+
+<footer>
+排序规则：<span id="sort-rule" class="mono">按营救用时升序，同用时按击败数降序，再按上榜时间升序；每人只保留最快一次</span><br>
+🐸 奶蛙榜来自 <span class="mono">naiwa_scores</span>；🐍 贪吃蛇榜来自 <span class="mono">naiwa_snake_scores</span>；📚 陈富国行动榜来自 <span class="mono">naiwa_fuguo_scores</span>（名次 / 用户ID / 用户名 / 历史最高分 / 最长长度 / 皮肤 skin / 上榜时间），三个榜各算各的，互不混排。<b>三榜一律只显示昵称</b>；真实姓名只在 <a href="./admin.html">明文人员表</a> ① 里出现。<br>
+<b>看榜单是纯 SELECT</b>，显示的是库里原文，没有过滤、没有截断；导出 JSON 一次带上三份。<br>
+只有奶蛙榜的「补录」表单会写入一条成绩（按已注册账号的真实 ID，已有则整条覆盖）；不改表结构、不动账号与存档。<br>
+平均用时 / 最高分 / 总长度等汇总由本页实时算出，只用于展示，不落库。
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var KEY_STORE = '__naiwa_admin_key';
+  var $ = function (s) { return document.querySelector(s); };
+  var keyInput = $('#admin-key'), qInput = $('#q');
+  try { keyInput.value = sessionStorage.getItem(KEY_STORE) || ''; } catch (e) {}
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(ts) {
+    if (!ts) return '—';
+    var d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return String(ts);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function skinText(v) {
+    if (v == null || v === '') return '—';
+    var t = String(v);
+    try { var o = JSON.parse(t); return typeof o === 'string' ? o : JSON.stringify(o); } catch (e) { return t; }
+  }
+  function mmss(sec) {
+    sec = Number(sec) || 0;
+    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  var last = null;
+  var tab = 'naiwa';   // 'naiwa' | 'snake' | 'fuguo'
+
+  function card(k, v, sub, gold) {
+    return '<div class="card' + (gold ? ' gold' : '') + '"><div class="k">' + k + '</div>' +
+      '<div class="v">' + v + (sub ? '<small>' + sub + '</small>' : '') + '</div></div>';
+  }
+
+  function renderCards(d) {
+    var html = '';
+    if (tab === 'fuguo') {
+      var f = (d.fuguo && d.fuguo.summary) || {}, nf = f.total || 0;
+      html += card('上榜人数', nf, '人', true);
+      html += card('最高经验', Number(f.topXp || 0).toLocaleString(),
+        f.topXpUser ? esc(f.topXpUser) : '', true);
+      html += card('累计答对', Number(f.totalCorrect || 0).toLocaleString(), '词');
+      html += card('累计轮数', Number(f.totalRounds || 0).toLocaleString(), '轮');
+      html += card('累计经验', Number(f.totalXp || 0).toLocaleString(), 'XP');
+      html += card('最后更新', nf ? '<span class="card-date">' + fmt(f.lastUpdated).replace(' ', '<br>') + '</span>' : '—', 'UTC+8');
+      html += card('榜单', '陈富国行动', '按累计答对降序');
+      html += card('数据源', '<span style="font-size:12px" class="mono">fuguo_scores</span>', '只读');
+    } else if (tab === 'snake') {
+      var s = (d.snake && d.snake.summary) || {}, n = s.total || 0;
+      html += card('上榜人数', n, '人', true);
+      html += card('全服最高分', Number(s.bestScore || 0).toLocaleString(),
+        s.bestScoreUser ? esc(s.bestScoreUser) : '', true);
+      html += card('最长蛇', Number(s.longest || 0).toLocaleString(),
+        s.longestUser ? esc(s.longestUser) : '节');
+      html += card('平均最高分', Number(s.avgScore || 0).toLocaleString(), n ? '全员平均' : '');
+      html += card('累计得分', Number(s.totalScore || 0).toLocaleString(), '分');
+      html += card('累计长度', Number(s.totalLength || 0).toLocaleString(), '节');
+      html += card('最后更新', n ? '<span class="card-date">' + fmt(s.lastUpdated).replace(' ', '<br>') + '</span>' : '—', 'UTC+8');
+      html += card('榜单', '贪吃蛇', '按最高分降序');
+      html += card('数据源', '<span style="font-size:12px" class="mono">snake_scores</span>', '只读');
+    } else {
+      var s2 = d.summary || {}, n2 = s2.total || 0;
+      html += card('上榜人数', n2, '人', true);
+      html += card('最快营救', s2.fastest ? esc(s2.fastest.timeText || mmss(s2.fastest.seconds)) : '—',
+        s2.fastest ? esc(s2.fastest.username) : '', true);
+      html += card('最慢营救', s2.slowest ? esc(s2.slowest.timeText || mmss(s2.slowest.seconds)) : '—',
+        s2.slowest ? esc(s2.slowest.username) : '');
+      html += card('平均用时', mmss(s2.avgSeconds), n2 ? '全员平均' : '');
+      html += card('累计击败', Number(s2.totalKills || 0).toLocaleString(), '个敌人');
+      html += card('累计复活', Number(s2.totalRevives || 0).toLocaleString(), '次');
+      html += card('最高连击', s2.maxCombo || 0, s2.maxComboUser ? esc(s2.maxComboUser) : '');
+      html += card('最顽强', s2.mostRevives || 0, s2.mostRevivesUser ? esc(s2.mostRevivesUser) : '次复活');
+      html += card('最后更新', n2 ? '<span class="card-date">' + fmt(s2.lastUpdated).replace(' ', '<br>') + '</span>' : '—', 'UTC+8');
+    }
+    $('#cards').innerHTML = html;
+  }
+
+  function rowsHtml(list) {
+    if (!list.length) return '<div class="empty">（没有匹配的记录，换个关键词试试；榜单本身为空则先通关一次）</div>';
+    return '<div class="scroll"><table><thead><tr>' +
+      ['名次', '用户ID', '昵称', '通关用时', '原始秒', '击败', '最高连击', '称号', '死亡复活次数', '上榜时间']
+        .map(function (h) { return '<th>' + h + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      list.map(function (r) {
+        var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : '';
+        var cls = r.rank <= 3 ? ' class="top' + r.rank + '"' : '';
+        return '<tr' + cls + '>' +
+          '<td class="rank">' + (medal ? '<span class="medal">' + medal + '</span>' : '') + r.rank + '</td>' +
+          '<td class="hash mono">' + esc(r.userId) + '</td>' +
+          '<td class="who">' + esc(r.username) + '</td>' +
+          '<td class="time mono">' + esc(r.timeText || mmss(r.seconds)) + '</td>' +
+          '<td class="dim mono">' + esc(r.seconds) + ' s</td>' +
+          '<td class="num">' + esc(r.kills) + '</td>' +
+          '<td class="num">' + esc(r.combo) + '</td>' +
+          '<td class="tag">' + esc(r.title) + '</td>' +
+          '<td class="rev">' + esc(r.revives) + '</td>' +
+          '<td class="dim">' + fmt(r.updatedAt) + '</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function snakeRowsHtml(list) {
+    if (!list.length) return '<div class="empty">（没有匹配的记录，换个关键词试试；榜单本身为空则先进贪吃蛇玩一局）</div>';
+    return '<div class="scroll"><table><thead><tr>' +
+      ['名次', '用户ID', '昵称', '历史最高分', '最长长度', '皮肤 skin', '上榜时间']
+        .map(function (h) { return '<th>' + h + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      list.map(function (r) {
+        var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : '';
+        var cls = r.rank <= 3 ? ' class="top' + r.rank + '"' : '';
+        return '<tr' + cls + '>' +
+          '<td class="rank">' + (medal ? '<span class="medal">' + medal + '</span>' : '') + r.rank + '</td>' +
+          '<td class="hash mono">' + esc(r.userId) + '</td>' +
+          '<td class="who">' + esc(r.username) + '</td>' +
+          '<td class="time mono" style="font-size:15px">' + Number(r.bestScore || 0).toLocaleString() + '</td>' +
+          '<td class="num">' + esc(r.bestLength) + ' 节</td>' +
+          '<td class="tag mono">' + esc(skinText(r.skin)) + '</td>' +
+          '<td class="dim">' + fmt(r.updatedAt) + '</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function fuguoRowsHtml(list) {
+    if (!list.length) return '<div class="empty">（没有匹配的记录；榜单为空则先进《陈富国行动》打一轮）</div>';
+    return '<div class="scroll"><table><thead><tr>' +
+      ['名次', '用户ID', '昵称', '累计答对', '累计答错', '完成轮数', '总经验', '等级', '金币', '答对率', '上榜时间']
+        .map(function (h) { return '<th>' + h + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      list.map(function (r) {
+        var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : '';
+        var cls = r.rank <= 3 ? ' class="top' + r.rank + '"' : '';
+        var tot = Number(r.correct) + Number(r.wrong);
+        return '<tr' + cls + '>' +
+          '<td class="rank">' + (medal ? '<span class="medal">' + medal + '</span>' : '') + r.rank + '</td>' +
+          '<td class="hash mono">' + esc(r.userId) + '</td>' +
+          '<td class="who">' + esc(r.username) + '</td>' +
+          '<td class="time mono" style="font-size:15px">' + esc(r.correct) + '</td>' +
+          '<td class="num">' + esc(r.wrong) + '</td>' +
+          '<td class="num">' + esc(r.rounds) + '</td>' +
+          '<td class="num">' + esc(r.xp) + '</td>' +
+          '<td class="num">' + esc(r.level) + '</td>' +
+          '<td class="num">' + esc(r.coins) + '</td>' +
+          '<td class="num">' + (tot ? Math.round(r.correct / tot * 100) + '%' : '—') + '</td>' +
+          '<td class="dim">' + fmt(r.updatedAt) + '</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function currentList() {
+    if (!last) return [];
+    if (tab === 'snake') return (last.snake && last.snake.list) || [];
+    if (tab === 'fuguo') return (last.fuguo && last.fuguo.list) || [];
+    return last.list || [];
+  }
+
+  function renderTab() {
+    if (!last) return;
+    renderCards(last);
+    var d = last, isSnake = tab === 'snake', isFuguo = tab === 'fuguo';
+    $('#sort-rule').textContent = isFuguo
+      ? '按累计答对降序，同答对按总经验降序，再按上榜时间升序；每人一条累计记录'
+      : (isSnake ? ((d.snake && d.snake.sortRule) || '按历史最高分降序；每人只保留最高的一次')
+                 : (d.sortRule || '按营救用时升序'));
+    var all = currentList();
+    $('#stats').innerHTML = (isFuguo ? '📚 陈富国行动 ' : isSnake ? '🐍 贪吃蛇 ' : '🐸 奶蛙传 ') +
+      '全量 <b>' + all.length + '</b> 条 · ' + fmt(d.generatedAt);
+    $('.addbar') && $('.addbar').classList.toggle('add-panel-hidden', isSnake || isFuguo);
+    if ((isSnake || isFuguo) && !$('#add-panel').classList.contains('add-panel-hidden')) toggleAdd(false);
+    applyFilter();
+  }
+
+  function applyFilter() {
+    if (!last) return;
+    var q = qInput.value.trim().toLowerCase();
+    var all = currentList();
+    var list = q ? all.filter(function (r) {
+      return (String(r.username) + ' ' + String(r.title || '') + ' ' + String(r.skin || '') +
+        ' ' + String(r.userId)).toLowerCase().indexOf(q) !== -1;
+    }) : all;
+    $('#out').innerHTML = tab === 'fuguo' ? fuguoRowsHtml(list)
+      : (tab === 'snake' ? snakeRowsHtml(list) : rowsHtml(list));
+    $('#table-note').textContent = q ? ('筛选「' + q + '」→ ' + list.length + ' / ' + all.length + ' 条')
+      : (all.length + ' 条 · 未截断');
+  }
+
+  function setTab(t) {
+    tab = t;
+    $('#tab-naiwa').classList.toggle('on', t === 'naiwa');
+    $('#tab-snake').classList.toggle('on', t === 'snake');
+    $('#tab-fuguo').classList.toggle('on', t === 'fuguo');
+    renderTab();
+  }
+  $('#tab-naiwa').addEventListener('click', function () { setTab('naiwa'); });
+  $('#tab-snake').addEventListener('click', function () { setTab('snake'); });
+  $('#tab-fuguo').addEventListener('click', function () { setTab('fuguo'); });
+  qInput.oninput = applyFilter;
+
+  function render(d) {
+    last = d;
+    renderTab();
+  }
+
+  function load() {
+    var key = keyInput.value.trim();
+    try { sessionStorage.setItem(KEY_STORE, key); } catch (e) {}
+    $('#out').innerHTML = '<div class="empty">读取中…</div>';
+    var headers = { 'Cache-Control': 'no-store' };
+    if (key) headers['X-Admin-Key'] = key;
+    return fetch('/api/admin/rank', { headers: headers, cache: 'no-store' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error || ('请求失败 ' + r.status));
+          return d;
+        });
+      })
+      .then(render)
+      .catch(function (e) {
+        $('#out').innerHTML = '<div class="err">✗ ' + esc(e.message) +
+          '<br><br>如果是 403：服务端设了查看口令，填上面的输入框再点刷新；' +
+          '如果连不上，确认 PM2 项目已重启、覆盖过最新的 server.js。</div>';
+        $('#stats').textContent = '读取失败';
+      });
+  }
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+  }
+  function stamp() { return new Date().toISOString().slice(0, 10); }
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  /* ---------- 给已注册玩家补录成绩 ---------- */
+  var addPanel = $('#add-panel'), addMsg = $('#add-msg');
+  function addSay(text, ok) {
+    addMsg.textContent = text;
+    addMsg.className = 'add-msg ' + (ok ? 'ok' : 'err');
+  }
+  function toggleAdd(show) {
+    addPanel.classList.toggle('add-panel-hidden', !show);
+    if (show) { addSay('', true); setTimeout(function () { $('#a-user').focus(); }, 50); }
+  }
+  $('#btn-add-toggle').addEventListener('click', function () {
+    toggleAdd(addPanel.classList.contains('add-panel-hidden'));
+  });
+  $('#btn-add-cancel').addEventListener('click', function () { toggleAdd(false); });
+
+  function submitAdd() {
+    var name = $('#a-user').value.trim();
+    var time = $('#a-time').value.trim();
+    if (!name) { addSay('✗ 请填已注册的用户名', false); $('#a-user').focus(); return; }
+    if (!/^\d+:[0-5]\d$/.test(time)) { addSay('✗ 通关用时请填 mm:ss，例如 02:05', false); $('#a-time').focus(); return; }
+    var payload = {
+      username: name,
+      timeText: time,
+      kills: Number($('#a-kills').value) || 0,
+      combo: Number($('#a-combo').value) || 0,
+      revives: Number($('#a-rev').value) || 0,
+      title: $('#a-title').value.trim() || '补录通关'
+    };
+    addSay('写入中…', true);
+    var headers = { 'Content-Type': 'application/json' };
+    var k = keyInput.value.trim();
+    if (k) headers['X-Admin-Key'] = k;
+    fetch('/api/admin/score', { method: 'POST', headers: headers, body: JSON.stringify(payload) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error || ('请求失败 ' + r.status));
+          return d;
+        });
+      })
+      .then(function (d) {
+        var rec = d.record || {};
+        addSay('✅ 已给「' + rec.username + '」补录 ' + rec.timeText +
+          '（ID ' + rec.userId + '）· 榜单已刷新', true);
+        $('#a-user').value = '';
+        $('#a-time').value = '';
+        $('#a-kills').value = '0'; $('#a-combo').value = '0'; $('#a-rev').value = '0';
+        $('#a-title').value = '补录通关';
+        load();
+      })
+      .catch(function (e) { addSay('✗ ' + e.message, false); });
+  }
+  $('#btn-add-submit').addEventListener('click', submitAdd);
+  ['#a-user', '#a-time', '#a-kills', '#a-combo', '#a-rev', '#a-title'].forEach(function (sel) {
+    $(sel).addEventListener('keydown', function (e) { if (e.key === 'Enter') submitAdd(); });
+  });
+
+  $('#btn-refresh').addEventListener('click', load);
+  keyInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+  $('#btn-json').addEventListener('click', function () {
+    if (!last) return;
+    // 导出整个响应：三份榜单 + 三份汇总，一次全带走
+    download('naiwa-三榜全量-' + stamp() + '.json', JSON.stringify(last, null, 2), 'application/json;charset=utf-8');
+  });
+  $('#btn-csv').addEventListener('click', function () {
+    if (!last) return;
+    var isSnake = tab === 'snake', isFuguo = tab === 'fuguo';
+    var head = isFuguo
+      ? ['名次', '用户ID', '昵称', '累计答对', '累计答错', '完成轮数', '总经验', '等级', '金币', '上榜时间']
+      : (isSnake
+      ? ['名次', '用户ID', '昵称', '历史最高分', '最长长度', '皮肤skin', '上榜时间']
+      : ['名次', '用户ID', '昵称', '通关用时', '原始秒', '击败', '最高连击', '称号', '死亡复活次数', '上榜时间']);
+    var lines = [head.map(csvCell).join(',')];
+    currentList().forEach(function (r) {
+      var row = isFuguo
+        ? [r.rank, r.userId, r.username, r.correct, r.wrong, r.rounds, r.xp, r.level, r.coins, fmt(r.updatedAt)]
+        : (isSnake
+        ? [r.rank, r.userId, r.username, r.bestScore, r.bestLength, r.skin == null ? '' : r.skin, fmt(r.updatedAt)]
+        : [r.rank, r.userId, r.username, r.timeText || mmss(r.seconds), r.seconds,
+           r.kills, r.combo, r.title, r.revives, fmt(r.updatedAt)]);
+      lines.push(row.map(csvCell).join(','));
+    });
+    download('naiwa-' + (isFuguo ? '陈富国行动' : isSnake ? '贪吃蛇' : '奶蛙传') + '全量-' + stamp() + '.csv',
+      '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  });
+  $('#btn-copy').addEventListener('click', function () {
+    if (!last) return;
+    var isSnake = tab === 'snake', isFuguo = tab === 'fuguo';
+    var list = currentList();
+    var lines = [(isFuguo ? '陈富国行动 · 学习榜' : isSnake ? '贪吃蛇 · 全服最高分榜' : '勇者奶蛙传 · 全服排行榜') +
+      '（' + list.length + ' 条）',
+      isFuguo ? '按累计答对降序' : (isSnake ? ((last.snake && last.snake.sortRule) || '') : (last.sortRule || '')), ''];
+    list.forEach(function (r) {
+      lines.push(isFuguo
+        ? '#' + r.rank + '  ' + r.username + '  答对 ' + r.correct + ' 词' +
+          '  | ' + r.rounds + ' 轮 · ' + r.xp + ' XP · Lv.' + r.level +
+          '  | ID ' + r.userId + '  | ' + fmt(r.updatedAt)
+        : (isSnake
+        ? '#' + r.rank + '  ' + r.username + '  ' + r.bestScore + ' 分' +
+          '  | 最长 ' + r.bestLength + ' 节 · skin ' + (r.skin == null ? '—' : r.skin) +
+          '  | ID ' + r.userId + '  | ' + fmt(r.updatedAt)
+        : '#' + r.rank + '  ' + r.username + '  ' + (r.timeText || mmss(r.seconds)) +
+          '  | 击败 ' + r.kills + ' · 连击 ' + r.combo + ' · 复活 ' + r.revives +
+          '  | ' + (r.title || '') + '  | ' + fmt(r.updatedAt)));
+    });
+    var text = lines.join('\n');
+    var btn = $('#btn-copy');
+    var done = function () { btn.textContent = '✅ 已复制'; setTimeout(function () { btn.textContent = '📋 复制名单'; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else fallback(text, done);
+    function fallback(t, cb) {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
