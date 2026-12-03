@@ -29,7 +29,7 @@
 | 依赖 | `npm ci` 或 `npm install` | `node_modules/` 不入库（源站里它只是个符号链接），必须自己装 |
 | 片头视频 | 根目录放 `011.mp4` | 不放也能进游戏，片头会自动跳过 |
 
-首页那句随机文案走公开的 **一言 Hitokoto API**（`cloud/hitokoto.js`），不用配密钥；想换分类、句子长度、缓存时长或接口线路，改文件顶部的 `ENDPOINTS` / `max_length` / `CACHE_MS` 即可，来源与致谢见 `贡献名单.md`。
+首页那句随机文案走公开的 **一言 Hitokoto API**（`cloud/hitokoto.js`），不用配密钥；**只收中文句段**：分类限定中文来源，接口带 `min_length=10&max_length=30`，前端再验「去掉中文标点后全是汉字、至少 10 字、不含日文假名 / 英文 / 数字」，外文台词、歌词、单词一律不显示。合格句子存本地池轮转显示，省公益接口 QPS。想改分类 / 字数 / 池容量 / 补池间隔，改文件顶部的 `CATS` / `MIN_CN` / `POOL_MAX` / `FETCH_GAP` 即可，来源与致谢见 `贡献名单.md`。
 
 另外这几项按自己需要改：`公告.txt`（进游戏前的公告）、`PDF/`（课本 PDF）、`admin` 查看口令（`config.json` 的 `admin.key` 或环境变量 `ADMIN_KEY`）、**`gomoku/pieces/black.png` / `white.png`**（五子棋的两张棋子图，换成任意透明贴纸即可，见 `gomoku/README.md`）。
 
@@ -58,7 +58,7 @@ node server.js               # 默认监听 3000
 
 **入口与游戏**
 - `index.html` — 主目录，七个卡片入口（五子棋排 **03**，原 03–06 顺延为 04–07），账号状态条 + 在线人数；顶部标题位接**一言 API** 随机一句
-- `cloud/hitokoto.js` — 首页一言：主线路 / 国际线路自动回退、60 秒缓存、失败可点重试、句子按官方要求带 `uuid` 链接
+- `cloud/hitokoto.js` — 首页一言（**只收中文句段**）：分类与中文双重过滤、本地池轮转、主线路 / 国际线路回退、失败可点重试、句子按官方要求带 `uuid` 链接
 - `naiwa.html` / `assets/` — 勇者奶娃传（Phaser 3，七章）
 - `snake.html` / `snake/` / `snake-server/` — 多人联机贪吃蛇（同源 socket.io）
 - `fuguo.html` / `fuguo/` — 陈富国行动（四册词书、战斗、拼写、百词、12 关）
