@@ -110,7 +110,7 @@
 
 <header>
   <h1>勇者奶蛙传 · 人员管理 / 明文数据查看</h1>
-  <div class="sub mono">NAIWA://ADMIN · 可新增用户、改昵称、改密码、改真实姓名 · 只读榜单</div>
+  <div class="sub mono">NAIWA://ADMIN · 可新增用户、改昵称、改密码、改真实姓名 · 只读榜单 · 人员表含班级（5 班名单 / 6 班自填）</div>
 </header>
 
 <div class="warn">
@@ -214,7 +214,7 @@
 
     // 1. 账号
     html += '<section><h2>① 账号 · 人员表 <small>naiwa_users · 真实姓名只在这里出现</small></h2>' +
-      table(['ID', '昵称', '真实姓名', '注册时间', '密码盐 salt', '密码哈希 scrypt', '说明', '操作'],
+      table(['ID', '昵称', '真实姓名', '班级', '注册时间', '密码盐 salt', '密码哈希 scrypt', '说明', '操作'],
         (d.users || []).map(function (u) {
           var ops = '<div class="act-btns">' +
             '<button data-act="rename" data-id="' + esc(u.id) + '" data-v="' + esc(u.username) + '">改昵称</button>' +
@@ -225,6 +225,7 @@
             td(esc(u.id), 'dim') +
             td('<b>' + esc(u.username) + '</b>') +
             td(u.realName ? '<b style="color:#ffd96e">' + esc(u.realName) + '</b>' : '<span class="dim">（未绑定）</span>') +
+            td(u.className === '5' || u.className === '6' ? '<b>' + u.className + ' 班</b>' : '<span class="dim">—</span>') +
             td(fmt(u.createdAt), 'dim') +
             td(esc(u.salt), 'hash mono') +
             td(esc(u.passwordHash), 'hash mono') +
@@ -450,8 +451,19 @@
     $('#edit-title').textContent = ACT_TXT[act] + ' · ' + (v || b.dataset.id);
     $('#edit-msg').textContent = '';
     if (act === 'realname') {
-      $('#edit-body').innerHTML = '<label>真实姓名<select id="ev">' + nameOptions(v) +
-        '</select></label><p class="code-sub">从名单里选；被别人选中的会置灰。</p>';
+      $('#edit-body').innerHTML =
+        '<label>班级<select id="ec"><option value="5">5 班 · 从名单里选</option>' +
+        '<option value="6">6 班 · 自己填</option></select></label>' +
+        '<div id="ev-wrap"><label>真实姓名<select id="ev">' + nameOptions(v) +
+        '</select></label><p class="code-sub">5 班从名单里选；被别人选中的会置灰。</p></div>';
+      $('#ec').addEventListener('change', function () {
+        var c = this.value;
+        $('#ev-wrap').innerHTML = c === '6'
+          ? '<label>真实姓名<input id="ev" type="text" maxlength="20" value="' + esc(v) +
+            '" placeholder="填写自己的真实姓名"></label><p class="code-sub">6 班自己填，不用名单；2-20 个汉字。</p>'
+          : '<label>真实姓名<select id="ev">' + nameOptions(v) +
+            '</select></label><p class="code-sub">5 班从名单里选；被别人选中的会置灰。</p>';
+      });
     } else if (act === 'password') {
       $('#edit-body').innerHTML = '<label>新密码<input id="ev" type="password" maxlength="64" ' +
         'placeholder="6-64 位，改完旧登录态作废"></label>';
@@ -469,7 +481,10 @@
     var el = $('#ev'), v = el ? el.value.trim() : '';
     if (!v) { $('#edit-msg').textContent = '不能为空，选一个或填一个'; return; }
     var payload = { action: editState.action, id: editState.id };
-    if (editState.action === 'realname') payload.realName = v;
+    if (editState.action === 'realname') {
+      payload.realName = v;
+      var ec = $('#ec'); if (ec) payload.className = ec.value;   // 6 班允许自填，不走名单
+    }
     else if (editState.action === 'password') payload.password = v;
     else payload.username = v;
     var ok = $('#edit-ok'); ok.disabled = true; $('#edit-msg').textContent = '';

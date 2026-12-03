@@ -69,6 +69,7 @@ const ADMIN_KEY = String(
 // 本仓库是公开存档版，不内置任何真实姓名。名单完全来自站点根目录的
 // 人名名单.txt（一行一个，# 开头是注释）。文件里默认只有一行占位文字，
 // 请自行换成你自己的名单；读不到文件时为空数组，功能不塌但注册时无名字可选。
+// 注意：名单只服务 5 班；6 班在注册页自己填写姓名，完全不查这个文件。
 let NAME_LIST = [];
 try {
   const rosterFile = path.join(ROOT, '人名名单.txt');
@@ -158,6 +159,7 @@ const DDL = [
      salt VARCHAR(64) NOT NULL,
      password_hash VARCHAR(128) NOT NULL,
      real_name VARCHAR(64) NOT NULL DEFAULT '',
+     class_name VARCHAR(8) NOT NULL DEFAULT '',
      created_at BIGINT NOT NULL,
      PRIMARY KEY (id),
      UNIQUE KEY uk_lower_name (lower_name)
@@ -232,6 +234,7 @@ function mapUser(r) {
     salt: r.salt,
     hash: r.password_hash,
     realName: r.real_name || '',
+    className: r.class_name || '',
     createdAt: Number(r.created_at)
   };
 }
@@ -259,15 +262,17 @@ function makeMysqlLayer() {
       );
       return mapUser(rows[0]);
     },
-    async createUser(name, salt, hash, createdAt) {
+    async createUser(name, salt, hash, createdAt, className) {
       const [r] = await q(
-        'INSERT INTO naiwa_users (username, lower_name, salt, password_hash, created_at) VALUES (?,?,?,?,?)',
-        [name, name.toLowerCase(), salt, hash, createdAt]
+        `INSERT INTO naiwa_users
+           (username, lower_name, salt, password_hash, created_at, class_name)
+         VALUES (?,?,?,?,?,?)`,
+        [name, name.toLowerCase(), salt, hash, createdAt, className || '']
       );
       return String(r.insertId);
     },
     // 注册时一次性写入账号 + 真实姓名：事务里先查占用再插入，避免并发抢同一个名字
-    async registerWithName(name, salt, hash, createdAt, realName) {
+    async registerWithName(name, salt, hash, createdAt, realName, className) {
       const conn = await pool.getConnection();
       try {
         await conn.beginTransaction();
@@ -287,9 +292,9 @@ function makeMysqlLayer() {
         }
         const [ins] = await conn.execute(
           `INSERT INTO naiwa_users
-             (username, lower_name, salt, password_hash, real_name, created_at)
-           VALUES (?,?,?,?,?,?)`,
-          [name, name.toLowerCase(), salt, hash, realName, createdAt]
+             (username, lower_name, salt, password_hash, real_name, class_name, created_at)
+           VALUES (?,?,?,?,?,?,?)`,
+          [name, name.toLowerCase(), salt, hash, realName, className || '', createdAt]
         );
         await conn.commit();
         return String(ins.insertId);
@@ -389,7 +394,7 @@ function makeMysqlLayer() {
     // 只读明文导出：四条 SELECT，不写库、不改表、不迁移
     async adminDump() {
       const [users] = await q(
-        'SELECT id, username, lower_name, real_name, salt, password_hash, created_at FROM naiwa_users ORDER BY id', []
+        'SELECT id, username, lower_name, real_name, class_name, salt, password_hash, created_at FROM naiwa_users ORDER BY id', []
       );
       const [tokens] = await q(
         `SELECT t.token, t.user_id, t.created_at, u.username
@@ -417,6 +422,7 @@ function makeMysqlLayer() {
           return {
             id: String(u.id), username: u.username, lowerName: u.lower_name,
             realName: u.real_name || '',
+            className: u.class_name || '',
             createdAt: Number(u.created_at),
             salt: u.salt,
             passwordHash: u.password_hash,
@@ -466,11 +472,11 @@ function makeMysqlLayer() {
       };
     },
     // ===== 后台人员管理：增用户 / 改昵称 / 改密码 / 改真名 / 找回密码 =====
-    async adminCreateUser(name, salt, hash, createdAt, realName) {
+    async adminCreateUser(name, salt, hash, createdAt, realName, className) {
       // 后台新增用户默认不绑真名（真名以后在人员表点「改真名」补），
       // 不写 real_name 列即可；万一填了真名，仍走注册事务保证一人一名
-      if (!realName) return this.createUser(name, salt, hash, createdAt);
-      return this.registerWithName(name, salt, hash, createdAt, realName);
+      if (!realName) return this.createUser(name, salt, hash, createdAt, className);
+      return this.registerWithName(name, salt, hash, createdAt, realName, className);
     },
     async adminSetPassword(id, salt, hash) {
       const [r] = await q('UPDATE naiwa_users SET salt = ?, password_hash = ? WHERE id = ?', [salt, hash, id]);
@@ -489,10 +495,13 @@ function makeMysqlLayer() {
       await q('UPDATE naiwa_fuguo_scores SET username = ? WHERE user_id = ?', [name, id]);
       return r.affectedRows > 0;
     },
-    async adminSetRealName(id, name) {
+    async adminSetRealName(id, name, className) {
       const [dup] = await q('SELECT id FROM naiwa_users WHERE real_name = ? AND id <> ? LIMIT 1', [name, id]);
       if (dup.length) { const e = new Error('这个名字已经被别人选了'); e.isBusiness = true; throw e; }
-      const [r] = await q('UPDATE naiwa_users SET real_name = ? WHERE id = ?', [name, id]);
+      // 传了班级就一起改；不传保留原来的班级（兼容旧的后台调用）
+      const [r] = className
+        ? await q('UPDATE naiwa_users SET real_name = ?, class_name = ? WHERE id = ?', [name, className, id])
+        : await q('UPDATE naiwa_users SET real_name = ? WHERE id = ?', [name, id]);
       return r.affectedRows > 0;
     },
     async resetPasswordByName(name, salt, hash) {
@@ -512,13 +521,21 @@ function makeMysqlLayer() {
         return NAME_LIST.map(n => ({ name: n, taken: !!taken[n] }));
       } catch (e) { return NAME_LIST.map(n => ({ name: n, taken: false })); }
     },
-    async bindRealName(userId, name) {
-      if (!NAME_LIST.includes(name)) throw new Error('这个名字不在名单里');
+    async bindRealName(userId, name, className) {
+      // 6 班：自己填的名字，不查名单（只查「是否已被别人占用」）
+      // 5 班 / 未传班级：仍必须从名单里选
+      if (className === '6') {
+        if (!validFreeName(name)) throw new Error('姓名要 2-20 个汉字，不能带符号');
+      } else if (!NAME_LIST.includes(name)) throw new Error('这个名字不在名单里');
       const [mine] = await q('SELECT real_name FROM naiwa_users WHERE id = ? LIMIT 1', [userId]);
       if (mine.length && mine[0].real_name) return { realName: mine[0].real_name };
       const [dup] = await q('SELECT id FROM naiwa_users WHERE real_name = ? AND id <> ? LIMIT 1', [name, userId]);
       if (dup.length) throw new Error('这个名字已经被别人选了，换一个');
-      await q('UPDATE naiwa_users SET real_name = ? WHERE id = ? AND (real_name = \'\' OR real_name IS NULL)', [name, userId]);
+      await q(
+        `UPDATE naiwa_users SET real_name = ?, class_name = ?
+         WHERE id = ? AND (real_name = '' OR real_name IS NULL)`,
+        [name, className || '', userId]
+      );
       const [chk] = await q('SELECT real_name FROM naiwa_users WHERE id = ? LIMIT 1', [userId]);
       if (!chk.length || chk[0].real_name !== name) throw new Error('绑定没生效，请刷新重试');
       return { realName: name };
@@ -661,6 +678,8 @@ function bearer(req) {
 
 /* ---------------- 页面门禁：服务器说了算 ----------------
  * 登录 / 注册 / 选名字三页公开；其余页面只要求「已登录」。
+ * 班级弹窗只挂在注册页（用户点确认 / 点选班级时才出现），
+ * 门禁、心跳、其它任何页面都不弹窗，也不会因班级跳转。
  * 真实姓名不再强制：新号注册时自己选一次，老号由后台人员表补，
  * 登录之后任何页面（含 admin / rank / 游戏页）都不会再被拦到选名字页。
  * 会话存服务端 naiwa_tokens，刷新 / 换页都不会丢；换 IP 仍要重新输密码。
@@ -756,6 +775,15 @@ function readBody(req) {
   });
 }
 function str(v, max) { return String(v == null ? '' : v).slice(0, max || 200); }
+// 班级只能是 5 班 / 6 班；新注册必须先选，防止绕过注册页的班级弹窗
+function validClass(c) { return c === '5' || c === '6'; }
+// 6 班自填姓名：不查名单，只挡掉明显乱填的东西（长度 / 危险字符 / 非姓名字符）
+function validFreeName(name) {
+  const s = String(name == null ? '' : name).trim();
+  if (s.length < 2 || s.length > 20) return false;
+  if (/[<>&"'`\\\/\x00-\x1f]/.test(s)) return false;
+  return /^[\u4e00-\u9fa5A-Za-z\u00b7\s]+$/.test(s);
+}
 function int(v, max) {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max || 1e9) : 0;
@@ -893,6 +921,7 @@ async function handleApi(req, res, pathname, url) {
     const id = str(b.id, 30);
     const name = str(b.username, 20).trim();
     const realName = str(b.realName, 40).trim();
+    const className = str(b.className, 8).trim();
     const pw = String(b.password == null ? '' : b.password);
     let done = false;
 
@@ -900,11 +929,16 @@ async function handleApi(req, res, pathname, url) {
       if (!/^[\w\u4e00-\u9fa5-]{2,20}$/.test(name)) fail('用户名需 2-20 位，支持中英文、数字、_ 和 -');
       if (pw.length < 6 || pw.length > 64) fail('密码需 6-64 位');
       // 后台新增用户不强制选真名：留空 = 未绑定，之后在人员表「改真名」补
-      if (realName && !NAME_LIST.includes(realName)) fail('真实姓名要从名单里选');
+      if (className && !validClass(className)) fail('班级只能是 5 班或 6 班');
+      if (realName) {
+        if (className === '6') {
+          if (!validFreeName(realName)) fail('姓名要 2-20 个汉字，不能带符号');
+        } else if (!NAME_LIST.includes(realName)) fail('真实姓名要从名单里选');
+      }
       if (await DL.findUser(name)) fail('这个用户名已被注册');
       const salt = crypto.randomBytes(16).toString('hex');
       try {
-        await DL.adminCreateUser(name, salt, hashPassword(pw, salt), Date.now(), realName);
+        await DL.adminCreateUser(name, salt, hashPassword(pw, salt), Date.now(), realName, className);
       } catch (e) {
         if (e.isNameDup || e.isUserDup || e.isBusiness) fail(e.message);
         if (e.code === 'ER_DUP_ENTRY' || e.errno === 1062) fail('这个用户名已被注册');
@@ -924,8 +958,12 @@ async function handleApi(req, res, pathname, url) {
       if (!done) fail('没找到这个用户');
     } else if (action === 'realname') {
       if (!id) fail('缺少用户 ID');
-      if (!NAME_LIST.includes(realName)) fail('请从名单里选真实姓名');
-      done = await DL.adminSetRealName(id, realName);
+      if (className && !validClass(className)) fail('班级只能是 5 班或 6 班');
+      // 6 班：后台改真名也允许自己填；5 班（默认）：仍从名单里选
+      if (className === '6') {
+        if (!validFreeName(realName)) fail('姓名要 2-20 个汉字，不能带符号');
+      } else if (!NAME_LIST.includes(realName)) fail('请从名单里选真实姓名');
+      done = await DL.adminSetRealName(id, realName, className);
       if (!done) fail('没找到这个用户');
     } else {
       fail('不支持的操作');
@@ -939,9 +977,12 @@ async function handleApi(req, res, pathname, url) {
     if (!user) return sendJSON(res, 401, { error: '请先登录' });
     const b = await readBody(req);
     const name = str(b.name, 40).trim();
+    const className = str(b.className, 8).trim();
+    if (className && !validClass(className)) return sendJSON(res, 400, { error: '班级只能是 5 班或 6 班' });
+    if (className === '6' && !validFreeName(name)) return sendJSON(res, 400, { error: '姓名要 2-20 个汉字，不能带符号' });
     if (!DL.bindRealName) return sendJSON(res, 200, { ok: true, realName: name });
     try {
-      const r = await DL.bindRealName(user.id, name);
+      const r = await DL.bindRealName(user.id, name, className);
       // 关键：绑定后立刻让该会话的缓存失效，否则页面门禁还会以为没绑，刷新又拦回选名页
       authCache.delete(bearer(req));
       return sendJSON(res, 200, { ok: true, realName: r.realName });
@@ -992,14 +1033,19 @@ async function handleApi(req, res, pathname, url) {
     const name = str(b.username, 20).trim();
     const pw = String(b.password == null ? '' : b.password);
     const realName = str(b.realName, 40).trim();
-    if (!/^[\w\u4e00-\u9fa5-]{2,20}$/.test(name)) fail('用户名需 2-20 位，支持中英文、数字、_ 和 -');
+    const className = str(b.className, 8).trim();
+    if (!/[\w\u4e00-\u9fa5-]{2,20}$/.test(name)) fail('用户名需 2-20 位，支持中英文、数字、_ 和 -');
     if (pw.length < 6 || pw.length > 64) fail('密码需 6-64 位');
-    if (!NAME_LIST.includes(realName)) fail('请从名单里选自己的名字');
+    if (!validClass(className)) fail('请先选择班级（5 班 / 6 班）');
+    // 5 班：必须从名单里选；6 班：自己填，完全不查名单
+    if (className === '6') {
+      if (!validFreeName(realName)) fail('请填写自己的真实姓名（2-20 个汉字，不要带符号）');
+    } else if (!NAME_LIST.includes(realName)) fail('请从名单里选自己的名字');
     if (await DL.findUser(name)) fail('这个用户名已被注册');
     const salt = crypto.randomBytes(16).toString('hex');
     const createdAt = Date.now();
     try {
-      await DL.registerWithName(name, salt, hashPassword(pw, salt), createdAt, realName);
+      await DL.registerWithName(name, salt, hashPassword(pw, salt), createdAt, realName, className);
     } catch (e) {
       if (e.isNameDup || e.isUserDup) fail(e.message);
       if (e.code === 'ER_DUP_ENTRY' || e.errno === 1062) fail('这个用户名已被注册');
@@ -1474,6 +1520,11 @@ async function boot() {
     if (!rnCols.length) {
       await pool.query("ALTER TABLE naiwa_users ADD COLUMN real_name VARCHAR(64) NOT NULL DEFAULT ''");
       console.log('  已为旧表补上 real_name 列');
+    }
+    const [clCols] = await pool.query("SHOW COLUMNS FROM naiwa_users LIKE 'class_name'");
+    if (!clCols.length) {
+      await pool.query("ALTER TABLE naiwa_users ADD COLUMN class_name VARCHAR(8) NOT NULL DEFAULT ''");
+      console.log('  已为旧表补上 class_name 列（5 班 / 6 班）');
     }
     const [ipCols] = await pool.query("SHOW COLUMNS FROM naiwa_tokens LIKE 'ip'");
     if (!ipCols.length) {
