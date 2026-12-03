@@ -5,7 +5,7 @@
   document.documentElement.dataset.saReady = '1';
 
   var path = location.pathname.toLowerCase();
-  var isHub = /(^|\/)($|index\.html$)/.test(path);
+  var isHub = path === '/' || path === '/index.html';
   var isFuguo = /fuguo\.html$/.test(path);
   if (isFuguo) return; // 这一页自带完整键盘方案
 
@@ -16,13 +16,14 @@
     'jump.html': 'A / D 或 ← / → 蓄力（方向是反的）· 松手起跳 · Esc 返回',
     'admin.html': 'Tab 切表格 · Ctrl+C 复制 · Esc 关弹窗',
     'rank.html': 'Tab 切榜单 · Enter 导出 · Esc 关弹窗',
-    'idle/': 'Tab 选工具 · Enter 打开 · Esc 返回'
+    'idle/': 'Tab 选工具 · Enter 打开 · Esc 返回',
+    'gomoku/': 'Tab 选按钮 / 难度 · Enter 确认 · 鼠标点交叉点落子 · Esc 返回'
   };
   var keyLine = 'Tab 选按钮 · Enter 确认 · Esc 返回 / 关弹窗';
   for (var k in PAGE_KEYS) {
     if (path.indexOf(k) >= 0) { keyLine = PAGE_KEYS[k]; break; }
   }
-  if (isHub) keyLine = '数字 1–6 直接进对应模块 · Tab 选卡片 · Enter 打开';
+  if (isHub) keyLine = '数字 1–7 直接进对应模块 · Tab 选卡片 · Enter 打开';
 
   function desktop() {
     return window.matchMedia('(min-width:900px) and (pointer:fine)').matches;
