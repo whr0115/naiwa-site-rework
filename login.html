@@ -95,7 +95,7 @@
   }
   function msg(s,ok){var m=document.getElementById('msg');m.textContent=s||'';m.classList.toggle('ok',!!ok);}
   function goAfter(u){
-    // 登录完直接进目标页（后台 / 主页 / 游戏页都一样），不再拦着补选名字
+    // 登录完直接进目标页（后台 / 主页 / 游戏页都一样）
     location.replace(safeGo(q('go')));
   }
   // 同 IP 换浏览器：只预填昵称，密码必须自己输；不自动登录

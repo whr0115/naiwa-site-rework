@@ -108,12 +108,10 @@ var GAME_CONFIG = {
   // Reduced from 20 for performance
   // Leaderboard
   LEADERBOARD_SIZE: 10,
-  // Bots
-  BOT_COUNT: 5,
-  // Reduced from 8
-  BOT_RESPAWN_DELAY: 3e3,
-  // 3 seconds after death
-  BOT_DECISION_INTERVAL: 100
+  // Bots（温和削弱：少两只、决策更慢、复活更迟）
+  BOT_COUNT: 3,
+  BOT_RESPAWN_DELAY: 5e3,
+  BOT_DECISION_INTERVAL: 260
   // ms between AI decisions
 };
 function generateId() {
@@ -165,10 +163,10 @@ var BotAI = class {
   lastDecisionTime = 0;
   wanderAngle = 0;
   wanderChangeTime = 0;
-  // Behavior weights
-  DANGER_RADIUS = 150;
-  FOOD_SEARCH_RADIUS = 300;
-  POWERUP_SEARCH_RADIUS = 400;
+  // Behavior weights（削弱：看得近一点、反应钝一点）
+  DANGER_RADIUS = 110;
+  FOOD_SEARCH_RADIUS = 220;
+  POWERUP_SEARCH_RADIUS = 260;
   WALL_AVOID_DISTANCE = 200;
   constructor(snake) {
     this.snake = snake;
@@ -184,24 +182,22 @@ var BotAI = class {
       return { direction: this.targetDirection, isBoosting: false };
     }
     const head = this.snake.segments[0].position;
-    let isBoosting = false;
+    // 削弱：机器人不再冲刺（boost），玩家更容易躲开、也更容易反超
+    const isBoosting = false;
     const dangerDirection = this.checkDanger(head, allSnakes);
     if (dangerDirection !== null) {
       this.targetDirection = dangerDirection;
-      isBoosting = this.snake.segments.length > 15;
       return { direction: this.targetDirection, isBoosting };
     }
     const powerUpTarget = this.findNearestPowerUp(head, powerUps);
     if (powerUpTarget) {
       this.targetDirection = this.getDirectionTo(head, powerUpTarget);
-      isBoosting = distance(head, powerUpTarget) < 100;
       return { direction: this.targetDirection, isBoosting };
     }
-    const foodTarget = this.findBestFood(head, foods);
+    // 削弱：不再每次都精准扑向最优食物，一部分时间随便逛
+    const foodTarget = Math.random() < 0.35 ? null : this.findBestFood(head, foods);
     if (foodTarget) {
       this.targetDirection = this.getDirectionTo(head, foodTarget);
-      const foodDist = distance(head, foodTarget);
-      isBoosting = foodDist < 100 && this.snake.segments.length > 12;
       return { direction: this.targetDirection, isBoosting };
     }
     this.targetDirection = this.wander(head, worldSize, now);
@@ -270,7 +266,7 @@ var BotAI = class {
       this.wanderAngle += (Math.random() - 0.5) * Math.PI * 0.5;
       this.wanderChangeTime = now;
     }
-    let direction = this.targetDirection + (Math.random() - 0.5) * 0.1;
+    let direction = this.targetDirection + (Math.random() - 0.5) * 0.26;
     const wallMargin = this.WALL_AVOID_DISTANCE;
     if (head.x < wallMargin) {
       direction = this.smoothTurn(direction, 0);
@@ -286,7 +282,7 @@ var BotAI = class {
   }
   smoothTurn(current, target) {
     const diff = this.normalizeAngle(target - current);
-    return current + diff * 0.3;
+    return current + diff * 0.22;   // 削弱：转向更钝，不再贴着玩家咬
   }
   normalizeAngle(angle) {
     while (angle > Math.PI) angle -= Math.PI * 2;

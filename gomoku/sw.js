@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naiwa-gomoku-v3';
+const CACHE_NAME = 'naiwa-gomoku-v5';
 const ASSETS = [
     './',
     './index.html',

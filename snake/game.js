@@ -3566,12 +3566,10 @@
     // Reduced from 20 for performance
     // Leaderboard
     LEADERBOARD_SIZE: 10,
-    // Bots
-    BOT_COUNT: 5,
-    // Reduced from 8
-    BOT_RESPAWN_DELAY: 3e3,
-    // 3 seconds after death
-    BOT_DECISION_INTERVAL: 100
+    // Bots（温和削弱：少两只、决策更慢、复活更迟）
+    BOT_COUNT: 3,
+    BOT_RESPAWN_DELAY: 5e3,
+    BOT_DECISION_INTERVAL: 260
     // ms between AI decisions
   };
   function colorToRgb(color) {
@@ -3582,6 +3580,27 @@
   }
 
   // client/src/game/Renderer.ts
+  /** 沿「头走过的轨迹」往回量 dist，返回身体该在的位置。
+   *  trail 是权威坐标，oldest -> newest；head 是已加上预测偏移的头。
+   *  相邻点距离过大说明世界环绕（wrap），直接断开，避免身体瞬移穿屏。 */
+  function pointOnTrail(trail, head, dist) {
+    if (!trail || trail.length === 0 || dist <= 0) return { x: head.x, y: head.y };
+    var left = dist;
+    var prevX = head.x, prevY = head.y;
+    for (var k = trail.length - 1; k >= 0 && left > 0; k--) {
+      var p = trail[k];
+      var dx = prevX - p.x, dy = prevY - p.y;
+      var seg = Math.sqrt(dx * dx + dy * dy);
+      if (seg > 240) break;
+      if (seg >= left) {
+        var t = left / seg;
+        return { x: prevX - dx * t, y: prevY - dy * t };
+      }
+      left -= seg;
+      prevX = p.x; prevY = p.y;
+    }
+    return { x: prevX, y: prevY };
+  }
   var Renderer = class {
     constructor(ctx, camera) {
       __publicField(this, "ctx");
@@ -3651,21 +3670,33 @@
       ctx.lineWidth = 4;
       ctx.strokeRect(0, 0, worldSize.width, worldSize.height);
     }
-    drawSnake(snake, isCurrentPlayer, dx, dy) {
+    drawSnake(snake, isCurrentPlayer, dx, dy, headTrail) {
       if (!snake || !snake.segments || snake.segments.length === 0) return;
       if (!snake.color) snake.color = { r: 255, g: 255, b: 255 };
       if (!snake.gradientColor) snake.gradientColor = { r: 200, g: 200, b: 200 };
       const ctx = this.ctx;
       const segments = snake.segments;
       const prevAlpha = ctx.globalAlpha;
-      // 预测偏移直接加在绘制坐标上，不再每帧复制整条蛇的对象数组（蛇长了省下几百次分配）
+      // ★ 头动、身体跟着头走过的轨迹走：
+      //   以前给整条蛇的每个节都加同一个预测偏移，看起来就是「整条蛇一起平移」，
+      //   和把画布往上移没区别。现在只有第 0 节（头）吃预测偏移，
+      //   身体第 i 节沿 headTrail 往回量 i * SEGMENT_SPACING 取点，
+      //   于是头先走、身体一节一节沿着头的路径跟上来。
       const ox = dx || 0, oy = dy || 0;
       const off = Math.sqrt(ox * ox + oy * oy);
+      const headPos = segments[0] && segments[0].position;
+      const predictedHead = headPos ? { x: headPos.x + ox, y: headPos.y + oy } : null;
       for (let i = segments.length - 1; i >= 0; i--) {
         const segment = segments[i];
         if (!segment || !segment.position) continue;
-        if (!this.camera.isVisible(segment.position, segment.radius * 1.6 + 22 + off)) continue;
-        const px = segment.position.x + ox, py = segment.position.y + oy;
+        let px = segment.position.x, py = segment.position.y;
+        if (i === 0) {
+          px += ox; py += oy;
+        } else if (isCurrentPlayer && headTrail && headTrail.length && predictedHead) {
+          const p = pointOnTrail(headTrail, predictedHead, i * GAME_CONFIG.SNAKE_SEGMENT_SPACING);
+          px = p.x; py = p.y;
+        }
+        if (!this.camera.isVisible({ x: px, y: py }, segment.radius * 1.6 + 22 + off)) continue;
         const t = i / segments.length;
         const R = segment.radius * 1.55 + 1;
         const kind = i === 0 ? "head" : "body";
@@ -4333,6 +4364,8 @@
        *  衰减是「按时间」而不是「按收到几个包」，所以网络多慢都稳定在约 40px，
        *  不会漂移、不会因滞后快照倒退，也不依赖 WebSocket 是否连上。 */
       __publicField(this, "predictVec", { x: 0, y: 0 });
+      /** 当前玩家头部的权威坐标轨迹（oldest -> newest），只用于渲染层跟随，不改权威数据 */
+      __publicField(this, "headTrail", []);
       __publicField(this, "PREDICT_TAU", 0.35);
       // 秒，稳态偏移 ≈ 速度 × TAU ≈ 42px
       __publicField(this, "PREDICT_MAX", 90);
@@ -4414,9 +4447,18 @@
         this.onPowerUps?.(me && me.activePowerUps || []);
         if (me && me.isAlive && me.segments[0]) {
           if (!Number.isFinite(this.localDir)) this.localDir = me.direction;
+          // 记录头走过的真实位置，给身体节沿轨迹跟随用
+          const hp = me.segments[0].position;
+          const last = this.headTrail[this.headTrail.length - 1];
+          if (last && Math.hypot(hp.x - last.x, hp.y - last.y) > 240) {
+            this.headTrail.length = 0;           // 绕世界边界，断开重来
+          }
+          this.headTrail.push({ x: hp.x, y: hp.y });
+          if (this.headTrail.length > 800) this.headTrail.shift();
         } else {
           this.predictVec.x = 0;
           this.predictVec.y = 0;
+          this.headTrail.length = 0;
         }
       };
       this.socket.onNet = (info) => {
@@ -4431,12 +4473,14 @@
         this.camera.updateWorldSize(this.worldSize);
         this.predictVec.x = 0;
         this.predictVec.y = 0;
+        this.headTrail.length = 0;
       };
       this.socket.onDied = (data) => {
         const player = this.players.get(this.playerId);
         const length = player?.segments.length ?? 0;
         this.predictVec.x = 0;
         this.predictVec.y = 0;
+        this.headTrail.length = 0;
         this.onDeath?.(data.score, length);
       };
     }
@@ -4544,18 +4588,8 @@
         this.updateStatsUI(player);
       }
     }
-    /** 当前玩家的蛇整体平移预测偏移；不改 Map 里的权威数据 */
-    shifted(snake) {
-      const { x, y } = this.predictVec;
-      if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) return snake;
-      return {
-        ...snake,
-        segments: snake.segments.map((g) => ({
-          ...g,
-          position: { x: g.position.x + x, y: g.position.y + y }
-        }))
-      };
-    }
+    /** 【已移除】以前这里把整条蛇统一加一个偏移做预测，视觉上等于整条蛇平移。
+     *  现在改为：头吃预测偏移，身体沿 headTrail 轨迹跟随（见 Renderer.drawSnake）。 */
     render(now) {
       const vp = this.camera.getViewport();
       this.ctx.fillStyle = "#0f0f23";
@@ -4569,9 +4603,9 @@
       for (const snake of this.players.values()) {
         if (snake.id !== this.playerId && snake.isAlive) this.renderer.drawSnake(snake, false);
       }
-      // 直接把预测偏移传给绘制层，不再每帧构造一整条蛇的临时对象数组
+      // 预测偏移只作用于头；身体沿 headTrail 轨迹跟随，不再整条蛇平移
       if (currentPlayer && currentPlayer.isAlive) {
-        this.renderer.drawSnake(currentPlayer, true, this.predictVec.x, this.predictVec.y);
+        this.renderer.drawSnake(currentPlayer, true, this.predictVec.x, this.predictVec.y, this.headTrail);
       }
       this.camera.reset(this.ctx);
       const touchPos = this.input.getTouchPosition();

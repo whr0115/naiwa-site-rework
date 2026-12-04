@@ -16,38 +16,15 @@
     display:flex;align-items:center;justify-content:center;
     padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
   }
-  .card{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:26px 24px 22px;box-shadow:0 8px 30px rgba(20,30,45,.07)}
+  .card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:30px 24px 24px;box-shadow:0 8px 30px rgba(20,30,45,.07)}
   h1{margin:0 0 18px;font-size:26px;font-weight:800;letter-spacing:.12em;text-align:center}
-  .hint{margin:0 0 16px;font-size:13px;line-height:1.7;color:var(--sub);text-align:center}
-  label{display:block;font-size:14px;color:var(--sub);margin-bottom:12px}
+  .hint{margin:0 0 20px;font-size:13px;line-height:1.7;color:var(--sub);text-align:center}
+  label{display:block;font-size:14px;color:var(--sub);margin-bottom:14px}
   input{display:block;width:100%;margin-top:6px;padding:12px 13px;min-height:46px;font-size:16px;
     border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
   input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
-  #search{margin-top:0}
-  #list{margin-top:10px;max-height:min(210px,30dvh);overflow:auto;display:grid;gap:7px;
-    grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start;
-    padding:2px;border-radius:9px}
-  .nm{min-height:42px;padding:9px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;
-    color:var(--ink);font-size:14px;cursor:pointer;text-align:center}
-  .nm:hover:not(:disabled){border-color:var(--accent);background:var(--accent2)}
-  .nm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .nm.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-  .nm:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
-  .picked{margin:10px 0 0;font-size:13px;color:var(--sub);min-height:20px}
-  .picked b{color:var(--accent)}
-  .class-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
-    margin:2px 0 16px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;background:var(--accent2)}
-  .class-row span{font-size:14px;color:var(--ink)}
-  .class-row b{color:var(--accent)}
-  .mini{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:7px;
-    padding:6px 12px;min-height:34px;font-size:13px;cursor:pointer;white-space:nowrap}
-  .mini:hover,.mini:focus-visible{background:var(--accent);color:#fff;outline:2px solid var(--accent);outline-offset:2px}
-  .code-sub{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--sub)}
-  .no-name{margin:2px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;
-    background:var(--accent2);font-size:13px;line-height:1.8;color:var(--ink)}
-  .no-name b{color:var(--accent)}
-  button.primary{width:100%;min-height:48px;margin-top:14px;border:1px solid var(--accent);border-radius:9px;
+  button.primary{width:100%;min-height:48px;margin-top:8px;border:1px solid var(--accent);border-radius:9px;
     background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
   button.primary:hover{background:#12663c}
   button.primary:focus-visible{outline:3px solid #8fd6a5;outline-offset:2px}
@@ -57,74 +34,22 @@
   .links button{background:none;border:0;padding:6px 8px;font-size:13px;color:var(--sub);
     text-decoration:underline;cursor:pointer;min-height:32px}
   .links button:hover,.links button:focus-visible{color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
-
-  /* 班级弹窗：只在这个页面里，且只在点「选班级」或点「确认」尚未选班时才出现 */
-  .mask{position:fixed;inset:0;background:rgba(18,26,38,.55);display:flex;align-items:center;
-    justify-content:center;padding:18px;z-index:50}
-  .mask[hidden]{display:none}
-  .modal{width:min(360px,100%);background:#fff;border-radius:14px;padding:24px 20px 18px;
-    box-shadow:0 18px 60px rgba(0,0,0,.25)}
-  .modal h2{margin:0 0 8px;font-size:20px;font-weight:800;text-align:center;letter-spacing:.06em}
-  .modal p{margin:0 0 18px;font-size:13px;line-height:1.7;color:var(--sub);text-align:center}
-  .cls-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .cls{min-height:64px;border:1px solid var(--line);border-radius:10px;background:#fff;
-    font-size:17px;font-weight:800;color:var(--ink);cursor:pointer}
-  .cls small{display:block;margin-top:5px;font-size:11px;font-weight:500;color:var(--sub)}
-  .cls:hover,.cls:focus-visible{border-color:var(--accent);background:var(--accent2);outline:2px solid var(--accent);outline-offset:2px}
-  .cls-cancel{display:block;width:100%;margin-top:12px;background:none;border:0;padding:8px;
-    font-size:13px;color:var(--sub);text-decoration:underline;cursor:pointer;min-height:34px}
-  @media (max-height:520px){body{align-items:flex-start}.card{padding:16px 18px}h1{font-size:22px;margin-bottom:10px}
-    #list{max-height:120px}label{margin-bottom:8px}}
-  @media (max-width:380px){.card{padding:18px 14px}#list{grid-template-columns:repeat(2,1fr)}}
+  @media (max-height:480px){body{align-items:flex-start}.card{padding:18px 20px}h1{font-size:22px;margin-bottom:10px}label{margin-bottom:10px}}
+  @media (max-width:380px){.card{padding:22px 16px}}
 </style>
 </head>
 <body>
 <div class="card">
   <h1>注册</h1>
-  <p class="hint">用户名自己起；先选班级，5 班选名字、6 班不用实名</p>
+  <p class="hint">只要昵称和密码</p>
   <form id="f" autocomplete="on">
-    <label>用户名<input id="u" type="text" maxlength="20" autocomplete="username" autofocus></label>
+    <label>昵称<input id="u" type="text" maxlength="20" autocomplete="username" autofocus></label>
     <label>密码<input id="p" type="password" maxlength="64" autocomplete="new-password"></label>
-
-    <div class="class-row">
-      <span id="class-txt">还没选班级</span>
-      <button class="mini" type="button" id="pick-class">选班级</button>
-    </div>
-
-    <!-- 5 班：从名单里选 -->
-    <div id="name-5" hidden>
-      <label>真实姓名
-        <input id="search" type="search" placeholder="输入名字搜索" autocomplete="off">
-      </label>
-      <div id="list" role="group" aria-label="真实姓名名单"></div>
-      <p class="picked" id="picked">还没选名字</p>
-      <p class="code-sub">5 班：从名单里选自己的名字，被别人选过的会置灰。</p>
-    </div>
-
-    <!-- 6 班：不用实名 -->
-    <div id="name-6" hidden>
-      <div class="no-name"><b>6 班不用实名</b><br>只要昵称和密码就行，不用填真实姓名，也不查名单。</div>
-    </div>
-
     <button class="primary" id="ok" type="submit">确认</button>
   </form>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
   <div class="links"><button type="button" id="back">返回登录</button></div>
 </div>
-
-<!-- 班级弹窗：默认 hidden，页面加载绝不自动弹 -->
-<div class="mask" id="cls-mask" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cls-title">
-    <h2 id="cls-title">你是哪个班？</h2>
-    <p>5 班从名单里选名字；<br>6 班不用实名，只填昵称和密码。</p>
-    <div class="cls-btns">
-      <button type="button" class="cls" id="c5">5 班<small>从名单里选名字</small></button>
-      <button type="button" class="cls" id="c6">6 班<small>不用实名</small></button>
-    </div>
-    <button type="button" class="cls-cancel" id="c-cancel">先不选</button>
-  </div>
-</div>
-
 <script>
 (function(){
   'use strict';
@@ -132,96 +57,20 @@
              '/fuguo.html','/admin.html','/rank.html','/idle/','/idle/index.html','/milk.html'];
   function q(k){var m=new RegExp('(?:^|&)'+k+'=([^&]*)').exec(location.search.slice(1));return m?decodeURIComponent(m[1]):'';}
   function safeGo(v){return ALLOW.indexOf(String(v||''))>=0?v:'/';}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function msg(s){document.getElementById('msg').textContent=s||'';}
-  function $(id){return document.getElementById(id);}
-
-  var names=[],chosen=null,busy=false,klass='';
-  var box=$('list'),search=$('search'),mask=$('cls-mask');
-
   function api(path,opt){
     return fetch(path,Object.assign({headers:{'Content-Type':'application/json'}},opt||{}))
       .then(function(r){return r.json().catch(function(){return {};}).then(function(d){
         if(!r.ok)throw new Error(d.error||('请求失败 '+r.status));return d;});});
   }
-  function draw(kw){
-    var arr=names.filter(function(n){return !kw||n.name.indexOf(kw)>=0;});
-    if(!arr.length){box.innerHTML='<div style="color:#6b7280;font-size:13px;padding:8px">没找到，换个字试试</div>';return;}
-    box.innerHTML=arr.map(function(n){
-      return '<button type="button" class="nm'+(chosen===n.name?' on':'')+'"'+(n.taken?' disabled':'')+
-        ' data-n="'+esc(n.name)+'">'+esc(n.name)+(n.taken?'（已被选）':'')+'</button>';
-    }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('.nm:not([disabled])'),function(b){
-      b.addEventListener('click',function(){
-        chosen=b.dataset.n;
-        Array.prototype.forEach.call(box.querySelectorAll('.nm'),function(x){x.classList.remove('on');});
-        b.classList.add('on');
-        $('picked').innerHTML='已选：<b>'+esc(chosen)+'</b>';
-        msg('');
-      });
-    });
-  }
-  function load(){
-    return api('/api/names',{method:'GET'}).then(function(d){
-      names=d.list||[];draw(search.value.trim());
-    }).catch(function(e){msg(e.message);});
-  }
-
-  /* ---- 班级弹窗 ----
-   * 只有两处能打开：点「选班级」按钮、或点「确认」时还没选班级。
-   * 页面加载、刷新、切到别的页面、进游戏、进后台都不弹；这里没有全局脚本。 */
-  function openClass(){
-    msg('');
-    mask.hidden=false;
-    $('c5').focus();
-  }
-  function closeClass(){ mask.hidden=true; }
-  function setClass(c){
-    klass=c;
-    closeClass();
-    $('class-txt').innerHTML=c==='5'?'已选：<b>5 班</b> · 从名单里选名字':'已选：<b>6 班</b> · 不用实名';
-    $('pick-class').textContent='改班级';
-    $('name-5').hidden=(c!=='5');
-    $('name-6').hidden=(c!=='6');
-    chosen=null;
-    $('picked').textContent='还没选名字';
-    msg('');
-    if(c==='5'){
-      load();
-      setTimeout(function(){search.focus();},30);
-    }else{
-      $('p').focus();
-    }
-  }
-  search.addEventListener('input',function(){draw(search.value.trim());});
-  $('pick-class').addEventListener('click',openClass);
-  $('c5').addEventListener('click',function(){setClass('5');});
-  $('c6').addEventListener('click',function(){setClass('6');});
-  $('c-cancel').addEventListener('click',closeClass);
-  mask.addEventListener('click',function(e){if(e.target===mask)closeClass();});
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){
-      if(!mask.hidden){closeClass();return;}
-      if(klass==='5'){search.value='';draw('');search.focus();}
-    }
-  });
-
-  $('f').addEventListener('submit',function(e){
+  var busy=false;
+  document.getElementById('f').addEventListener('submit',function(e){
     e.preventDefault();
     if(busy)return;
-    if(!klass){openClass();return;}          // 实名之前：先问班级，不提交
-    var u=$('u').value.trim(),p=$('p').value;
-    if(!u||!p){msg('请填用户名和密码');return;}
-    var realName='';                         // 6 班不用实名，不传任何名字
-    if(klass==='5'){
-      if(!chosen){msg('请先从名单里选自己的名字');search.focus();return;}
-      realName=chosen;
-    }
-    busy=true;$('ok').disabled=true;msg('');
-    api('/api/register',{method:'POST',body:JSON.stringify({
-      username:u,password:p,realName:realName,className:klass
-    })})
+    var u=document.getElementById('u').value.trim(),p=document.getElementById('p').value;
+    if(!u||!p){msg('请填昵称和密码');return;}
+    busy=true;document.getElementById('ok').disabled=true;msg('');
+    api('/api/register',{method:'POST',body:JSON.stringify({username:u,password:p})})
       .then(function(){
         // 清掉可能存在的旧登录态，回登录页时必须用新账号自己输密码
         try{localStorage.removeItem('__cloud_token');}catch(e){}
@@ -230,13 +79,12 @@
         var qs='?u='+encodeURIComponent(u)+(g!=='/'?'&go='+encodeURIComponent(g):'');
         location.replace('/login.html'+qs);
       })
-      .catch(function(e){msg(e.message);busy=false;$('ok').disabled=false;if(klass==='5')load();});
+      .catch(function(e){msg(e.message);busy=false;document.getElementById('ok').disabled=false;});
   });
-  $('back').addEventListener('click',function(){
+  document.getElementById('back').addEventListener('click',function(){
     var g=safeGo(q('go'));
     location.href='/login.html'+(g!=='/'?'?go='+encodeURIComponent(g):'');
   });
-  // 注意：这里没有 load() 的自动调用，页面打开时不会弹任何东西、也不会预载名单
 })();
 </script>
 </body>

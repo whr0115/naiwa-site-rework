@@ -8,7 +8,7 @@
 ## 本站改了什么
 
 1. 接进应用目录 **序号 03**（原来的课本、陈富国行动、反向跳一跳、小主页依次顺延为 04–07）
-2. **棋子换成贪吃蛇那 3 张圆脸脑袋**：`snake/img/body-1~3.png` 各生成黑底 / 白底两版（共 6 张，放在 `pieces/face-*.png`），黑底算黑棋、白底算白棋，外圈纯色一眼可分
+2. **棋子换成三张人物照片的圆脸**：三张原始照片各生成黑底 / 白底两版（共 6 张，放在 `pieces/face-*.png`），黑底算黑棋、白底算白棋，外圈纯色一眼可分；按 1 / 2 / 3 顺序分别叫**孙鹏玲 / 张悦 / 陈富国**
 3. **玩家点一张当自己，AI（或双人模式的对方）从剩下两张里自动挑一张**；每开一局重挑一次。玩家执黑时自己的脸用黑底、对手用白底，执白则对调
 4. 图片加载失败时先回退 `pieces/black.png` / `white.png`，再不行画回原来的渐变圆子，离线 / 拷漏文件也能玩
 5. 去掉 5 处 `backdrop-filter` 毛玻璃，背景改不透明深色（与全站卡顿优化一致）
@@ -16,6 +16,23 @@
 7. Service Worker 只缓存 `/gomoku/` 自己这一层，不碰 `/api/` 与主站其它页面
 
 本游戏是**回合制**，没有渲染帧循环，因此不占用「全站 30fps」的口径。
+
+## AI 难度（已温和削弱）
+
+- 默认搜索深度 **3 → 2**（`app.js` 顶部 `AI_DEPTH`），难度下拉默认选中「普通 (深度2)」
+- `AI_SOFT_RATE = 0.3`：30% 的回合不走最优解，改从评分前 4 的候选里挑一个次优点，不会离谱到乱下角落
+- 想调回原来的强度：`AI_DEPTH = 3`、`AI_SOFT_RATE = 0`；用户在下拉里手动选深度仍然生效
+
+## 后台对局统计
+
+每局结束由 `app.js` 的 `reportResult()` 上报一次 `POST /api/gomoku/result`（带登录态，只传模式 / 执子 / 胜方 / 玩家结果，昵称由服务端按会话取）。服务端写入 `naiwa_gomoku_matches`，`admin.html` 的「④ 五子棋 · 游玩与胜负统计」展示：
+
+- 游玩人数（去重账号）、总对局
+- **AI 胜了几局**（人机里玩家输的）、**和真人胜了几局**（真人对局里玩家赢的）、**输了几局**
+- 人机：玩家胜 / AI 胜 / 平；真人对真人：黑胜 / 白胜 / 平；玩家累计胜 / 负 / 平
+- 最近 30 条对局明细（库里最多留 500 条）
+
+`_reported` 标记保证一局只上报一次，悔棋 / 再来一局不会重复计数。
 
 ## 以后把脑袋改成各种各样的东西
 
@@ -27,14 +44,15 @@
 
 | 文件 | 对应 |
 | --- | --- |
-| `gomoku/pieces/face-1-black.png` / `face-1-white.png` | 第 1 张脸 · 黑底 / 白底 |
-| `gomoku/pieces/face-2-black.png` / `face-2-white.png` | 第 2 张脸 · 黑底 / 白底 |
-| `gomoku/pieces/face-3-black.png` / `face-3-white.png` | 第 3 张脸 · 黑底 / 白底 |
+| `gomoku/pieces/face-1-black.png` / `face-1-white.png` | 孙鹏玲 · 黑底 / 白底 |
+| `gomoku/pieces/face-2-black.png` / `face-2-white.png` | 张悦 · 黑底 / 白底 |
+| `gomoku/pieces/face-3-black.png` / `face-3-white.png` | 陈富国 · 黑底 / 白底 |
 
 - 方形画布、内容居中、圆外留一圈纯黑或纯白，棋盘上才分得出黑白；猫头、水果、表情包、班徽都行
 - 尺寸随意，代码按格子（约 34px）等比绘到交叉点上，**不会裁成圆形**
 - 想让棋子大一圈：改 `app.js` 顶部的 `PIECE_IMG_SCALE`（当前 `1.12`，让圆脸看得清；`1.0` 是刚好 34px）
-- 想加第 4 张脸：改 `app.js` 顶部的 `FACE_SRC`、`pickOpponentFace()` 的数组，以及 `index.html` 里的 `.face-btn`，并同步 `sw.js` 的 `ASSETS`
+- 想改名字：改 `app.js` 顶部的 `FACE_LABELS`，以及 `index.html` 里三个按钮的小字
+- 想加第 4 张脸：改 `app.js` 顶部的 `FACE_SRC`、`FACE_LABELS`、`pickOpponentFace()` 的数组，以及 `index.html` 里的 `.face-btn`，并同步 `sw.js` 的 `ASSETS`
 - 换完**刷新一次页面**就生效（棋子图走网络优先缓存）；手机 PWA 若还显示旧图，再刷一次或清一次站点数据
 - 选哪张脸会存进 `localStorage`（`gomoku_settings.facePlayer`），下次打开还是那张
 

@@ -147,7 +147,7 @@
 
 <header>
   <h1>🏆 全服排行榜名单<em class="mono">NAIWA://RANK · FULL DUMP</em></h1>
-  <div class="sub mono">只读 · 全量 · 不截断（/api/admin/rank）· 三榜 · 只显示昵称，真实姓名仅在明文人员表可见</div>
+  <div class="sub mono">只读 · 全量 · 不截断（/api/admin/rank）· 三榜 · 只显示昵称</div>
 </header>
 <div class="nav">本页只列三份榜单。<span class="mono">账号 / 登录 token / 云存档</span> 在 <a href="./admin.html">明文数据查看页</a>。</div>
 
@@ -205,7 +205,7 @@
 
 <footer>
 排序规则：<span id="sort-rule" class="mono">按营救用时升序，同用时按击败数降序，再按上榜时间升序；每人只保留最快一次</span><br>
-🐸 奶蛙榜来自 <span class="mono">naiwa_scores</span>；🐍 贪吃蛇榜来自 <span class="mono">naiwa_snake_scores</span>；📚 陈富国行动榜来自 <span class="mono">naiwa_fuguo_scores</span>（名次 / 用户ID / 用户名 / 历史最高分 / 最长长度 / 皮肤 skin / 上榜时间），三个榜各算各的，互不混排。<b>三榜一律只显示昵称</b>；真实姓名只在 <a href="./admin.html">明文人员表</a> ① 里出现。<br>
+🐸 奶蛙榜来自 <span class="mono">naiwa_scores</span>；🐍 贪吃蛇榜来自 <span class="mono">naiwa_snake_scores</span>；📚 陈富国行动榜来自 <span class="mono">naiwa_fuguo_scores</span>（名次 / 用户ID / 用户名 / 历史最高分 / 最长长度 / 皮肤 skin / 上榜时间），三个榜各算各的，互不混排。<b>三榜一律只显示昵称</b>；站点不收集真实姓名。<br>
 <b>看榜单是纯 SELECT</b>，显示的是库里原文，没有过滤、没有截断；导出 JSON 一次带上三份。<br>
 只有奶蛙榜的「补录」表单会写入一条成绩（按已注册账号的真实 ID，已有则整条覆盖）；不改表结构、不动账号与存档。<br>
 平均用时 / 最高分 / 总长度等汇总由本页实时算出，只用于展示，不落库。

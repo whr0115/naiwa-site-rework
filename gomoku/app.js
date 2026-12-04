@@ -1,12 +1,12 @@
 /**
  * 五子棋应用主入口
  *
- * 【二改】棋子换成贪吃蛇那 3 张圆脸脑袋：
+ * 【二改】棋子换成三张人物照片的圆脸：
  *   · 三张脸各出黑底 / 白底两版（黑底算黑棋、白底算白棋，外圈纯色一眼可分）
  *   · 玩家点一张当自己；AI（或双人模式的对方）从剩下两张里自动挑一张
  *   · 玩家执黑 → 自己的脸用黑底、对手用白底；执白则反过来
  *   · 图片没加载出来时先回退 pieces/black.png / white.png，再不行画回渐变圆子
- * 想换脑袋：同名覆盖 snake/img/body-1~3.png 并重跑生成脚本，或直接替换
+ * 想换脑袋：同名覆盖三张原始照片并重跑生成脚本，或直接替换
  * gomoku/pieces/face-1~3-black/white.png。详细见同目录 README.md。
  */
 const FACE_SRC = {
@@ -15,14 +15,22 @@ const FACE_SRC = {
     3: { black: 'pieces/face-3-black.png', white: 'pieces/face-3-white.png' }
 };
 const FALLBACK_SRC = { black: 'pieces/black.png', white: 'pieces/white.png' };
+// 三张脸按 1 / 2 / 3 顺序对应的名字；要改名字只改这里
+const FACE_LABELS = { 1: '孙鹏玲', 2: '张悦', 3: '陈富国' };
 const PIECE_IMG_SCALE = 1.12;  // 圆脸要看得清：比格子略大一圈（1.0 = 刚好 34px）
+
+/* ---- AI 温和削弱 ----
+ * 默认搜索深度 3 → 2，且有一定概率不选最优、改挑靠前的次优点。
+ * 想调难度只改这两个数：AI_DEPTH / AI_SOFT_RATE（0 = 完全不防水）。 */
+const AI_DEPTH = 2;
+const AI_SOFT_RATE = 0.3;
 
 class GomokuApp {
     constructor() {
         this.canvas = document.getElementById('board');
         this.ctx = this.canvas.getContext('2d');
         this.game = new GomokuGame(15);
-        this.ai = new GomokuAI(3);
+        this.ai = new GomokuAI(AI_DEPTH);
 
         this.cellSize = 40;
         this.padding = 20;
@@ -31,6 +39,7 @@ class GomokuApp {
         this.mode = 'pvp'; // 'pvp' or 'pve'
         this.playerColor = 'black';
         this.aiThinking = false;
+        this._reported = false;        // 一局只上报一次结果，防重复计数
 
         // 三张圆脸：玩家选一张，对手（AI / 双人对方）从剩下两张里挑一张
         this.facePlayer = 1;
@@ -120,7 +129,7 @@ class GomokuApp {
         var el = document.getElementById('faceOpponent');
         if (el) {
             el.innerHTML = (self.mode === 'pve' ? 'AI 用' : '对方用') + '：<img src="' +
-                FACE_SRC[self.faceOpponent].black + '" alt=""> 第 ' + self.faceOpponent + ' 张';
+                FACE_SRC[self.faceOpponent].black + '" alt=""> ' + FACE_LABELS[self.faceOpponent];
         }
         var note = document.getElementById('faceNote');
         if (note) note.textContent = self.mode === 'pve'
@@ -140,6 +149,8 @@ class GomokuApp {
                 if (settings.aiDifficulty) {
                     this.ai.setDepth(settings.aiDifficulty);
                     document.getElementById('aiDifficulty').value = settings.aiDifficulty;
+                } else {
+                    document.getElementById('aiDifficulty').value = String(AI_DEPTH);
                 }
 
                 // 恢复玩家颜色
@@ -315,7 +326,18 @@ class GomokuApp {
         // 使用setTimeout让UI有机会更新
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        const move = this.ai.getBestMove(this.game);
+        let move = this.ai.getBestMove(this.game);
+
+        // 削弱：一部分回合不走最优，从评分靠前的候选里挑一个次优点。
+        // 只在前 4 个候选里换，不会离谱到随便下在角落；也保留必要的防守感。
+        if (move && Math.random() < AI_SOFT_RATE && typeof this.ai.getCandidateMoves === 'function') {
+          const pool = this.ai.getCandidateMoves(this.game).slice(0, 4);
+          const alt = pool.filter(p => p.row !== move.row || p.col !== move.col);
+          if (alt.length) {
+            const pick = alt[Math.floor(Math.random() * alt.length)];
+            if (this.game.isValidMove(pick.row, pick.col)) move = pick;
+          }
+        }
 
         if (move) {
             this.game.makeMove(move.row, move.col);
@@ -363,6 +385,7 @@ class GomokuApp {
     restartGame() {
         this.game.init();
         this.aiThinking = false;
+        this._reported = false;        // 新的一局允许再上报一次
         // 每开一局，AI / 对方重新从剩下两张里挑一张
         this.pickOpponentFace();
         this.applyFaces();
@@ -426,6 +449,31 @@ class GomokuApp {
         }
 
         modal.style.display = 'flex';
+        this.reportResult();
+    }
+
+    /** 一局结束上报一次：游玩人数 / 人机胜负 / 真人胜负 都在后台汇总。
+     *  只带昵称（服务端按登录态取），不带真实姓名；没登录或接口失败都静默忽略。 */
+    reportResult() {
+        if (this._reported || !this.game.gameOver) return;
+        this._reported = true;
+        const winner = this.game.winner === 'black' || this.game.winner === 'white'
+            ? this.game.winner : 'draw';
+        const result = winner === 'draw' ? 'draw'
+            : (winner === this.playerColor ? 'win' : 'lose');
+        try {
+            fetch('/api/gomoku/result', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    mode: this.mode === 'pve' ? 'pve' : 'pvp',
+                    playerColor: this.playerColor,
+                    winner: winner,
+                    result: result
+                })
+            }).catch(function () {});
+        } catch (e) { /* 离线 / 没登录都不影响下棋 */ }
     }
 
     draw() {

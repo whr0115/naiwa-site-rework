@@ -50,6 +50,14 @@
     display: flex; align-items: center; gap: 10px;
   }
   section > h2 small { margin-left: auto; color: #3f8f79; font-weight: 400; letter-spacing: 0; }
+  /* 五子棋统计卡片 */
+  .cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
+  .stat { flex: 1 1 128px; min-width: 118px; padding: 10px 12px; border: 1px solid #2c4a40;
+          border-radius: 10px; background: #12241e; }
+  .stat .k { color: #8fd6a5; font-size: 11px; letter-spacing: .04em; }
+  .stat .v { color: #fff; font-size: 24px; font-weight: 800; line-height: 1.3; }
+  .stat .s { color: #7d9a8d; font-size: 11px; }
+  .stat.win .v { color: #8effac; } .stat.lose .v { color: #ff9b9b; }
   .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { border-collapse: collapse; width: 100%; font-size: 12px; min-width: 620px; }
   th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #123a32; vertical-align: top; }
@@ -110,11 +118,11 @@
 
 <header>
   <h1>勇者奶蛙传 · 人员管理 / 明文数据查看</h1>
-  <div class="sub mono">NAIWA://ADMIN · 可新增用户、改昵称、改密码、改真实姓名 · 只读榜单 · 人员表含班级（5 班名单 / 6 班自填）</div>
+  <div class="sub mono">NAIWA://ADMIN · 可新增用户、改昵称、改密码 · 只读榜单 · 账号只有昵称和密码</div>
 </header>
 
 <div class="warn">
-  <b>⚠ 这一页会把库里所有东西明文列出来</b>：昵称、登录 token、云存档快照、奶蛙传 / 贪吃蛇 / 陈富国行动榜单。<b>真实姓名只在本页 ① 人员表出现</b>，前台和所有榜单一律只显示昵称。<br>
+  <b>⚠ 这一页会把库里所有东西明文列出来</b>：昵称、登录 token、云存档快照、奶蛙传 / 贪吃蛇 / 陈富国行动榜单，以及五子棋对局流水。站点不收集真实姓名，前台和所有榜单一律只显示昵称。<br>
   token 拿到就能冒充对应玩家登录，<b>别把这个链接随便发给别人</b>。想加个查看口令：在 <span class="mono">config.json</span> 里加 <span class="mono">"admin": {"key": "你自己的口令"}</span>，或设环境变量 <span class="mono">ADMIN_KEY</span>，重启服务后本页会要求输入；<b>改用户也用同一个口令</b>。<br>
   <b>密码列只有哈希，不是明文</b>：scrypt 加盐单向哈希，不可逆，只能「重设」不能「查看」。改密码后该用户的旧登录态全部作废，需要重新登录。
 </div>
@@ -128,7 +136,7 @@
 </div>
 
 <section id="mgr">
-  <h2>⓪ 人员管理 <small>新增用户 / 改昵称 / 改密码 / 改真实姓名</small></h2>
+  <h2>⓪ 人员管理 <small>新增用户 / 改昵称 / 改密码</small></h2>
   <div class="mgr-body">
     <div class="code-box">
       <div class="code-line">当前找回密码验证码：<b id="cur-code">------</b>
@@ -140,7 +148,7 @@
       <input id="nu-p" type="password" maxlength="64" placeholder="密码（6-64 位）" autocomplete="new-password">
       <button id="nu-ok">＋ 新增用户</button>
     </div>
-    <div class="code-sub" style="margin-top:8px">新增用户不用选名字：真名以后在 ① 人员表点「改真名」补，登录、刷新、进后台都不再拦着选名字。</div>
+    <div class="code-sub" style="margin-top:8px">账号只要昵称和密码，没有分班、没有名单、没有真实姓名，也不会被拦着选名字。</div>
     <div id="mgr-msg" class="mgr-msg"></div>
   </div>
 </section>
@@ -208,63 +216,15 @@
     $('#stats').innerHTML =
       '账号 <b>' + (c.users || 0) + '</b> · 登录态 <b>' + (c.tokens || 0) +
       '</b> · 云存档 <b>' + (c.saves || 0) + '</b> · 奶蛙榜 <b>' + (c.scores || 0) +
-      '</b> · 贪吃蛇 <b>' + (c.snakeScores || 0) + '</b> · 陈富国行动 <b>' + (c.fuguoScores || 0) + '</b> · ' + fmt(d.generatedAt);
+      '</b> · 贪吃蛇 <b>' + (c.snakeScores || 0) + '</b> · 陈富国行动 <b>' + (c.fuguoScores || 0) +
+      '</b> · 五子棋对局 <b>' + (c.gomokuMatches || 0) + '</b> · ' + fmt(d.generatedAt);
 
     var html = '';
 
-    // 1. 账号
-    html += '<section><h2>① 账号 · 人员表 <small>naiwa_users · 真实姓名只在这里出现</small></h2>' +
-      table(['ID', '昵称', '真实姓名', '班级', '注册时间', '密码盐 salt', '密码哈希 scrypt', '说明', '操作'],
-        (d.users || []).map(function (u) {
-          var ops = '<div class="act-btns">' +
-            '<button data-act="rename" data-id="' + esc(u.id) + '" data-v="' + esc(u.username) + '">改昵称</button>' +
-            '<button data-act="password" data-id="' + esc(u.id) + '" data-v="' + esc(u.username) + '">改密码</button>' +
-            '<button data-act="realname" data-id="' + esc(u.id) + '" data-v="' + esc(u.realName) + '">改真名</button>' +
-            '</div>';
-          return '<tr>' +
-            td(esc(u.id), 'dim') +
-            td('<b>' + esc(u.username) + '</b>') +
-            td(u.realName ? '<b style="color:#ffd96e">' + esc(u.realName) + '</b>'
-                : (u.className === '6' ? '<span class="dim">6 班不用实名</span>' : '<span class="dim">（未绑定）</span>')) +
-            td(u.className === '5' || u.className === '6' ? '<b>' + u.className + ' 班</b>' : '<span class="dim">—</span>') +
-            td(fmt(u.createdAt), 'dim') +
-            td(esc(u.salt), 'hash mono') +
-            td(esc(u.passwordHash), 'hash mono') +
-            td('不可逆 · 无法还原明文', 'note') +
-            td(ops) +
-            '</tr>';
-        })) + '</section>';
+    /* ===== 榜单前置：按你的要求，打开后台第一眼就是排行榜名单 ===== */
 
-    // 2. 登录状态
-    html += '<section><h2>② 登录状态 <small>naiwa_tokens · token 是明文</small></h2>' +
-      table(['token', '所属昵称', '发放时间'],
-        (d.tokens || []).map(function (t) {
-          return '<tr>' + td(esc(t.token), 'tok mono') +
-            td(esc(t.username || '(已删号)')) +
-            td(fmt(t.createdAt), 'dim') + '</tr>';
-        })) + '</section>';
-
-    // 3. 云存档
-    var saves = (d.saves || []).map(function (s) {
-      var snap = s.snapshot || {};
-      var flat = {};
-      Object.keys(snap).forEach(function (k) {
-        var v = snap[k];
-        if (typeof v === 'string' && /^[\[{]/.test(v.trim())) {
-          try { flat[k] = JSON.parse(v); return; } catch (e) {}
-        }
-        flat[k] = v;
-      });
-      var text = JSON.stringify(flat, null, 2);
-      return '<section style="margin-bottom:10px"><h2>③ 云存档 · 昵称 ' + esc(s.username || '(已删号)') +
-        ' <small>' + fmt(s.updatedAt) + ' · ' + Object.keys(snap).length + ' 项（JSON 已展开）</small></h2>' +
-        '<pre>' + esc(text) + '</pre></section>';
-    });
-    html += saves.length ? '<div style="max-width:1200px;margin:0 auto">' + saves.join('') + '</div>'
-      : '<section><h2>③ 云存档 <small>naiwa_saves</small></h2><div class="empty">（暂无数据）</div></section>';
-
-    // 4. 排行榜
-    html += '<section><h2>④ 排行榜名单 <small>naiwa_scores · 按用时升序</small></h2>' +
+    // ① 排行榜名单（奶蛙传）
+    html += '<section><h2>① 排行榜名单 <small>naiwa_scores · 按用时升序</small></h2>' +
       table(['名次', '昵称', '通关用时', '击败', '连击', '称号', '复活次数', '更新时间'],
         (d.scores || []).map(function (r) {
           return '<tr>' + td(esc(r.rank), 'dim') +
@@ -275,8 +235,8 @@
             td(fmt(r.updatedAt), 'dim') + '</tr>';
         })) + '</section>';
 
-    // 5. 贪吃蛇全服最佳（第 5 张表，全字段明文）
-    html += '<section><h2>⑤ 贪吃蛇全服最佳 <small>naiwa_snake_scores · 按最高分降序</small></h2>' +
+    // ② 贪吃蛇全服最佳
+    html += '<section><h2>② 贪吃蛇全服最佳 <small>naiwa_snake_scores · 按最高分降序</small></h2>' +
       table(['名次', '用户ID', '昵称', '历史最高分', '最长长度', '皮肤 skin', '更新时间'],
         (d.snakeScores || []).map(function (r) {
           return '<tr>' + td(esc(r.rank), 'dim') +
@@ -288,8 +248,8 @@
             td(fmt(r.updatedAt), 'dim') + '</tr>';
         })) + '</section>';
 
-    // 6. 陈富国行动：只显示昵称，绝不联表取真实姓名
-    html += '<section><h2>⑥ 陈富国行动 · 学习数据 <small>naiwa_fuguo_scores · 按累计答对降序</small></h2>' +
+    // ③ 陈富国行动：只显示昵称
+    html += '<section><h2>③ 陈富国行动 · 学习数据 <small>naiwa_fuguo_scores · 按累计答对降序</small></h2>' +
       table(['名次', '用户ID', '昵称', '累计答对', '累计答错', '完成轮数', '总经验', '等级', '金币', '答对率', '更新时间'],
         (d.fuguoScores || []).map(function (r) {
           var tot = Number(r.correct) + Number(r.wrong);
@@ -302,6 +262,90 @@
             td(tot ? Math.round(r.correct / tot * 100) + '%' : '—') +
             td(fmt(r.updatedAt), 'dim') + '</tr>';
         })) + '</section>';
+
+    // ④ 五子棋：游玩人数 / 人机胜负 / 真人胜负 / 输局（本轮新增）
+    var gs = d.gomokuSummary || {};
+    var gm = d.gomokuMatches || [];
+    function stat(k, v, sub, cls) {
+      return '<div class="stat ' + (cls || '') + '"><div class="k">' + k + '</div>' +
+             '<div class="v">' + (v == null ? 0 : v) + '</div>' +
+             '<div class="s">' + (sub || '') + '</div></div>';
+    }
+    html += '<section><h2>④ 五子棋 · 游玩与胜负统计 <small>naiwa_gomoku_matches · 只按昵称</small></h2>' +
+      '<div class="cards">' +
+        stat('游玩人数', gs.players, '去重账号') +
+        stat('总对局', gs.total, '人机 + 真人') +
+        stat('AI 胜了几局', gs.aiWin, '人机里玩家输的') +
+        stat('和真人胜了几局', gs.vsHumanWin, '真人对局里玩家赢的') +
+        stat('输了几局', gs.playerLose, '玩家累计败局', 'lose') +
+      '</div>' +
+      '<div class="cards">' +
+        stat('人机 · 玩家胜', gs.pveWin, '共 ' + (gs.pveTotal || 0) + ' 局', 'win') +
+        stat('人机 · AI 胜', gs.pveLose, '平 ' + (gs.pveDraw || 0) + ' 局', 'lose') +
+        stat('真人 · 黑胜', gs.pvpBlack, '共 ' + (gs.pvpTotal || 0) + ' 局') +
+        stat('真人 · 白胜', gs.pvpWhite, '平 ' + (gs.pvpDraw || 0) + ' 局') +
+        stat('玩家累计胜', gs.playerWin, '平 ' + (gs.playerDraw || 0) + ' 局', 'win') +
+      '</div>' +
+      table(['时间', '昵称', '模式', '玩家执子', '胜方', '玩家结果'],
+        gm.slice(0, 30).map(function (r) {
+          var mode = r.mode === 'pve' ? '人机对战' : '真人对真人';
+          var win = r.winner === 'black' ? '黑方' : r.winner === 'white' ? '白方' : '平局';
+          var res = r.result === 'win' ? '<b style="color:#8effac">胜</b>'
+                  : r.result === 'lose' ? '<b style="color:#ff9b9b">负</b>' : '平';
+          return '<tr>' + td(fmt(r.createdAt), 'dim') +
+            td('<b>' + esc(r.username) + '</b>') + td(esc(mode)) +
+            td(esc(r.playerColor === 'white' ? '白棋' : '黑棋')) +
+            td(esc(win)) + td(res) + '</tr>';
+        })) +
+      (gm.length ? '<p class="note" style="margin-top:8px">只显示最近 30 条，库里共 ' + gm.length + ' 条（最多保留 500 条）。</p>' : '') +
+      '</section>';
+
+    // ⑤ 账号 · 人员表
+    html += '<section><h2>⑤ 账号 · 人员表 <small>naiwa_users · 只有昵称和密码</small></h2>' +
+      table(['ID', '昵称', '注册时间', '密码盐 salt', '密码哈希 scrypt', '说明', '操作'],
+        (d.users || []).map(function (u) {
+          var ops = '<div class="act-btns">' +
+            '<button data-act="rename" data-id="' + esc(u.id) + '" data-v="' + esc(u.username) + '">改昵称</button>' +
+            '<button data-act="password" data-id="' + esc(u.id) + '" data-v="' + esc(u.username) + '">改密码</button>' +
+            '</div>';
+          return '<tr>' +
+            td(esc(u.id), 'dim') +
+            td('<b>' + esc(u.username) + '</b>') +
+            td(fmt(u.createdAt), 'dim') +
+            td(esc(u.salt), 'hash mono') +
+            td(esc(u.passwordHash), 'hash mono') +
+            td('不可逆 · 无法还原明文', 'note') +
+            td(ops) +
+            '</tr>';
+        })) + '</section>';
+
+    // ⑥ 登录状态
+    html += '<section><h2>⑥ 登录状态 <small>naiwa_tokens · token 是明文</small></h2>' +
+      table(['token', '所属昵称', '发放时间'],
+        (d.tokens || []).map(function (t) {
+          return '<tr>' + td(esc(t.token), 'tok mono') +
+            td(esc(t.username || '(已删号)')) +
+            td(fmt(t.createdAt), 'dim') + '</tr>';
+        })) + '</section>';
+
+    // ⑦ 云存档
+    var saves = (d.saves || []).map(function (s) {
+      var snap = s.snapshot || {};
+      var flat = {};
+      Object.keys(snap).forEach(function (k) {
+        var v = snap[k];
+        if (typeof v === 'string' && /^[\[{]/.test(v.trim())) {
+          try { flat[k] = JSON.parse(v); return; } catch (e) {}
+        }
+        flat[k] = v;
+      });
+      var text = JSON.stringify(flat, null, 2);
+      return '<section style="margin-bottom:10px"><h2>⑦ 云存档 · 昵称 ' + esc(s.username || '(已删号)') +
+        ' <small>' + fmt(s.updatedAt) + ' · ' + Object.keys(snap).length + ' 项（JSON 已展开）</small></h2>' +
+        '<pre>' + esc(text) + '</pre></section>';
+    });
+    html += saves.length ? '<div style="max-width:1200px;margin:0 auto">' + saves.join('') + '</div>'
+      : '<section><h2>⑦ 云存档 <small>naiwa_saves</small></h2><div class="empty">（暂无数据）</div></section>';
 
     $('#out').innerHTML = html;
   }
@@ -400,20 +444,6 @@
   function mgrMsg(s, ok) {
     var e = $('#mgr-msg'); e.textContent = s || ''; e.classList.toggle('ok', !!ok);
   }
-  var nameList = [];
-  function nameOptions(cur) {
-    return '<option value="">选真实姓名</option>' + nameList.map(function (n) {
-      var dis = n.taken && n.name !== cur;
-      return '<option value="' + esc(n.name) + '"' + (dis ? ' disabled' : '') +
-        (n.name === cur ? ' selected' : '') + '>' + esc(n.name) + (dis ? '（已被选）' : '') + '</option>';
-    }).join('');
-  }
-  function loadNames() {
-    // 只给「改真名」弹窗用；新增用户表单不再有选名字的下拉
-    return adminApi('/api/names', { method: 'GET' }).then(function (d) {
-      nameList = d.list || [];
-    }).catch(function (e) { mgrMsg(e.message); });
-  }
   function loadCode() {
     return adminApi('/api/admin/reset-code', { method: 'GET' }).then(function (d) {
       $('#cur-code').textContent = d.code;
@@ -421,7 +451,7 @@
         ' · 每小时整点自动更换 · 同时写在网站根目录「' + d.file + '」，HTTP 访问会被拦住';
     }).catch(function (e) { $('#cur-code').textContent = '读取失败'; mgrMsg(e.message); });
   }
-  function refreshAll() { return Promise.all([load(), loadNames(), loadCode()]); }
+  function refreshAll() { return Promise.all([load(), loadCode()]); }
 
   $('#btn-code').addEventListener('click', loadCode);
   $('#btn-refresh').addEventListener('click', refreshAll);   // 覆盖原来的只刷新数据
@@ -435,7 +465,7 @@
       body: JSON.stringify({ action: 'create', username: u, password: p })
     }).then(function () {
       $('#nu-u').value = ''; $('#nu-p').value = '';
-      mgrMsg('已新增「' + u + '」，真名以后在人员表点「改真名」补', true);
+      mgrMsg('已新增「' + u + '」', true);
       btn.disabled = false;
       return refreshAll();
     }).catch(function (e) { mgrMsg(e.message); btn.disabled = false; });
@@ -443,7 +473,7 @@
 
   var editState = { action: '', id: '' };
   var dlg = $('#edit-dlg');
-  var ACT_TXT = { rename: '改昵称', password: '改密码', realname: '改真实姓名' };
+  var ACT_TXT = { rename: '改昵称', password: '改密码' };
   $('#out').addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button[data-act]') : null;
     if (!b) return;
@@ -451,21 +481,7 @@
     editState = { action: act, id: b.dataset.id };
     $('#edit-title').textContent = ACT_TXT[act] + ' · ' + (v || b.dataset.id);
     $('#edit-msg').textContent = '';
-    if (act === 'realname') {
-      $('#edit-body').innerHTML =
-        '<label>班级<select id="ec"><option value="5">5 班 · 从名单里选</option>' +
-        '<option value="6">6 班 · 自己填</option></select></label>' +
-        '<div id="ev-wrap"><label>真实姓名<select id="ev">' + nameOptions(v) +
-        '</select></label><p class="code-sub">5 班从名单里选；被别人选中的会置灰。</p></div>';
-      $('#ec').addEventListener('change', function () {
-        var c = this.value;
-        $('#ev-wrap').innerHTML = c === '6'
-          ? '<label>真实姓名<input id="ev" type="text" maxlength="20" value="' + esc(v) +
-            '" placeholder="填写自己的真实姓名"></label><p class="code-sub">6 班自己填，不用名单；2-20 个汉字。</p>'
-          : '<label>真实姓名<select id="ev">' + nameOptions(v) +
-            '</select></label><p class="code-sub">5 班从名单里选；被别人选中的会置灰。</p>';
-      });
-    } else if (act === 'password') {
+    if (act === 'password') {
       $('#edit-body').innerHTML = '<label>新密码<input id="ev" type="password" maxlength="64" ' +
         'placeholder="6-64 位，改完旧登录态作废"></label>';
     } else {
@@ -480,13 +496,9 @@
   $('#edit-f').addEventListener('submit', function (e) {
     e.preventDefault();
     var el = $('#ev'), v = el ? el.value.trim() : '';
-    if (!v) { $('#edit-msg').textContent = '不能为空，选一个或填一个'; return; }
+    if (!v) { $('#edit-msg').textContent = '不能为空，填一个'; return; }
     var payload = { action: editState.action, id: editState.id };
-    if (editState.action === 'realname') {
-      payload.realName = v;
-      var ec = $('#ec'); if (ec) payload.className = ec.value;   // 6 班允许自填，不走名单
-    }
-    else if (editState.action === 'password') payload.password = v;
+    if (editState.action === 'password') payload.password = v;
     else payload.username = v;
     var ok = $('#edit-ok'); ok.disabled = true; $('#edit-msg').textContent = '';
     adminApi('/api/admin/user', { method: 'POST', body: JSON.stringify(payload) })

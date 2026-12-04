@@ -65,20 +65,10 @@ const ADMIN_KEY = String(
   process.env.ADMIN_KEY || (cfg.admin && cfg.admin.key) || ''
 ).trim();
 
-/* ---------------- 人员名单（真实姓名，仅 admin 人员表显示） ---------------- */
-// 本仓库是公开存档版，不内置任何真实姓名。名单完全来自站点根目录的
-// 人名名单.txt（一行一个，# 开头是注释）。文件里默认只有一行占位文字，
-// 请自行换成你自己的名单；读不到文件时为空数组，功能不塌但注册时无名字可选。
-// 注意：名单只服务 5 班；6 班在注册页自己填写姓名，完全不查这个文件。
-let NAME_LIST = [];
-try {
-  const rosterFile = path.join(ROOT, '人名名单.txt');
-  if (fs.existsSync(rosterFile)) {
-    const parsed = fs.readFileSync(rosterFile, 'utf8').split(/\r?\n/)
-      .map(x => x.trim()).filter(x => x && !x.startsWith('#'));
-    if (parsed.length) NAME_LIST = parsed;
-  }
-} catch (e) {}
+/* ---------------- 账号：只认昵称 + 密码 ---------------- */
+// 分班、真实姓名名单、选名页全部撤除。注册只写 username / salt / password_hash / created_at；
+// 表里的 real_name、class_name 是历史字段，保留列不为难老库，但代码不再读写、不下发。
+// 根目录 人名名单.txt 只是公开仓库的占位文件，服务不再读取，HTTP 访问仍 403。
 
 /* ---------------- 找回密码验证码 ----------------
  * 全站一个 6 位数字码，按整点每小时自动更换，自动写到站点根目录的
@@ -151,6 +141,7 @@ rotateReset(false);
 setInterval(function () { if (Date.now() >= RESET.until) rotateReset(true); }, 30 * 1000).unref();
 
 /* ---------------- 自动建表 ---------------- */
+// real_name / class_name 两列是历史遗留，保留定义只为兼容已在跑的老库，新注册永远留空。
 const DDL = [
   `CREATE TABLE IF NOT EXISTS naiwa_users (
      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -208,7 +199,7 @@ const DDL = [
      PRIMARY KEY (user_id),
      KEY idx_snake_score (best_score)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
-  // 陈富国行动：每人一条累计学习数据。只存昵称(username)，绝不存真实姓名。
+  // 陈富国行动：每人一条累计学习数据，只存昵称(username)。
   `CREATE TABLE IF NOT EXISTS naiwa_fuguo_scores (
      user_id BIGINT UNSIGNED NOT NULL,
      username VARCHAR(64) NOT NULL,
@@ -221,6 +212,20 @@ const DDL = [
      updated_at BIGINT NOT NULL,
      PRIMARY KEY (user_id),
      KEY idx_fuguo_xp (xp)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  // 五子棋：每局一条流水。只记昵称 + 模式 + 执子 + 胜负，后台按此汇总。
+  `CREATE TABLE IF NOT EXISTS naiwa_gomoku_matches (
+     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+     user_id BIGINT UNSIGNED NOT NULL,
+     username VARCHAR(64) NOT NULL,
+     mode VARCHAR(8) NOT NULL DEFAULT 'pvp',
+     player_color VARCHAR(8) NOT NULL DEFAULT 'black',
+     winner VARCHAR(8) NOT NULL DEFAULT 'draw',
+     result VARCHAR(8) NOT NULL DEFAULT 'draw',
+     created_at BIGINT NOT NULL,
+     PRIMARY KEY (id),
+     KEY idx_gomoku_user (user_id),
+     KEY idx_gomoku_mode (mode, result)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
 ];
 
@@ -233,8 +238,6 @@ function mapUser(r) {
     lower: r.lower_name,
     salt: r.salt,
     hash: r.password_hash,
-    realName: r.real_name || '',
-    className: r.class_name || '',
     createdAt: Number(r.created_at)
   };
 }
@@ -262,48 +265,14 @@ function makeMysqlLayer() {
       );
       return mapUser(rows[0]);
     },
-    async createUser(name, salt, hash, createdAt, className) {
+    async createUser(name, salt, hash, createdAt) {
       const [r] = await q(
         `INSERT INTO naiwa_users
-           (username, lower_name, salt, password_hash, created_at, class_name)
-         VALUES (?,?,?,?,?,?)`,
-        [name, name.toLowerCase(), salt, hash, createdAt, className || '']
+           (username, lower_name, salt, password_hash, created_at)
+         VALUES (?,?,?,?,?)`,
+        [name, name.toLowerCase(), salt, hash, createdAt]
       );
       return String(r.insertId);
-    },
-    // 注册时一次性写入账号 + 真实姓名：事务里先查占用再插入，避免并发抢同一个名字
-    async registerWithName(name, salt, hash, createdAt, realName, className) {
-      const conn = await pool.getConnection();
-      try {
-        await conn.beginTransaction();
-        const [dupName] = await conn.execute(
-          'SELECT id FROM naiwa_users WHERE real_name = ? LIMIT 1 FOR UPDATE', [realName]
-        );
-        if (dupName.length) {
-          await conn.rollback();
-          const e = new Error('这个名字已经被别人选了，换一个'); e.isNameDup = true; throw e;
-        }
-        const [dupUser] = await conn.execute(
-          'SELECT id FROM naiwa_users WHERE lower_name = ? LIMIT 1', [name.toLowerCase()]
-        );
-        if (dupUser.length) {
-          await conn.rollback();
-          const e = new Error('这个用户名已被注册'); e.isUserDup = true; throw e;
-        }
-        const [ins] = await conn.execute(
-          `INSERT INTO naiwa_users
-             (username, lower_name, salt, password_hash, real_name, class_name, created_at)
-           VALUES (?,?,?,?,?,?,?)`,
-          [name, name.toLowerCase(), salt, hash, realName, className || '', createdAt]
-        );
-        await conn.commit();
-        return String(ins.insertId);
-      } catch (e) {
-        try { await conn.rollback(); } catch (_) {}
-        throw e;
-      } finally {
-        conn.release();
-      }
     },
     async removeUser(id) {
       await q('DELETE FROM naiwa_users WHERE id = ?', [id]);
@@ -391,10 +360,31 @@ function makeMysqlLayer() {
       const [c] = await q('SELECT COUNT(*) AS c FROM naiwa_scores', []);
       return { rows: rows.map(mapScore), total: Number(c[0]?.c || 0) };
     },
+    // 五子棋：一局结束记一条流水
+    async recordGomokuMatch(userId, username, mode, playerColor, winner, result, createdAt) {
+      await q(
+        `INSERT INTO naiwa_gomoku_matches
+         (user_id, username, mode, player_color, winner, result, created_at) VALUES (?,?,?,?,?,?,?)`,
+        [userId, username, mode, playerColor, winner, result, createdAt]
+      );
+    },
+    // 五子棋：后台明细（最多 500 条，够小站点看）
+    async gomokuMatches() {
+      const [rows] = await q(
+        `SELECT id, user_id, username, mode, player_color, winner, result, created_at
+         FROM naiwa_gomoku_matches ORDER BY created_at DESC, id DESC LIMIT 500`, []);
+      return rows.map(function (r) {
+        return {
+          id: String(r.id), userId: String(r.user_id), username: r.username,
+          mode: r.mode, playerColor: r.player_color, winner: r.winner,
+          result: r.result, createdAt: Number(r.created_at)
+        };
+      });
+    },
     // 只读明文导出：四条 SELECT，不写库、不改表、不迁移
     async adminDump() {
       const [users] = await q(
-        'SELECT id, username, lower_name, real_name, class_name, salt, password_hash, created_at FROM naiwa_users ORDER BY id', []
+        'SELECT id, username, lower_name, salt, password_hash, created_at FROM naiwa_users ORDER BY id', []
       );
       const [tokens] = await q(
         `SELECT t.token, t.user_id, t.created_at, u.username
@@ -409,7 +399,7 @@ function makeMysqlLayer() {
       const [scores] = await q(
         'SELECT user_id, username, seconds, time_text, kills, combo, title, revives, updated_at FROM naiwa_scores ORDER BY seconds ASC, kills DESC, updated_at ASC', []
       );
-      // 陈富国行动：第 6 张表，只取昵称，不联表、不取真实姓名
+      // 陈富国行动：第 6 张表，只取昵称
       const [fuguoScores] = await q(
         'SELECT user_id, username, xp, correct, wrong, rounds, coins, level, updated_at FROM naiwa_fuguo_scores ORDER BY correct DESC, xp DESC, updated_at ASC', []
       );
@@ -417,12 +407,15 @@ function makeMysqlLayer() {
       const [snakeScores] = await q(
         'SELECT user_id, username, best_score, best_length, skin, updated_at FROM naiwa_snake_scores ORDER BY best_score DESC, best_length DESC, updated_at ASC', []
       );
+      // 五子棋：第 7 张表，只取昵称与胜负
+      const [gomokuRows] = await q(
+        `SELECT id, user_id, username, mode, player_color, winner, result, created_at
+         FROM naiwa_gomoku_matches ORDER BY created_at DESC, id DESC LIMIT 500`, []
+      );
       return {
         users: users.map(function (u) {
           return {
             id: String(u.id), username: u.username, lowerName: u.lower_name,
-            realName: u.real_name || '',
-            className: u.class_name || '',
             createdAt: Number(u.created_at),
             salt: u.salt,
             passwordHash: u.password_hash,
@@ -468,16 +461,17 @@ function makeMysqlLayer() {
             skin: r.skin == null ? null : String(r.skin),
             updatedAt: Number(r.updated_at)
           };
+        }),
+        gomokuMatches: gomokuRows.map(function (r) {
+          return {
+            id: String(r.id), userId: String(r.user_id), username: r.username,
+            mode: r.mode, playerColor: r.player_color, winner: r.winner,
+            result: r.result, createdAt: Number(r.created_at)
+          };
         })
       };
     },
-    // ===== 后台人员管理：增用户 / 改昵称 / 改密码 / 改真名 / 找回密码 =====
-    async adminCreateUser(name, salt, hash, createdAt, realName, className) {
-      // 后台新增用户默认不绑真名（真名以后在人员表点「改真名」补），
-      // 不写 real_name 列即可；万一填了真名，仍走注册事务保证一人一名
-      if (!realName) return this.createUser(name, salt, hash, createdAt, className);
-      return this.registerWithName(name, salt, hash, createdAt, realName, className);
-    },
+    // ===== 后台人员管理：增用户 / 改昵称 / 改密码 / 找回密码 =====
     async adminSetPassword(id, salt, hash) {
       const [r] = await q('UPDATE naiwa_users SET salt = ?, password_hash = ? WHERE id = ?', [salt, hash, id]);
       await q('DELETE FROM naiwa_tokens WHERE user_id = ?', [id]);   // 改密码 = 旧登录态全部作废
@@ -495,15 +489,6 @@ function makeMysqlLayer() {
       await q('UPDATE naiwa_fuguo_scores SET username = ? WHERE user_id = ?', [name, id]);
       return r.affectedRows > 0;
     },
-    async adminSetRealName(id, name, className) {
-      const [dup] = await q('SELECT id FROM naiwa_users WHERE real_name = ? AND id <> ? LIMIT 1', [name, id]);
-      if (dup.length) { const e = new Error('这个名字已经被别人选了'); e.isBusiness = true; throw e; }
-      // 传了班级就一起改；不传保留原来的班级（兼容旧的后台调用）
-      const [r] = className
-        ? await q('UPDATE naiwa_users SET real_name = ?, class_name = ? WHERE id = ?', [name, className, id])
-        : await q('UPDATE naiwa_users SET real_name = ? WHERE id = ?', [name, id]);
-      return r.affectedRows > 0;
-    },
     async resetPasswordByName(name, salt, hash) {
       const [rows] = await q('SELECT id FROM naiwa_users WHERE lower_name = ? LIMIT 1', [name.toLowerCase()]);
       if (!rows.length) return false;
@@ -512,35 +497,7 @@ function makeMysqlLayer() {
       return true;
     },
 
-    // ===== 陈富国行动 + 真实姓名绑定 =====
-    async nameRoster() {
-      try {
-        const [rows] = await q('SELECT real_name FROM naiwa_users WHERE real_name <> \'\'', []);
-        const taken = {};
-        rows.forEach(r => { if (r.real_name) taken[r.real_name] = 1; });
-        return NAME_LIST.map(n => ({ name: n, taken: !!taken[n] }));
-      } catch (e) { return NAME_LIST.map(n => ({ name: n, taken: false })); }
-    },
-    async bindRealName(userId, name, className) {
-      // 6 班：自己填的名字，不查名单（只查「是否已被别人占用」）
-      // 5 班 / 未传班级：仍必须从名单里选
-      if (className === '6') {
-        if (!validFreeName(name)) throw new Error('姓名要 2-20 个汉字，不能带符号');
-      } else if (!NAME_LIST.includes(name)) throw new Error('这个名字不在名单里');
-      const [mine] = await q('SELECT real_name FROM naiwa_users WHERE id = ? LIMIT 1', [userId]);
-      if (mine.length && mine[0].real_name) return { realName: mine[0].real_name };
-      const [dup] = await q('SELECT id FROM naiwa_users WHERE real_name = ? AND id <> ? LIMIT 1', [name, userId]);
-      if (dup.length) throw new Error('这个名字已经被别人选了，换一个');
-      await q(
-        `UPDATE naiwa_users SET real_name = ?, class_name = ?
-         WHERE id = ? AND (real_name = '' OR real_name IS NULL)`,
-        [name, className || '', userId]
-      );
-      const [chk] = await q('SELECT real_name FROM naiwa_users WHERE id = ? LIMIT 1', [userId]);
-      if (!chk.length || chk[0].real_name !== name) throw new Error('绑定没生效，请刷新重试');
-      return { realName: name };
-    },
-    // 上报：只累加，只存昵称；不碰账号表、不写真名
+    // 上报：只累加，只存昵称；不碰账号表
     async putFuguoScore(userId, username, row) {
       await q(
         `INSERT INTO naiwa_fuguo_scores (user_id, username, xp, correct, wrong, rounds, coins, level, updated_at)
@@ -657,11 +614,9 @@ function verifyPassword(pw, user) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 function publicUser(u) {
-  // 真实姓名只出现在 admin.html ① 人员表（走 /api/admin/dump，有查看口令）。
-  // 登录 / 注册 / /api/me 一律只下发 needBind 布尔，不下发姓名字符串。
-  // 6 班不用实名：没有真名是正常状态，不算「待绑定」
-  return { id: u.id, username: u.username,
-           needBind: !u.realName && u.className !== '6', createdAt: u.createdAt };
+  // 站点已不收集真实姓名：登录 / 注册 / /api/me 只下发昵称等基本信息。
+  // needBind 保留恒 false，兼容老前端，永远不会再让人去选名字。
+  return { id: u.id, username: u.username, needBind: false, createdAt: u.createdAt };
 }
 function clientIp(req) {
   // 直连 3000 用 socket 地址；走 Nginx 反代时优先取 X-Forwarded-For 第一段
@@ -679,12 +634,9 @@ function bearer(req) {
 }
 
 /* ---------------- 页面门禁：服务器说了算 ----------------
- * 登录 / 注册 / 选名字三页公开；其余页面只要求「已登录」。
- * 班级弹窗只挂在注册页（用户点确认 / 点选班级时才出现），
- * 门禁、心跳、其它任何页面都不弹窗，也不会因班级跳转。
- * 6 班不需要实名：只记昵称 + 密码 + 班级，real_name 留空是正常状态。
- * 真实姓名不再强制：新号注册时自己选一次，老号由后台人员表补，
- * 登录之后任何页面（含 admin / rank / 游戏页）都不会再被拦到选名字页。
+ * 登录 / 注册 / 选名过渡页公开；其余页面只要求「已登录」。
+ * 账号只有昵称和密码：没有分班、没有真实姓名名单、没有选名字流程，
+ * 登录之后任何页面（含 admin / rank / 游戏页）都直接放行，全站没有班级弹窗。
  * 会话存服务端 naiwa_tokens，刷新 / 换页都不会丢；换 IP 仍要重新输密码。
  */
 const PUBLIC_PAGES = new Set(['/login.html', '/register.html', '/pickname.html']);
@@ -719,7 +671,7 @@ async function gatePage(req, res, url) {
     // 注册页永远直接放行：想再开一个号就能开，不要求先登录、不因旧会话被 302 踢走
     if (rel === '/register.html') return false;
     // 已经登录 → 别再让人重复登录（也别 302 回自己造成死循环）
-    // 真实姓名由后台人员表管理，登录之后任何页面都不再拦着补选名字
+    // 账号只有昵称和密码，登录之后任何页面都不再有选名字步骤
     if (user) { redirectTo(res, dest); return true; }
     return false;
   }
@@ -778,15 +730,6 @@ function readBody(req) {
   });
 }
 function str(v, max) { return String(v == null ? '' : v).slice(0, max || 200); }
-// 班级只能是 5 班 / 6 班；新注册必须先选，防止绕过注册页的班级弹窗
-function validClass(c) { return c === '5' || c === '6'; }
-// 6 班自填姓名：不查名单，只挡掉明显乱填的东西（长度 / 危险字符 / 非姓名字符）
-function validFreeName(name) {
-  const s = String(name == null ? '' : name).trim();
-  if (s.length < 2 || s.length > 20) return false;
-  if (/[<>&"'`\\\/\x00-\x1f]/.test(s)) return false;
-  return /^[\u4e00-\u9fa5A-Za-z\u00b7\s]+$/.test(s);
-}
 function int(v, max) {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max || 1e9) : 0;
@@ -836,6 +779,42 @@ async function cachedRank(key, fn) {
 }
 function invalidateRanks() { rankCache.clear(); }
 
+/* ---------------- 五子棋统计 ----------------
+ * 一局一条流水，后台要：游玩人数、人机里玩家/AI 各胜几局、
+ * 真人对真人里黑白各胜几局、以及玩家累计胜 / 负 / 平。
+ * 全部按昵称口径，不涉及真实姓名。 */
+function summarizeGomoku(list) {
+  const players = new Set();
+  const s = {
+    players: 0, total: list.length,
+    pveTotal: 0, pveWin: 0, pveLose: 0, pveDraw: 0,
+    pvpTotal: 0, pvpBlack: 0, pvpWhite: 0, pvpDraw: 0,
+    playerWin: 0, playerLose: 0, playerDraw: 0
+  };
+  for (const m of list) {
+    if (m.userId) players.add(String(m.userId));
+    if (m.result === 'win') s.playerWin++;
+    else if (m.result === 'lose') s.playerLose++;
+    else s.playerDraw++;
+    if (m.mode === 'pve') {
+      s.pveTotal++;
+      if (m.result === 'win') s.pveWin++;
+      else if (m.result === 'lose') s.pveLose++;
+      else s.pveDraw++;
+    } else {
+      s.pvpTotal++;
+      if (m.winner === 'black') s.pvpBlack++;
+      else if (m.winner === 'white') s.pvpWhite++;
+      else s.pvpDraw++;
+    }
+  }
+  s.players = players.size;
+  // 「AI 胜了几局」= 人机里玩家输的局；「和真人胜了几局」= 真人对局里玩家赢的局
+  s.aiWin = s.pveLose;
+  s.vsHumanWin = list.filter(function (m) { return m.mode !== 'pve' && m.result === 'win'; }).length;
+  return s;
+}
+
 // 云存档 15 秒自动上传，但进度没变时内容完全一样：算个 hash，相同就跳过写库
 const saveHash = new Map();    // userId -> { h, updatedAt }
 let savePutReq = 0, saveDedupReq = 0;   // 可观测：HTTP 层收到 / 被去重跳过的同步次数
@@ -865,16 +844,10 @@ async function handleApi(req, res, pathname, url) {
   }
 
   // 轻量探活：宝塔监控 / 自己看优化是否生效，不查库
-  // ===== 真实姓名绑定 + 陈富国行动 =====
-  // 名单公开：注册页还没登录就要拿名单选名字；仅返回姓名 + 是否已被占用
   // 换浏览器（同 IP）→ 登录页自动填昵称；换 IP → 查不到，空页自己填 + 输密码
   if (pathname === '/api/last-nick' && method === 'GET') {
     const nick = DL.lastNick ? await DL.lastNick(clientIp(req)) : '';
     return sendJSON(res, 200, { nick: nick || '' });
-  }
-  if (pathname === '/api/names' && method === 'GET') {
-    const list = DL.nameRoster ? await DL.nameRoster() : NAME_LIST.map(n => ({ name: n, taken: false }));
-    return sendJSON(res, 200, { list: list });
   }
 
   // 忘记密码：昵称 + 全站当前验证码 + 新密码（不需要登录态）
@@ -914,7 +887,7 @@ async function handleApi(req, res, pathname, url) {
     });
   }
 
-  // 后台人员管理：新增用户 / 改昵称 / 改密码 / 改真实姓名
+  // 后台人员管理：新增用户 / 改昵称 / 改密码
   if (pathname === '/api/admin/user' && method === 'POST') {
     if (ADMIN_KEY && req.headers['x-admin-key'] !== ADMIN_KEY) {
       return sendJSON(res, 403, { error: '查看口令不对，请在页面顶部输入后重试' });
@@ -923,25 +896,16 @@ async function handleApi(req, res, pathname, url) {
     const action = str(b.action, 20);
     const id = str(b.id, 30);
     const name = str(b.username, 20).trim();
-    const realName = str(b.realName, 40).trim();
-    const className = str(b.className, 8).trim();
     const pw = String(b.password == null ? '' : b.password);
     let done = false;
 
     if (action === 'create') {
       if (!/^[\w\u4e00-\u9fa5-]{2,20}$/.test(name)) fail('用户名需 2-20 位，支持中英文、数字、_ 和 -');
       if (pw.length < 6 || pw.length > 64) fail('密码需 6-64 位');
-      // 后台新增用户不强制选真名：留空 = 未绑定，之后在人员表「改真名」补
-      if (className && !validClass(className)) fail('班级只能是 5 班或 6 班');
-      // 6 班不实名：后台新增同样不写真名，只有 5 班才查名单
-      if (realName && className !== '6') {
-        if (!NAME_LIST.includes(realName)) fail('真实姓名要从名单里选');
-      }
       if (await DL.findUser(name)) fail('这个用户名已被注册');
       const salt = crypto.randomBytes(16).toString('hex');
       try {
-        await DL.adminCreateUser(name, salt, hashPassword(pw, salt), Date.now(),
-          className === '6' ? '' : realName, className);
+        await DL.createUser(name, salt, hashPassword(pw, salt), Date.now());
       } catch (e) {
         if (e.isNameDup || e.isUserDup || e.isBusiness) fail(e.message);
         if (e.code === 'ER_DUP_ENTRY' || e.errno === 1062) fail('这个用户名已被注册');
@@ -959,15 +923,6 @@ async function handleApi(req, res, pathname, url) {
       const salt = crypto.randomBytes(16).toString('hex');
       done = await DL.adminSetPassword(id, salt, hashPassword(pw, salt));
       if (!done) fail('没找到这个用户');
-    } else if (action === 'realname') {
-      if (!id) fail('缺少用户 ID');
-      if (className && !validClass(className)) fail('班级只能是 5 班或 6 班');
-      // 6 班：后台改真名也允许自己填；5 班（默认）：仍从名单里选
-      if (className === '6') {
-        if (!validFreeName(realName)) fail('姓名要 2-20 个汉字，不能带符号');
-      } else if (!NAME_LIST.includes(realName)) fail('请从名单里选真实姓名');
-      done = await DL.adminSetRealName(id, realName, className);
-      if (!done) fail('没找到这个用户');
     } else {
       fail('不支持的操作');
     }
@@ -975,22 +930,6 @@ async function handleApi(req, res, pathname, url) {
     return sendJSON(res, 200, { ok: true, action: action });
   }
 
-  if (pathname === '/api/bind-name' && method === 'POST') {
-    const user = await authCached(bearer(req), req);
-    if (!user) return sendJSON(res, 401, { error: '请先登录' });
-    const b = await readBody(req);
-    const name = str(b.name, 40).trim();
-    const className = str(b.className, 8).trim();
-    if (className && !validClass(className)) return sendJSON(res, 400, { error: '班级只能是 5 班或 6 班' });
-    if (className === '6' && !validFreeName(name)) return sendJSON(res, 400, { error: '姓名要 2-20 个汉字，不能带符号' });
-    if (!DL.bindRealName) return sendJSON(res, 200, { ok: true, realName: name });
-    try {
-      const r = await DL.bindRealName(user.id, name, className);
-      // 关键：绑定后立刻让该会话的缓存失效，否则页面门禁还会以为没绑，刷新又拦回选名页
-      authCache.delete(bearer(req));
-      return sendJSON(res, 200, { ok: true, realName: r.realName });
-    } catch (e) { return sendJSON(res, 409, { error: e.message }); }
-  }
   // 陈富国行动公开榜：只返回昵称
   if (pathname === '/api/fuguo/rank' && method === 'GET') {
     const list = DL.fuguoRank ? await DL.fuguoRank(url.searchParams.get('limit')) : [];
@@ -1031,31 +970,36 @@ async function handleApi(req, res, pathname, url) {
     });
   }
 
+  // 五子棋：一局结束上报。只记昵称，不写真名；必须登录，重复上报由前端 _reported 挡住。
+  if (pathname === '/api/gomoku/result' && method === 'POST') {
+    const user = await authCached(bearer(req), req);
+    if (!user) fail('请先登录', 401);
+    const b = await readBody(req);
+    const mode = b.mode === 'pve' ? 'pve' : 'pvp';
+    const playerColor = b.playerColor === 'white' ? 'white' : 'black';
+    const winner = (b.winner === 'black' || b.winner === 'white') ? b.winner : 'draw';
+    let result = b.result;
+    if (result !== 'win' && result !== 'lose' && result !== 'draw') {
+      result = winner === 'draw' ? 'draw' : (winner === playerColor ? 'win' : 'lose');
+    }
+    await DL.recordGomokuMatch(user.id, user.username, mode, playerColor, winner, result, Date.now());
+    return sendJSON(res, 200, { ok: true });
+  }
+
   if (pathname === '/api/register' && method === 'POST') {
     const b = await readBody(req);
     const name = str(b.username, 20).trim();
     const pw = String(b.password == null ? '' : b.password);
-    let realName = str(b.realName, 40).trim();
-    const className = str(b.className, 8).trim();
     if (!/[\w\u4e00-\u9fa5-]{2,20}$/.test(name)) fail('用户名需 2-20 位，支持中英文、数字、_ 和 -');
     if (pw.length < 6 || pw.length > 64) fail('密码需 6-64 位');
-    if (!validClass(className)) fail('请先选择班级（5 班 / 6 班）');
-    // 5 班：必须从名单里选；6 班：不用实名，忽略任何传上来的名字，只记昵称 + 密码 + 班级
-    if (className === '6') {
-      realName = '';
-    } else if (!NAME_LIST.includes(realName)) fail('请从名单里选自己的名字');
+    // 只认昵称和密码：即使硬传姓名 / 班级字段也一律忽略，不查名单、不写历史列
     if (await DL.findUser(name)) fail('这个用户名已被注册');
     const salt = crypto.randomBytes(16).toString('hex');
     const createdAt = Date.now();
     try {
-      if (className === '6') {
-        // 6 班不写 real_name 列，后台人员表显示「6 班不用实名」
-        await DL.createUser(name, salt, hashPassword(pw, salt), createdAt, '6');
-      } else {
-        await DL.registerWithName(name, salt, hashPassword(pw, salt), createdAt, realName, className);
-      }
+      await DL.createUser(name, salt, hashPassword(pw, salt), createdAt);
     } catch (e) {
-      if (e.isNameDup || e.isUserDup) fail(e.message);
+      if (e.isUserDup) fail(e.message);
       if (e.code === 'ER_DUP_ENTRY' || e.errno === 1062) fail('这个用户名已被注册');
       throw e;
     }
@@ -1111,12 +1055,15 @@ async function handleApi(req, res, pathname, url) {
         users: dump.users.length, tokens: dump.tokens.length,
         saves: dump.saves.length, scores: dump.scores.length,
         snakeScores: (dump.snakeScores || []).length,
-        fuguoScores: (dump.fuguoScores || []).length
+        fuguoScores: (dump.fuguoScores || []).length,
+        gomokuMatches: (dump.gomokuMatches || []).length
       },
       users: dump.users, tokens: dump.tokens,
       saves: dump.saves, scores: dump.scores,
       snakeScores: dump.snakeScores || [],
-      fuguoScores: dump.fuguoScores || []
+      fuguoScores: dump.fuguoScores || [],
+      gomokuMatches: dump.gomokuMatches || [],
+      gomokuSummary: summarizeGomoku(dump.gomokuMatches || [])
     });
   }
 
@@ -1335,7 +1282,7 @@ const MIME = {
 const BLOCK = [
   '/config.json', '/server.js', '/package.json', '/package-lock.json',
   '/node_modules', '/tools', '/data', '/数据库初始化.sql', '/素材', '/snake-server',
-  // 敏感文本：验证码文件与真实姓名名单只能通过 /api 取，绝不对外下载
+  // 敏感文本：验证码文件与占位名单文件不允许对外下载
   '/找回密码验证码.txt', '/人名名单.txt'
 ];
 
@@ -1523,25 +1470,11 @@ async function boot() {
     try { await conn.query('SELECT 1'); } finally { conn.release(); }
     for (const sql of DDL) await pool.query(sql); // 首次启动自动建表
     // 兼容已在跑的旧库：以前建的表没有 revives 列，自动补一列，不用手动进 phpMyAdmin
-    // 老库补 real_name 列（真实姓名，一人一名）
-    const [rnCols] = await pool.query("SHOW COLUMNS FROM naiwa_users LIKE 'real_name'");
-    if (!rnCols.length) {
-      await pool.query("ALTER TABLE naiwa_users ADD COLUMN real_name VARCHAR(64) NOT NULL DEFAULT ''");
-      console.log('  已为旧表补上 real_name 列');
-    }
-    const [clCols] = await pool.query("SHOW COLUMNS FROM naiwa_users LIKE 'class_name'");
-    if (!clCols.length) {
-      await pool.query("ALTER TABLE naiwa_users ADD COLUMN class_name VARCHAR(8) NOT NULL DEFAULT ''");
-      console.log('  已为旧表补上 class_name 列（5 班 / 6 班）');
-    }
     const [ipCols] = await pool.query("SHOW COLUMNS FROM naiwa_tokens LIKE 'ip'");
     if (!ipCols.length) {
       await pool.query("ALTER TABLE naiwa_tokens ADD COLUMN ip VARCHAR(64) NOT NULL DEFAULT ''");
       console.log('  已为旧表补上 token 的 ip 列（老会话首次使用自动认领设备）');
     }
-    // 注意：不加 UNIQUE——老用户 real_name 都是空串，唯一索引会把注册直接撞死；
-    // 一人一名由 bindRealName 里的 SELECT 占用检查保证（并发极低，够用）。
-    try { await pool.query('ALTER TABLE naiwa_users ADD KEY idx_real_name (real_name)'); } catch (e) {}
     const [cols] = await pool.query("SHOW COLUMNS FROM naiwa_scores LIKE 'revives'");
     if (!cols.length) {
       await pool.query('ALTER TABLE naiwa_scores ADD COLUMN revives INT NOT NULL DEFAULT 0');
@@ -1560,7 +1493,7 @@ async function boot() {
     console.log('  本机访问   http://127.0.0.1:' + PORT);
     ips.forEach(ip => console.log('  局域网访问 http://' + ip + ':' + PORT));
     console.log('  数据库     ' + DBCFG.user + '@' + DBCFG.host + ':' + DBCFG.port + '/' + DBCFG.database);
-    console.log('  数据表     naiwa_users / naiwa_tokens / naiwa_saves / naiwa_scores / naiwa_snake_scores / naiwa_fuguo_scores');
+    console.log('  数据表     naiwa_users / naiwa_tokens / naiwa_saves / naiwa_scores / naiwa_snake_scores / naiwa_fuguo_scores / naiwa_gomoku_matches');
     console.log('  贪吃蛇     多人联机 ' + (snakeIO ? '已就绪（同源）' : '未启用'));
     console.log('  停止服务   Ctrl + C');
     console.log('==============================================');
