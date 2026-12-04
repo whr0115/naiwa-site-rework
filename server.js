@@ -659,7 +659,9 @@ function verifyPassword(pw, user) {
 function publicUser(u) {
   // 真实姓名只出现在 admin.html ① 人员表（走 /api/admin/dump，有查看口令）。
   // 登录 / 注册 / /api/me 一律只下发 needBind 布尔，不下发姓名字符串。
-  return { id: u.id, username: u.username, needBind: !u.realName, createdAt: u.createdAt };
+  // 6 班不用实名：没有真名是正常状态，不算「待绑定」
+  return { id: u.id, username: u.username,
+           needBind: !u.realName && u.className !== '6', createdAt: u.createdAt };
 }
 function clientIp(req) {
   // 直连 3000 用 socket 地址；走 Nginx 反代时优先取 X-Forwarded-For 第一段
@@ -680,6 +682,7 @@ function bearer(req) {
  * 登录 / 注册 / 选名字三页公开；其余页面只要求「已登录」。
  * 班级弹窗只挂在注册页（用户点确认 / 点选班级时才出现），
  * 门禁、心跳、其它任何页面都不弹窗，也不会因班级跳转。
+ * 6 班不需要实名：只记昵称 + 密码 + 班级，real_name 留空是正常状态。
  * 真实姓名不再强制：新号注册时自己选一次，老号由后台人员表补，
  * 登录之后任何页面（含 admin / rank / 游戏页）都不会再被拦到选名字页。
  * 会话存服务端 naiwa_tokens，刷新 / 换页都不会丢；换 IP 仍要重新输密码。
@@ -930,15 +933,15 @@ async function handleApi(req, res, pathname, url) {
       if (pw.length < 6 || pw.length > 64) fail('密码需 6-64 位');
       // 后台新增用户不强制选真名：留空 = 未绑定，之后在人员表「改真名」补
       if (className && !validClass(className)) fail('班级只能是 5 班或 6 班');
-      if (realName) {
-        if (className === '6') {
-          if (!validFreeName(realName)) fail('姓名要 2-20 个汉字，不能带符号');
-        } else if (!NAME_LIST.includes(realName)) fail('真实姓名要从名单里选');
+      // 6 班不实名：后台新增同样不写真名，只有 5 班才查名单
+      if (realName && className !== '6') {
+        if (!NAME_LIST.includes(realName)) fail('真实姓名要从名单里选');
       }
       if (await DL.findUser(name)) fail('这个用户名已被注册');
       const salt = crypto.randomBytes(16).toString('hex');
       try {
-        await DL.adminCreateUser(name, salt, hashPassword(pw, salt), Date.now(), realName, className);
+        await DL.adminCreateUser(name, salt, hashPassword(pw, salt), Date.now(),
+          className === '6' ? '' : realName, className);
       } catch (e) {
         if (e.isNameDup || e.isUserDup || e.isBusiness) fail(e.message);
         if (e.code === 'ER_DUP_ENTRY' || e.errno === 1062) fail('这个用户名已被注册');
@@ -1032,20 +1035,25 @@ async function handleApi(req, res, pathname, url) {
     const b = await readBody(req);
     const name = str(b.username, 20).trim();
     const pw = String(b.password == null ? '' : b.password);
-    const realName = str(b.realName, 40).trim();
+    let realName = str(b.realName, 40).trim();
     const className = str(b.className, 8).trim();
     if (!/[\w\u4e00-\u9fa5-]{2,20}$/.test(name)) fail('用户名需 2-20 位，支持中英文、数字、_ 和 -');
     if (pw.length < 6 || pw.length > 64) fail('密码需 6-64 位');
     if (!validClass(className)) fail('请先选择班级（5 班 / 6 班）');
-    // 5 班：必须从名单里选；6 班：自己填，完全不查名单
+    // 5 班：必须从名单里选；6 班：不用实名，忽略任何传上来的名字，只记昵称 + 密码 + 班级
     if (className === '6') {
-      if (!validFreeName(realName)) fail('请填写自己的真实姓名（2-20 个汉字，不要带符号）');
+      realName = '';
     } else if (!NAME_LIST.includes(realName)) fail('请从名单里选自己的名字');
     if (await DL.findUser(name)) fail('这个用户名已被注册');
     const salt = crypto.randomBytes(16).toString('hex');
     const createdAt = Date.now();
     try {
-      await DL.registerWithName(name, salt, hashPassword(pw, salt), createdAt, realName, className);
+      if (className === '6') {
+        // 6 班不写 real_name 列，后台人员表显示「6 班不用实名」
+        await DL.createUser(name, salt, hashPassword(pw, salt), createdAt, '6');
+      } else {
+        await DL.registerWithName(name, salt, hashPassword(pw, salt), createdAt, realName, className);
+      }
     } catch (e) {
       if (e.isNameDup || e.isUserDup) fail(e.message);
       if (e.code === 'ER_DUP_ENTRY' || e.errno === 1062) fail('这个用户名已被注册');

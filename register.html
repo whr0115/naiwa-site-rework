@@ -44,6 +44,9 @@
     padding:6px 12px;min-height:34px;font-size:13px;cursor:pointer;white-space:nowrap}
   .mini:hover,.mini:focus-visible{background:var(--accent);color:#fff;outline:2px solid var(--accent);outline-offset:2px}
   .code-sub{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--sub)}
+  .no-name{margin:2px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;
+    background:var(--accent2);font-size:13px;line-height:1.8;color:var(--ink)}
+  .no-name b{color:var(--accent)}
   button.primary{width:100%;min-height:48px;margin-top:14px;border:1px solid var(--accent);border-radius:9px;
     background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
   button.primary:hover{background:#12663c}
@@ -78,7 +81,7 @@
 <body>
 <div class="card">
   <h1>注册</h1>
-  <p class="hint">用户名自己起；先选班级，再填真实姓名</p>
+  <p class="hint">用户名自己起；先选班级，5 班选名字、6 班不用实名</p>
   <form id="f" autocomplete="on">
     <label>用户名<input id="u" type="text" maxlength="20" autocomplete="username" autofocus></label>
     <label>密码<input id="p" type="password" maxlength="64" autocomplete="new-password"></label>
@@ -98,12 +101,9 @@
       <p class="code-sub">5 班：从名单里选自己的名字，被别人选过的会置灰。</p>
     </div>
 
-    <!-- 6 班：自己填，不按名单 -->
+    <!-- 6 班：不用实名 -->
     <div id="name-6" hidden>
-      <label>真实姓名
-        <input id="self" type="text" maxlength="20" placeholder="填写自己的真实姓名" autocomplete="off">
-      </label>
-      <p class="code-sub">6 班：自己填名字，不用名单；2-20 个汉字，别带符号。</p>
+      <div class="no-name"><b>6 班不用实名</b><br>只要昵称和密码就行，不用填真实姓名，也不查名单。</div>
     </div>
 
     <button class="primary" id="ok" type="submit">确认</button>
@@ -116,10 +116,10 @@
 <div class="mask" id="cls-mask" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cls-title">
     <h2 id="cls-title">你是哪个班？</h2>
-    <p>选完班级再填真实姓名。<br>5 班从名单里选，6 班自己填。</p>
+    <p>5 班从名单里选名字；<br>6 班不用实名，只填昵称和密码。</p>
     <div class="cls-btns">
       <button type="button" class="cls" id="c5">5 班<small>从名单里选名字</small></button>
-      <button type="button" class="cls" id="c6">6 班<small>自己填写姓名</small></button>
+      <button type="button" class="cls" id="c6">6 班<small>不用实名</small></button>
     </div>
     <button type="button" class="cls-cancel" id="c-cancel">先不选</button>
   </div>
@@ -138,7 +138,7 @@
   function $(id){return document.getElementById(id);}
 
   var names=[],chosen=null,busy=false,klass='';
-  var box=$('list'),search=$('search'),selfInput=$('self'),mask=$('cls-mask');
+  var box=$('list'),search=$('search'),mask=$('cls-mask');
 
   function api(path,opt){
     return fetch(path,Object.assign({headers:{'Content-Type':'application/json'}},opt||{}))
@@ -180,7 +180,7 @@
   function setClass(c){
     klass=c;
     closeClass();
-    $('class-txt').innerHTML=c==='5'?'已选：<b>5 班</b> · 从名单里选名字':'已选：<b>6 班</b> · 自己填写姓名';
+    $('class-txt').innerHTML=c==='5'?'已选：<b>5 班</b> · 从名单里选名字':'已选：<b>6 班</b> · 不用实名';
     $('pick-class').textContent='改班级';
     $('name-5').hidden=(c!=='5');
     $('name-6').hidden=(c!=='6');
@@ -191,7 +191,7 @@
       load();
       setTimeout(function(){search.focus();},30);
     }else{
-      setTimeout(function(){selfInput.focus();},30);
+      $('p').focus();
     }
   }
   search.addEventListener('input',function(){draw(search.value.trim());});
@@ -207,26 +207,16 @@
     }
   });
 
-  function validFreeName(v){
-    var s=String(v||'').trim();
-    if(s.length<2||s.length>20)return false;
-    if(/[<>&"'`\\\/\x00-\x1f]/.test(s))return false;
-    return /^[\u4e00-\u9fa5A-Za-z\u00b7\s]+$/.test(s);
-  }
-
   $('f').addEventListener('submit',function(e){
     e.preventDefault();
     if(busy)return;
     if(!klass){openClass();return;}          // 实名之前：先问班级，不提交
     var u=$('u').value.trim(),p=$('p').value;
     if(!u||!p){msg('请填用户名和密码');return;}
-    var realName;
+    var realName='';                         // 6 班不用实名，不传任何名字
     if(klass==='5'){
       if(!chosen){msg('请先从名单里选自己的名字');search.focus();return;}
       realName=chosen;
-    }else{
-      realName=selfInput.value.trim();
-      if(!validFreeName(realName)){msg('请填写自己的真实姓名（2-20 个汉字，别带符号）');selfInput.focus();return;}
     }
     busy=true;$('ok').disabled=true;msg('');
     api('/api/register',{method:'POST',body:JSON.stringify({

@@ -53,14 +53,13 @@
 <div class="card">
   <h1>选择名字</h1>
   <p class="hint">从名单里选自己的真实姓名，绑定一次就行。<br>游戏和排行榜只显示昵称，真实姓名只在后台人员表里能看到。</p>
-  <p class="self-line"><button type="button" class="mini" id="self-toggle">我是 6 班 · 自己填名字</button></p>
+  <p class="self-line"><button type="button" class="mini" id="self-toggle">6 班不用实名 · 直接返回</button></p>
   <div id="roster">
     <input id="search" type="search" placeholder="输入名字搜索" autocomplete="off" autofocus>
     <div id="list" role="group" aria-label="真实姓名名单"></div>
   </div>
   <div id="self-box" hidden>
-    <input id="self" type="text" maxlength="20" placeholder="填写自己的真实姓名" autocomplete="off">
-    <p class="code-sub">6 班自己填，不用名单；2-20 个汉字，别带符号。</p>
+    <p class="code-sub">6 班不需要真实姓名，点「直接返回」就能进主页；不会写任何名字到账号。</p>
   </div>
   <p class="picked" id="picked">还没选名字</p>
   <button class="primary" id="ok" type="button" disabled>确认</button>
@@ -85,10 +84,9 @@
   function msg(s){document.getElementById('msg').textContent=s||'';}
   var go=safeGo(q('go'));
   var qs=go!=='/'?'?go='+encodeURIComponent(go):'';
-  var names=[],chosen=null,busy=false,selfMode=false;
+  var names=[],chosen=null,busy=false;
   var box=document.getElementById('list'),search=document.getElementById('search'),ok=document.getElementById('ok');
-  var selfInput=document.getElementById('self'),roster=document.getElementById('roster'),
-      selfBox=document.getElementById('self-box'),toggle=document.getElementById('self-toggle');
+  var toggle=document.getElementById('self-toggle');
 
   function api(path,opt){
     var t=getToken(),h={'Content-Type':'application/json'};
@@ -110,7 +108,7 @@
         Array.prototype.forEach.call(box.querySelectorAll('.nm'),function(x){x.classList.remove('on');});
         b.classList.add('on');
         document.getElementById('picked').innerHTML='已选：<b>'+esc(chosen)+'</b>';
-        if(!selfMode)ok.disabled=false;msg('');
+        ok.disabled=false;msg('');
       });
     });
   }
@@ -118,35 +116,16 @@
     return api('/api/names',{method:'GET'}).then(function(d){names=d.list||[];draw(search.value.trim());})
       .catch(function(e){msg(e.message);});
   }
-  function validFreeName(v){
-    var t=String(v||'').trim();
-    if(t.length<2||t.length>20)return false;
-    if(/[<>&"'`\\\/\x00-\x1f]/.test(t))return false;
-    return /^[\u4e00-\u9fa5A-Za-z\u00b7\s]+$/.test(t);
-  }
-  function setSelfMode(on){
-    selfMode=on;
-    roster.hidden=on;selfBox.hidden=!on;
-    toggle.textContent=on?'我是 5 班 · 从名单里选':'我是 6 班 · 自己填名字';
-    ok.disabled=on?false:(chosen?false:true);
-    document.getElementById('picked').textContent=on?'6 班：自己填名字':'还没选名字';
-    msg('');
-    setTimeout(function(){(on?selfInput:search).focus();},30);
-  }
-  toggle.addEventListener('click',function(){setSelfMode(!selfMode);});
+  // 6 班不用实名：这个按钮不写库，直接放行回目标页
+  toggle.addEventListener('click',function(){location.replace(go);});
   function submit(){
-    var realName=selfMode?selfInput.value.trim():chosen;
-    if(!realName||busy)return;
-    if(selfMode&&!validFreeName(realName)){msg('请填写自己的真实姓名（2-20 个汉字，别带符号）');selfInput.focus();return;}
+    if(!chosen||busy)return;
     busy=true;ok.disabled=true;msg('');
-    api('/api/bind-name',{method:'POST',body:JSON.stringify({
-      name:realName,className:selfMode?'6':'5'
-    })})
+    api('/api/bind-name',{method:'POST',body:JSON.stringify({name:chosen,className:'5'})})
       .then(function(){location.replace(go);})
-      .catch(function(e){msg(e.message);busy=false;ok.disabled=false;if(!selfMode)load();});
+      .catch(function(e){msg(e.message);busy=false;ok.disabled=false;load();});
   }
   search.addEventListener('input',function(){draw(search.value.trim());});
-  selfInput.addEventListener('input',function(){ok.disabled=!validFreeName(selfInput.value.trim());});
   ok.addEventListener('click',submit);
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){search.value='';draw('');search.focus();}

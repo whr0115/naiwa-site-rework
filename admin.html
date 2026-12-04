@@ -224,7 +224,8 @@
           return '<tr>' +
             td(esc(u.id), 'dim') +
             td('<b>' + esc(u.username) + '</b>') +
-            td(u.realName ? '<b style="color:#ffd96e">' + esc(u.realName) + '</b>' : '<span class="dim">（未绑定）</span>') +
+            td(u.realName ? '<b style="color:#ffd96e">' + esc(u.realName) + '</b>'
+                : (u.className === '6' ? '<span class="dim">6 班不用实名</span>' : '<span class="dim">（未绑定）</span>')) +
             td(u.className === '5' || u.className === '6' ? '<b>' + u.className + ' 班</b>' : '<span class="dim">—</span>') +
             td(fmt(u.createdAt), 'dim') +
             td(esc(u.salt), 'hash mono') +

@@ -121,6 +121,81 @@ main {
     box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
+/* ---- 二改新增：三张圆脸选棋子（不透明背景，不用毛玻璃） ---- */
+.face-picker {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 14px 14px;
+    background: #232b42;
+    border-radius: 15px;
+    text-align: center;
+}
+.face-title {
+    color: #fff;
+    font-size: .95rem;
+    margin-bottom: 10px;
+}
+.face-title span {
+    color: #aab9d6;
+    font-size: .78rem;
+}
+.face-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.face-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px 7px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: #1b2237;
+    color: #cfd8ec;
+    cursor: pointer;
+    min-width: 76px;
+    transition: border-color .2s, transform .2s, background .2s;
+}
+.face-btn img {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: block;
+}
+.face-btn small { font-size: .72rem; }
+.face-btn:hover { background: #2c3653; transform: translateY(-2px); }
+.face-btn.active {
+    border-color: #8effac;
+    background: #2c3b4f;
+    color: #fff;
+}
+.face-btn:focus-visible { outline: 2px solid #8effac; outline-offset: 2px; }
+.face-opponent {
+    margin-top: 10px;
+    color: #cfd8ec;
+    font-size: .82rem;
+}
+.face-opponent img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin: 0 4px;
+}
+.face-hint {
+    margin-top: 8px;
+    color: #8290a8;
+    font-size: .72rem;
+    line-height: 1.6;
+}
+@media (max-width: 650px) {
+    .face-btn { min-width: 68px; }
+    .face-btn img { width: 48px; height: 48px; }
+}
+
 .ai-settings {
     display: flex;
     flex-wrap: wrap;

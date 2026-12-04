@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naiwa-gomoku-v2';
+const CACHE_NAME = 'naiwa-gomoku-v3';
 const ASSETS = [
     './',
     './index.html',
@@ -11,7 +11,13 @@ const ASSETS = [
     './icon-192.png',
     './icon-512.png',
     './pieces/black.png',
-    './pieces/white.png'
+    './pieces/white.png',
+    './pieces/face-1-black.png',
+    './pieces/face-1-white.png',
+    './pieces/face-2-black.png',
+    './pieces/face-2-white.png',
+    './pieces/face-3-black.png',
+    './pieces/face-3-white.png'
 ];
 
 // 安装Service Worker
@@ -55,7 +61,7 @@ self.addEventListener('fetch', (event) => {
     try { url = new URL(req.url); } catch (e) { return; }
     if (url.origin !== self.location.origin || !url.pathname.startsWith(SCOPE)) return;
 
-    // 棋子图片走「网络优先」：以后把 black.png / white.png 换成任意东西，
+    // 棋子图片走「网络优先」：以后把 pieces/ 下任意一张换成别的东西，
     // 刷新一次就生效，不用手动清 Service Worker；断网时回落到旧缓存。
     if (url.pathname.indexOf('/pieces/') >= 0) {
         event.respondWith(

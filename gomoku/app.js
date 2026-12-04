@@ -1,13 +1,21 @@
 /**
  * 五子棋应用主入口
  *
- * 【二改】黑白棋子改成两张图片，以后想换成猫、水果、头像、任意贴纸，
- * 直接覆盖 pieces/black.png 与 pieces/white.png 即可（透明 PNG 最佳，任意尺寸）。
- * 图片没加载出来时自动回退到原来的渐变圆子，保证离线 / 拷错文件也能玩。
- * 详细见同目录 README.md。
+ * 【二改】棋子换成贪吃蛇那 3 张圆脸脑袋：
+ *   · 三张脸各出黑底 / 白底两版（黑底算黑棋、白底算白棋，外圈纯色一眼可分）
+ *   · 玩家点一张当自己；AI（或双人模式的对方）从剩下两张里自动挑一张
+ *   · 玩家执黑 → 自己的脸用黑底、对手用白底；执白则反过来
+ *   · 图片没加载出来时先回退 pieces/black.png / white.png，再不行画回渐变圆子
+ * 想换脑袋：同名覆盖 snake/img/body-1~3.png 并重跑生成脚本，或直接替换
+ * gomoku/pieces/face-1~3-black/white.png。详细见同目录 README.md。
  */
-const PIECE_IMAGE_SRC = { black: 'pieces/black.png', white: 'pieces/white.png' };
-const PIECE_IMG_SCALE = 1.0;   // 想让贴纸比格子大一圈就改成 1.15
+const FACE_SRC = {
+    1: { black: 'pieces/face-1-black.png', white: 'pieces/face-1-white.png' },
+    2: { black: 'pieces/face-2-black.png', white: 'pieces/face-2-white.png' },
+    3: { black: 'pieces/face-3-black.png', white: 'pieces/face-3-white.png' }
+};
+const FALLBACK_SRC = { black: 'pieces/black.png', white: 'pieces/white.png' };
+const PIECE_IMG_SCALE = 1.12;  // 圆脸要看得清：比格子略大一圈（1.0 = 刚好 34px）
 
 class GomokuApp {
     constructor() {
@@ -24,6 +32,12 @@ class GomokuApp {
         this.playerColor = 'black';
         this.aiThinking = false;
 
+        // 三张圆脸：玩家选一张，对手（AI / 双人对方）从剩下两张里挑一张
+        this.facePlayer = 1;
+        this.faceOpponent = 2;
+        this.faceImgs = {};        // faceIdx -> { black: Image, white: Image }
+        this.pieceImages = {};     // 'black' / 'white' -> 当前该用的那张图
+
         // 缓存棋盘背景
         this.boardCache = null;
 
@@ -33,23 +47,84 @@ class GomokuApp {
     init() {
         this.setupCanvas();
         this.loadSettings();
+        this.pickOpponentFace();
         this.bindEvents();
         this.createBoardCache();
-        this.loadPieceImages();
+        this.loadFaceImages();
+        this.syncFaceUI();
         this.draw();
     }
 
-    /** 预加载两张棋子图片；每张到位就重画一次，失败则走渐变兜底 */
-    loadPieceImages() {
-        this.pieceImages = {};
+    /** 预加载 3 张脸 × 黑白 2 版 = 6 张；每张到位重画一次，缺失回退到旧棋子图 */
+    loadFaceImages() {
         var self = this;
-        Object.keys(PIECE_IMAGE_SRC).forEach(function (color) {
-            var img = new Image();
-            img.onload = function () { if (self.boardCache) self.draw(); };
-            img.onerror = function () { console.warn('棋子图片没找到，用回渐变圆子：' + PIECE_IMAGE_SRC[color]); };
-            img.src = PIECE_IMAGE_SRC[color];
-            self.pieceImages[color] = img;
+        Object.keys(FACE_SRC).forEach(function (idx) {
+            self.faceImgs[idx] = {};
+            Object.keys(FACE_SRC[idx]).forEach(function (color) {
+                var img = new Image();
+                img.onload = function () {
+                    self.applyFaces();
+                    if (self.boardCache) self.draw();
+                };
+                img.onerror = function () {
+                    // 单张缺失：退到原来那张纯色棋子图，再不行 drawPiece 会画渐变圆子
+                    var fb = new Image();
+                    fb.onload = function () {
+                        self.faceImgs[idx][color] = fb;
+                        self.applyFaces();
+                        if (self.boardCache) self.draw();
+                    };
+                    fb.src = FALLBACK_SRC[color];
+                };
+                img.src = FACE_SRC[idx][color];
+                self.faceImgs[idx][color] = img;
+            });
         });
+        this.applyFaces();
+    }
+
+    /** AI / 对方从「玩家没选的那两张」里随机挑一张 */
+    pickOpponentFace() {
+        var rest = [1, 2, 3].filter(function (i) { return i !== this.facePlayer; }, this);
+        this.faceOpponent = rest[Math.floor(Math.random() * rest.length)];
+    }
+
+    /** 按执子颜色，把黑棋 / 白棋各自指向对应的圆脸图 */
+    applyFaces() {
+        var blackFace = this.playerColor === 'black' ? this.facePlayer : this.faceOpponent;
+        var whiteFace = this.playerColor === 'black' ? this.faceOpponent : this.facePlayer;
+        this.pieceImages.black = this.faceImgs[blackFace] && this.faceImgs[blackFace].black;
+        this.pieceImages.white = this.faceImgs[whiteFace] && this.faceImgs[whiteFace].white;
+    }
+
+    /** 玩家点了一张脸：记下、让对手重挑、刷新选中态与棋盘 */
+    chooseFace(idx) {
+        idx = Number(idx);
+        if (!FACE_SRC[idx]) return;
+        this.facePlayer = idx;
+        this.pickOpponentFace();
+        this.saveSettings();
+        this.applyFaces();
+        this.syncFaceUI();
+        if (this.boardCache) this.draw();
+    }
+
+    /** 同步选择区的按钮高亮和「对手用哪张」提示 */
+    syncFaceUI() {
+        var self = this;
+        document.querySelectorAll('.face-btn').forEach(function (b) {
+            var on = Number(b.dataset.face) === self.facePlayer;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        var el = document.getElementById('faceOpponent');
+        if (el) {
+            el.innerHTML = (self.mode === 'pve' ? 'AI 用' : '对方用') + '：<img src="' +
+                FACE_SRC[self.faceOpponent].black + '" alt=""> 第 ' + self.faceOpponent + ' 张';
+        }
+        var note = document.getElementById('faceNote');
+        if (note) note.textContent = self.mode === 'pve'
+            ? '（AI 从另外两张里自动挑一张）' : '（对方从另外两张里自动挑一张）';
     }
 
     /**
@@ -72,6 +147,11 @@ class GomokuApp {
                     this.playerColor = settings.playerColor;
                     document.getElementById('playerColor').value = settings.playerColor;
                 }
+
+                // 恢复上次选的圆脸
+                if (settings.facePlayer && FACE_SRC[settings.facePlayer]) {
+                    this.facePlayer = Number(settings.facePlayer);
+                }
             }
         } catch (e) {
             console.log('Failed to load settings:', e);
@@ -85,7 +165,8 @@ class GomokuApp {
         try {
             const settings = {
                 aiDifficulty: parseInt(document.getElementById('aiDifficulty').value),
-                playerColor: this.playerColor
+                playerColor: this.playerColor,
+                facePlayer: this.facePlayer
             };
             localStorage.setItem('gomoku_settings', JSON.stringify(settings));
         } catch (e) {
@@ -165,6 +246,11 @@ class GomokuApp {
             btn.addEventListener('click', () => this.switchMode(btn.dataset.mode));
         });
 
+        // 选圆脸：点一张，AI / 对方从剩下两张里自动挑一张
+        document.querySelectorAll('.face-btn').forEach(btn => {
+            btn.addEventListener('click', () => this.chooseFace(btn.dataset.face));
+        });
+
         // AI设置
         document.getElementById('aiDifficulty').addEventListener('change', (e) => {
             this.ai.setDepth(parseInt(e.target.value));
@@ -173,6 +259,7 @@ class GomokuApp {
 
         document.getElementById('playerColor').addEventListener('change', (e) => {
             this.playerColor = e.target.value;
+            this.applyFaces();          // 执子颜色变了，黑白底要跟着对调
             this.saveSettings();
             this.restartGame();
         });
@@ -253,6 +340,7 @@ class GomokuApp {
 
         // 显示/隐藏AI设置
         document.getElementById('aiSettings').style.display = mode === 'pve' ? 'flex' : 'none';
+        this.syncFaceUI();
 
         this.restartGame();
     }
@@ -275,6 +363,10 @@ class GomokuApp {
     restartGame() {
         this.game.init();
         this.aiThinking = false;
+        // 每开一局，AI / 对方重新从剩下两张里挑一张
+        this.pickOpponentFace();
+        this.applyFaces();
+        this.syncFaceUI();
         this.draw();
         this.updateStatus();
 
@@ -447,7 +539,7 @@ class GomokuApp {
         ctx.shadowOffsetX = 3;
         ctx.shadowOffsetY = 3;
 
-        // 【二改】优先画图片棋子：透明 PNG 原样贴到交叉点上，不裁成圆形
+        // 【二改】优先画圆脸棋子：黑底 / 白底成品图原样贴到交叉点上
         var img = this.pieceImages && this.pieceImages[color];
         if (img && img.complete && img.naturalWidth > 0) {
             var d = radius * 2 * PIECE_IMG_SCALE;
@@ -525,10 +617,10 @@ class GomokuApp {
         const x = this.padding + lastMove.col * this.cellSize;
         const y = this.padding + lastMove.row * this.cellSize;
 
-        // 在最后落子位置画一个小红点
+        // 最后落子的小红点挪到棋子右上角，别盖住圆脸
         ctx.fillStyle = '#FF4444';
         ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.arc(x + this.pieceRadius * 0.78, y - this.pieceRadius * 0.78, 3.5, 0, Math.PI * 2);
         ctx.fill();
     }
 }
