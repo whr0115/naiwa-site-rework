@@ -62,6 +62,7 @@ class GomokuApp {
         this.loadFaceImages();
         this.syncFaceUI();
         this.draw();
+        this.updateStatus();      // 初始状态栏也按当前选中的脸写名字（含 localStorage 恢复）
     }
 
     /** 预加载 3 张脸 × 黑白 2 版 = 6 张；每张到位重画一次，缺失回退到旧棋子图 */
@@ -115,7 +116,16 @@ class GomokuApp {
         this.saveSettings();
         this.applyFaces();
         this.syncFaceUI();
+        if (!this.game.gameOver) this.updateStatus();   // 换脸后状态栏名字跟着变
         if (this.boardCache) this.draw();
+    }
+
+    /** 这一局黑棋 / 白棋各对应哪张脸 → 直接返回名字。
+     *  玩家执黑：黑=自己选的，白=对手；执白则对调。 */
+    faceNameFor(color) {
+        const blackFace = this.playerColor === 'black' ? this.facePlayer : this.faceOpponent;
+        const whiteFace = this.playerColor === 'black' ? this.faceOpponent : this.facePlayer;
+        return color === 'black' ? FACE_LABELS[blackFace] : FACE_LABELS[whiteFace];
     }
 
     /** 同步选择区的按钮高亮和「对手用哪张」提示 */
@@ -128,12 +138,11 @@ class GomokuApp {
         });
         var el = document.getElementById('faceOpponent');
         if (el) {
-            el.innerHTML = (self.mode === 'pve' ? 'AI 用' : '对方用') + '：<img src="' +
+            el.innerHTML = '对手用：<img src="' +
                 FACE_SRC[self.faceOpponent].black + '" alt=""> ' + FACE_LABELS[self.faceOpponent];
         }
         var note = document.getElementById('faceNote');
-        if (note) note.textContent = self.mode === 'pve'
-            ? '（AI 从另外两张里自动挑一张）' : '（对方从另外两张里自动挑一张）';
+        if (note) note.textContent = '（对手从另外两张里自动挑一张）';
     }
 
     /**
@@ -321,7 +330,7 @@ class GomokuApp {
 
     async aiMove() {
         this.aiThinking = true;
-        this.updateStatus('AI思考中...');
+        this.updateStatus(this.faceNameFor(this.game.currentPlayer) + ' 思考中…');
 
         // 使用setTimeout让UI有机会更新
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -408,19 +417,17 @@ class GomokuApp {
             return;
         }
 
+        // 一律直呼名字：不写「黑方 / 白方」，也不写「AI / 你」
         if (this.game.gameOver) {
             if (this.game.winner === 'draw') {
                 status.textContent = '平局！';
             } else {
-                const winnerName = this.game.winner === 'black' ? '黑方' : '白方';
-                status.textContent = `${winnerName}获胜！`;
+                status.textContent = this.faceNameFor(this.game.winner) + ' 获胜！';
             }
-            status.className = 'status';
         } else {
-            const playerName = this.game.currentPlayer === 'black' ? '黑方' : '白方';
-            status.textContent = `${playerName}回合`;
-            status.className = `status ${this.game.currentPlayer}-turn`;
+            status.textContent = '轮到 ' + this.faceNameFor(this.game.currentPlayer);
         }
+        status.className = 'status';
     }
 
     showGameOver() {
@@ -430,22 +437,11 @@ class GomokuApp {
 
         if (this.game.winner === 'draw') {
             title.textContent = '平局';
-            message.textContent = '棋盘已满，双方不分胜负！';
+            message.textContent = '棋盘已满，不分胜负！';
         } else {
-            const winnerName = this.game.winner === 'black' ? '黑方' : '白方';
-
-            if (this.mode === 'pve') {
-                if (this.game.winner === this.playerColor) {
-                    title.textContent = '恭喜获胜！';
-                    message.textContent = '你击败了AI！';
-                } else {
-                    title.textContent = 'AI获胜';
-                    message.textContent = '再接再厉！';
-                }
-            } else {
-                title.textContent = `${winnerName}获胜！`;
-                message.textContent = '精彩的对局！';
-            }
+            // 结局只写名字：谁赢就写谁，不区分人机 / 双人，不出现「AI」「你」「黑方」「白方」
+            title.textContent = this.faceNameFor(this.game.winner) + ' 获胜！';
+            message.textContent = '精彩的一局，再来一盘？';
         }
 
         modal.style.display = 'flex';

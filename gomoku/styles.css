@@ -54,14 +54,6 @@ header h1 {
     display: inline-block;
 }
 
-.status.black-turn::before {
-    content: '⚫ ';
-}
-
-.status.white-turn::before {
-    content: '⚪ ';
-}
-
 main {
     display: flex;
     flex-direction: column;
