@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f23">
 <link rel="icon" href="data:,">
-<title>全服互扔奶球 · 奶蛙宇宙</title>
+<title>全服互扔奶球 · 奶皮宇宙</title>
 <style>
   *{box-sizing:border-box}
   :root{
@@ -107,7 +107,7 @@
 
 <div class="wrap">
   <h1>🥛 <em>全服互扔奶球</em></h1>
-  <p class="sub">进房只能干一件事：点谁就朝谁泼一杯奶球。被砸中的人头像变豆公主 🥛，全服一起看战报。<br>
+  <p class="sub">进房只能干一件事：点谁就朝谁泼一杯奶球。被砸中的人头像糊一脸奶 🥛，屋里一起看战报。<br>
     共用一个云端账号，不用再注册；扔一下缓 0.9 秒，别把魔王淹了。</p>
 
   <div class="two">
@@ -160,7 +160,8 @@
   var $=function(s){return document.querySelector(s);};
   var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-  var BOTS=['豆公主','憋笑魔王','摇铃僧','铁桶队长','刀盾狗','冰霜书吏'];
+  /* 与《奶娃传》角色无关的本机 AI 代号 */
+  var BOTS=['青团','麻薯','阿橘','芝麻','锅贴','汤圆','年糕','花卷'];
   var me='', board=[], myStats={thrown:0,hit:0,bestHit:0};
   var feedTimer=null, cooling=false, seq=0;
 
@@ -186,8 +187,9 @@
   function hhmm(ts){var d=new Date(Number(ts));if(isNaN(d.getTime()))return '';
     function p(n){return n<10?'0'+n:''+n;}return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
   function faceOf(name){
-    if(name==='豆公主')return '👸';if(name==='憋笑魔王')return '😈';if(name==='摇铃僧')return '🔔';
-    if(name==='铁桶队长')return '🪣';if(name==='刀盾狗')return '🐶';if(name==='冰霜书吏')return '🧊';
+    /* 本机 AI 代号对应图标，与《奶娃传》角色无关 */
+    var icons={'青团':'🍡','麻薯':'🍥','阿橘':'🍊','芝麻':'⚫','锅贴':'🥟','汤圆':'⚪','年糕':'🍚','花卷':'🌀'};
+    if(icons[name])return icons[name];
     var pool=['🐸','🐰','🐱','🦊','🐼','🐯','🐨','🐙','🦄','🐧'],h=0;
     for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
     return pool[h%pool.length];
@@ -245,13 +247,13 @@
   function botTick(){
     var a=BOTS[Math.floor(Math.random()*BOTS.length)],b=BOTS[Math.floor(Math.random()*BOTS.length)];
     if(a===b)return;
-    var hit=Math.random()<0.62;
+    var hit=Math.random()<0.80;
     if(hit){findRow(b).hit++;findRow(a).thrown++;}
     pushFeed([{at:Date.now(),kind:hit?'bot-hit':'bot-miss',to:b,
       text:hit?(a+' 砸中了 '+b+' 🥛'):(a+' 手一滑，奶球飞了')}]);
     // 机器人偶尔也朝你扔
-    if(Math.random()<0.28){
-      var h2=Math.random()<0.5;
+    if(Math.random()<0.55){
+      var h2=Math.random()<0.68;
       if(h2){findRow(me).hit++;findRow(a).thrown++;}
       pushFeed([{at:Date.now()+1,kind:h2?'bot-hit':'bot-miss',to:me,
         text:h2?(a+' 反手泼了你一脸 🥛'):(a+' 想偷袭你，没砸着')}]);
@@ -268,9 +270,9 @@
       text:hit?(me+' 砸中了 '+to+' 🥛'):(me+' 砸歪了，奶球飞进魔王汤里')};
     if(hit){findRow(to).hit++;myStats.thrown++;findRow(me).thrown++;}
     var back=null;
-    if(Math.random()<0.35){
+    if(Math.random()<0.65){
       var b=BOTS[Math.floor(Math.random()*BOTS.length)];
-      var bh=Math.random()<0.5;
+      var bh=Math.random()<0.68;
       if(bh){findRow(me).hit++;findRow(b).thrown++;}
       back={at:Date.now()+1,kind:bh?'bot-hit':'bot-miss',to:me,
         text:bh?(b+' 回敬了你一下 🥛'):(b+' 想还手，没砸着')};
@@ -289,7 +291,7 @@
   saveStats();drawRoom();drawBoards();
   say('离线版 · 屋里都是 AI 机器人，点一下头像就泼出去','');
   pushFeed([{at:Date.now(),kind:'sys',to:'',text:'离线模拟已启动，'+BOTS.length+' 个机器人入场'}]);
-  feedTimer=setInterval(function(){if(!document.hidden)botTick();},2500);
+  feedTimer=setInterval(function(){if(!document.hidden)botTick();},1500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)botTick();});
   window.addEventListener('pagehide',function(){if(feedTimer)clearInterval(feedTimer);});
   window.__milk={state:function(){return {me:me,seq:seq,board:board,players:[me].concat(BOTS),

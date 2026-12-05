@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f23">
 <link rel="icon" href="data:,">
-<title>反向跳一跳 · 奶蛙宇宙</title>
+<title>反向跳一跳 · 奶皮宇宙</title>
 <style>
   *{box-sizing:border-box}
   /* ★ 长按蓄力不弹浏览器系统菜单（iOS Safari 的「拷贝/共享/翻译/阅读模式」、
@@ -146,7 +146,7 @@
 
   <div class="foot">
     纯前端 Canvas，30fps + DPR 限 1.5，2 核 2G 机器上不占后端。<br>
-    最高分键 <code>naiwa:jump-best</code>，和贪吃蛇最高分一样随云存档自动同步；<a href="./">回目录</a>。
+    最高分键 <code>naiwa:jump-best</code>，和贪吃皮最高分一样随云存档自动同步；<a href="./">回目录</a>。
   </div>
 </div>
 
@@ -326,7 +326,7 @@
     var dt=Math.min(0.05,(t-lastT)/1000); lastT=t;
     // 切后台彻底不画，回来不补帧（避免一口气追几百毫秒的 dt）
     if(document.hidden){ acc=0; return; }
-    // 锁 FPS（30fps，2G 友好；与贪吃蛇 / 奶娃传一致）
+    // 锁 FPS（30fps，2G 友好；与贪吃皮 / 奶皮传一致）
     acc+=dt; if(acc<1/FPS) return;
     var s=acc; acc=0;
     step(s); draw();

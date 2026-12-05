@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
-# 勇者奶蛙传 · 纯离线 APK 零依赖手工打包（已实测出包）
+# 奶皮传 · 纯离线 APK 零依赖手工打包（已实测出包）
 #
 # 不用 Android Studio、不用 Gradle、不拉任何 Maven 依赖。
 # 只用 Android SDK build-tools 的 4 个二进制 + android.jar + ECJ 编译器。
 # 全程离线可复现：先跑一次 ./fetch-tools.sh 备好工具链，之后断网也能打。
 #
 #   ./fetch-tools.sh       # 第一次：从国内镜像下载工具链（约 120 MB）
-#   ./build-apk.sh         # 输出 dist/勇者奶蛙传-离线版.apk
+#   ./build-apk.sh         # 输出 dist/奶皮传-离线版.apk
 #
 # 也可手动指定工具路径：AAPT2 / D8 / ZIPALIGN / APKSIGNER /
 #                       ANDROID_JAR / ECJ_JAR / JAVA / TOOLS_DIR
@@ -30,7 +30,7 @@ SRC="$ROOT/android-webview/app/src/main"
 WWW="$ROOT/www"
 OUT="$HERE/build"
 DIST="$HERE/dist"
-APK_NAME="勇者奶蛙传-离线版.apk"
+APK_NAME="奶皮传-离线版.apk"
 
 # build-tools 的 zipalign / aapt2 自带 libc++，别去系统里找
 export LD_LIBRARY_PATH="$TOOLS/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
@@ -96,11 +96,16 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         raise SystemExit('base.apk 里已有 classes.dex，冲突')
     z.write(dex, 'classes.dex')
     n = 0
+    # 音频/视频必须 STORED：原生 MediaPlayer 用 AssetFileDescriptor(openFd)
+    # 直接读 assets，压缩过的 asset 拿不到文件描述符，1.mp3 会静默不播。
+    # aapt2 本来就对 mp3 不压缩，手工组装要保持同一规则。
+    MEDIA = ('.mp3', '.mp4', '.ogg', '.wav', '.m4a', '.webm', '.3gp')
     for root, dirs, files in os.walk(www):
         for f in files:
             p = os.path.join(root, f)
             arc = 'assets/www/' + os.path.relpath(p, www).replace(os.sep, '/')
-            z.write(p, arc)
+            ct = zipfile.ZIP_STORED if f.lower().endswith(MEDIA) else zipfile.ZIP_DEFLATED
+            z.write(p, arc, compress_type=ct)
             n += 1
     print('  打入 www 文件:', n)
 
@@ -108,6 +113,9 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
 z = zipfile.ZipFile(out)
 i = z.getinfo('resources.arsc')
 assert i.compress_type == zipfile.ZIP_STORED, 'resources.arsc 不是 STORED'
+if 'assets/www/1.mp3' in z.namelist():
+    assert z.getinfo('assets/www/1.mp3').compress_type == zipfile.ZIP_STORED, '1.mp3 被压缩，原生播放会失效'
+    print('  1.mp3: STORED（原生 MediaPlayer 可读）✓')
 z.close()
 print('  resources.arsc: STORED ✓')
 PY

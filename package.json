@@ -2,7 +2,7 @@
   "name": "naiwa-offline-apk",
   "version": "1.0.0",
   "private": true,
-  "description": "勇者奶蛙传 · 纯离线 APK 源码（无服务器、无后端、真人匹配全改 AI 机器人）",
+  "description": "勇者奶皮传 · 纯离线 APK 源码（无服务器、无后端、真人匹配全改 AI 机器人）",
   "scripts": {
     "cap:add": "cap add android",
     "cap:sync": "cap sync",

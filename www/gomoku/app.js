@@ -1,5 +1,5 @@
 /**
- * 五子棋应用主入口
+ * 三国志应用主入口
  *
  * 【二改】棋子换成三张人物照片的圆脸：
  *   · 三张脸各出黑底 / 白底两版（黑底算黑棋、白底算白棋，外圈纯色一眼可分）
@@ -19,11 +19,11 @@ const FALLBACK_SRC = { black: 'pieces/black.png', white: 'pieces/white.png' };
 const FACE_LABELS = { 1: '孙鹏玲', 2: '张悦', 3: '陈富国' };
 const PIECE_IMG_SCALE = 1.12;  // 圆脸要看得清：比格子略大一圈（1.0 = 刚好 34px）
 
-/* ---- AI 温和削弱 ----
- * 默认搜索深度 3 → 2，且有一定概率不选最优、改挑靠前的次优点。
- * 想调难度只改这两个数：AI_DEPTH / AI_SOFT_RATE（0 = 完全不防水）。 */
-const AI_DEPTH = 2;
-const AI_SOFT_RATE = 0.3;
+/* ---- AI 加强 ----
+ * 搜索深度 2 → 3，放水率 0.3 → 0（每步都走最优）。
+ * 想调难度只改这两个数：AI_DEPTH / AI_SOFT_RATE。 */
+const AI_DEPTH = 3;
+const AI_SOFT_RATE = 0;
 
 class GomokuApp {
     constructor() {
@@ -31,7 +31,7 @@ class GomokuApp {
         this.ctx = this.canvas.getContext('2d');
         this.game = new GomokuGame(15);
         this.ai = new GomokuAI(AI_DEPTH);
-        this.aiEasy = new GomokuAI(1);      // 「对战机器人·入门」用更弱的 AI
+        this.aiEasy = new GomokuAI(2);      // 「对战机器人·入门」用更弱的 AI
 
         this.cellSize = 40;
         this.padding = 20;
@@ -338,7 +338,7 @@ class GomokuApp {
         const engine = this.mode === 'pvp' ? this.aiEasy : this.ai;
         let move = engine.getBestMove(this.game);
 
-        // 削弱：一部分回合不走最优，从评分靠前的候选里挑一个次优点。
+        // 放水开关保留（AI_SOFT_RATE=0 时整段不生效），方便以后调难度。
         // 只在前 4 个候选里换，不会离谱到随便下在角落；也保留必要的防守感。
         if (move && Math.random() < AI_SOFT_RATE && typeof engine.getCandidateMoves === 'function') {
           const pool = engine.getCandidateMoves(this.game).slice(0, 4);
@@ -467,7 +467,7 @@ class GomokuApp {
             else if(result==='lose') d.lose=(d.lose||0)+1;
             else d.draw=(d.draw||0)+1;
             localStorage.setItem(K,JSON.stringify(d));
-            window.NAIWA_LOCAL_SCORE&&window.NAIWA_LOCAL_SCORE('五子棋',d.win||0,'累计胜局');
+            window.NAIWA_LOCAL_SCORE&&window.NAIWA_LOCAL_SCORE('三国志',d.win||0,'累计胜局');
         } catch (e) {}
     }
 

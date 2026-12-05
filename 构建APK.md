@@ -103,7 +103,7 @@ web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
 | 文件 | 放哪里 | 作用 |
 |---|---|---|
 | `数学.pdf` 等 6 本 | `www/PDF/` | 课本页 |
-| `1.mp3` | `www/` | 贪吃蛇 BGM |
+| `1.mp3` | `www/` | 贪吃皮 BGM |
 | `011.mp4` | `www/` | 陈富国行动片头 |
 
 ---
@@ -120,7 +120,7 @@ web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
 不会。没有 `INTERNET` 权限，`www/` 里也没有任何 `/api` 或跨域请求；首页一言是本地句池。
 
 **Q：AI 机器人在哪？**
-贪吃蛇场上 4 个、扔奶球 6 个、五子棋两种模式各一个、陈富国行动榜单里 3 个练习对手。
+贪吃皮场上 4 个、扔奶球 6 个、三国志两种模式各一个、陈富国行动榜单里 3 个练习对手。
 
 
 ---
@@ -134,7 +134,7 @@ web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
 ```bash
 cd standalone
 ./fetch-tools.sh     # 第一次：腾讯云镜像下载工具链，约 120 MB
-./build-apk.sh       # → dist/勇者奶蛙传-离线版.apk
+./build-apk.sh       # → dist/勇者奶皮传-离线版.apk
 ```
 
 `fetch-tools.sh` 只取需要的文件：
@@ -168,13 +168,13 @@ cd standalone
 ### 产物自检
 
 ```bash
-$ apksigner verify --verbose 勇者奶蛙传-离线版.apk
+$ apksigner verify --verbose 勇者奶皮传-离线版.apk
 Verifies
 Verified using v1 scheme (JAR signing): true
 Verified using v2 scheme (APK Signature Scheme v2): true
 Verified using v3 scheme (APK Signature Scheme v3): true
 
-$ aapt2 dump badging 勇者奶蛙传-离线版.apk
+$ aapt2 dump badging 勇者奶皮传-离线版.apk
 package: name='com.naiwa.offline' versionCode='1' versionName='1.0'
 sdkVersion:'23'  targetSdkVersion:'34'
 launchable-activity: name='com.naiwa.offline.MainActivity'
@@ -216,3 +216,7 @@ Android 11+（targetSdk ≥ 30）解析阶段直接拒绝安装。
 > 别用「把 targetSdk 降到 29」绕开 —— 那是掩盖问题，不是修问题。
 
 完整的逐步原理、4 个坑与全部验证命令见 `standalone/编译流程复现.md`。
+
+### 坑 5 · 启动曲没声音
+`assets/www/1.mp3` 必须以 STORED（未压缩）打进包，原生 `openFd()` 才读得到。
+`build-apk.sh` 已对媒体扩展名强制不压缩并自检；详见 `standalone/编译流程复现.md`。

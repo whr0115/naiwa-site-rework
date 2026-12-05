@@ -3406,13 +3406,15 @@
    *   onJoined / onGameState / onDied / onLeaderboard / onNet / onPowerUp
    * 所以 snake/game.js 里 Game / Renderer / Input / HUD 一行都不用改。
    * ===================================================================== */
-  var BOT_NAMES = ['豆公主', '憋笑魔王', '摇铃僧', '铁桶队长', '刀盾狗', '冰霜书吏'];
+  /* 机器人昵称：全新一组，与《奶娃传》角色、与人名名单都无关，
+ * 只是本机 AI 的代号，随便叫的。要改只改这一行。 */
+  var BOT_NAMES = ['青团', '麻薯', '阿橘', '芝麻', '锅贴', '汤圆', '年糕', '花卷'];
   var SKIN_COLORS_LOCAL = null;   // 用 game.js 后面定义的 SKIN_COLORS，延迟取
   var SKIN_PATTERNS_LOCAL = ['solid', 'gradient', 'striped', 'dotted'];
   var CFG = {
     W: 3000, H: 3000, TICK_MS: 1000 / 30,
     SPEED: 6, BOOST_MUL: 2, SEG_R: 12, SPACING: 8,
-    FOOD_N: 110, BOT_N: 4, BOT_DECISION_MS: 260, RESPAWN_MS: 4000,
+    FOOD_N: 130, BOT_N: 6, BOT_DECISION_MS: 130, RESPAWN_MS: 3000,
     HEAD_R: 15, INIT_LEN: 10
   };
 
@@ -3428,10 +3430,10 @@
       this.lastAt = 0;
       this.wanderAt = 0;
       this.wanderDir = snake.direction;
-      this.DANGER = 110; this.FOOD_R = 220; this.WALL = 200;
+      this.DANGER = 150; this.FOOD_R = 340; this.WALL = 200;
     }
     norm(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
-    smooth(cur, target) { return cur + this.norm(target - cur) * 0.22; }
+    smooth(cur, target) { return cur + this.norm(target - cur) * 0.35; }
     danger(head, snakes) {
       let best = null, bd = Infinity;
       for (const s of snakes.values()) {
@@ -3455,6 +3457,15 @@
       }
       return best;
     }
+    /* 拦截：把玩家头部前方一点当目标，制造压迫感（本机 AI 加强） */
+    hunt(head, snakes) {
+      const p = snakes.get('local_player');
+      if (!p || !p.isAlive || !p.segments || !p.segments.length) return null;
+      const h = p.segments[0].position;
+      const lead = 90;
+      return { x: wrap(h.x + Math.cos(p.direction) * lead, CFG.W),
+               y: wrap(h.y + Math.sin(p.direction) * lead, CFG.H) };
+    }
     update(now, snakes, foods) {
       if (now - this.lastAt < CFG.BOT_DECISION_MS) return { direction: this.dir, boost: false };
       this.lastAt = now;
@@ -3462,11 +3473,21 @@
       const head = this.snake.segments[0].position;
       const d = this.danger(head, snakes);
       if (d !== null) { this.dir = d; return { direction: this.dir, boost: false }; }
-      // 35% 的决策不追最优食物，随便逛，玩家更好躲
-      const target = Math.random() < 0.35 ? null : this.food(head, foods);
+      // 一部分机器人专门拦玩家头前方，摁着玩家折腾
+      if (Math.random() < 0.32) {
+        const hp = this.hunt(head, snakes);
+        if (hp) {
+          const t = Math.atan2(hp.y - head.y, hp.x - head.x);
+          this.dir = this.smooth(this.dir, t);
+          return { direction: this.dir, boost: Math.random() < 0.25 };
+        }
+      }
+      // 只留 10% 随便逛，其余时间死盯食物（AI 加强）
+      const target = Math.random() < 0.10 ? null : this.food(head, foods);
       if (target) {
-        this.dir = Math.atan2(target.y - head.y, target.x - head.x);
-        return { direction: this.dir, boost: false };
+        const t = Math.atan2(target.y - head.y, target.x - head.x);
+        this.dir = this.smooth(this.dir, t);
+        return { direction: this.dir, boost: Math.random() < 0.18 };
       }
       if (now - this.wanderAt > 2000 + Math.random() * 3000) {
         this.wanderDir += (Math.random() - 0.5) * Math.PI * 0.5;
@@ -3617,7 +3638,7 @@
         } else {
           const bot = this.bots.get(id);
           const d = bot ? bot.update(now, this.players, this.foods) : { direction: s.direction, boost: false };
-          dir = d.direction; boost = false;   // 机器人不冲刺
+          dir = d.direction; boost = !!d.boost;   // AI 加强：追击时允许短冲刺
         }
         s.direction = dir; s.isBoosting = boost;
         this.moveSnake(s, boost);
@@ -5318,7 +5339,7 @@
     // 离线版：写进本机成绩表，同时记一份到主页的「本机成绩」
     snakeApi("offline://snake/score", "POST", { score, length, skin: skinSelector?.getSkin() })
       .then(refreshSnakeRank).catch(() => {});
-    try { window.NAIWA_LOCAL_SCORE && window.NAIWA_LOCAL_SCORE("贪吃蛇", score, "长度 " + length); } catch (e) {}
+    try { window.NAIWA_LOCAL_SCORE && window.NAIWA_LOCAL_SCORE("贪吃皮", score, "长度 " + length); } catch (e) {}
   };
   game.onRespawn = () => {
     deathScreen.classList.add("hidden");

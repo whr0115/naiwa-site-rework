@@ -1,5 +1,5 @@
 /**
- * 五子棋游戏核心逻辑
+ * 三国志游戏核心逻辑
  */
 class GomokuGame {
     constructor(size = 15) {

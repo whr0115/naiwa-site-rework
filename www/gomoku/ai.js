@@ -1,5 +1,5 @@
 /**
- * 五子棋AI - 使用Minimax算法和Alpha-Beta剪枝
+ * 三国志AI - 使用Minimax算法和Alpha-Beta剪枝
  */
 class GomokuAI {
     constructor(depth = 3, breadth = 15) {

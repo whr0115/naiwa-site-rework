@@ -1,5 +1,5 @@
 // =============================================================================
-// 勇者奶蛙传 · 游戏主逻辑（由原站 Vite 产物 main-*.js 反混淆还原）
+// 勇者奶皮传 · 游戏主逻辑（由原站 Vite 产物 main-*.js 反混淆还原）
 //   游戏配置 → 资源清单 → 存档 → 音频 → 输入 → 实体类 → 主场景 → 大厅/UI/启动
 // 从 ./shared.js 导入核心模块，从 ./phaser-*.js 导入 Phaser 3 引擎。
 // 注：压缩已丢失原始变量名，下方名称为按语义推断；逻辑与原版完全一致。
@@ -4478,7 +4478,7 @@ ge.innerHTML = `
   <section data-screen="title" class="screen title-screen leyuan-title">
     <div class="title-background"></div>
     <div class="leyuan-title-tools"><button class="icon-btn" data-action="fullscreen" aria-label="全屏">${T("expand")}</button><button class="icon-btn" data-action="settings" aria-label="设置">${T("settings")}</button></div>
-    <div class="leyuan-entry-copy"><p class="leyuan-eyebrow">七章冒险 · 从这里出发</p><h1>勇者奶蛙传</h1><p class="leyuan-subtitle">关于如何从憋笑魔王手中<br>救下公主这件事</p><div class="leyuan-entry-actions"><button class="primary start-button" id="start-button" disabled>${T("play")}<span>正在准备…</span>${T("arrow")}</button><button id="continue-button" class="secondary continue-button hidden">继续冒险<span>恢复本机保存的进度</span></button></div><div class="best-chip" id="best-chip"></div><p class="leyuan-entry-hint">电脑键盘 / 手机触控 · 进度保存在本机</p></div>
+    <div class="leyuan-entry-copy"><p class="leyuan-eyebrow">七章冒险 · 从这里出发</p><h1>勇者奶皮传</h1><p class="leyuan-subtitle">关于如何从憋笑魔王手中<br>救下公主这件事</p><div class="leyuan-entry-actions"><button class="primary start-button" id="start-button" disabled>${T("play")}<span>正在准备…</span>${T("arrow")}</button><button id="continue-button" class="secondary continue-button hidden">继续冒险<span>恢复本机保存的进度</span></button></div><div class="best-chip" id="best-chip"></div><p class="leyuan-entry-hint">电脑键盘 / 手机触控 · 进度保存在本机</p></div>
   </section>
   <section data-screen="new-run-confirm" class="screen modal-screen hidden"><div class="small-modal"><div class="eyebrow">已有未完成的冒险</div><h2>重新出发？</h2><p>新开一局会覆盖本机保存的进度。<br>想接着玩，请返回后选择“继续冒险”。</p><button id="confirm-new-run" class="primary">确认重新开始</button><button id="cancel-new-run" class="secondary">返回</button></div></section><section data-screen="upgrade" class="screen modal-screen hidden"><div class="upgrade-content"><div class="eyebrow">有点上头了</div><h2>选一招，更离谱。</h2><p>选择招式强化或被动技能 · 奶球始终可手动发射</p><div id="upgrade-cards"></div><small>战斗已暂停，慢慢选。</small></div></section>
   <section data-screen="pause" class="screen modal-screen hidden"><div class="small-modal"><div class="eyebrow">勇者休息中</div><h2>歇会儿，再笑。</h2><p>战斗和计时已经暂停，可切回手机桌面休息。<br>保留此页面，回来点“继续营救”。关卡进度自动保存在本机，可从标题页继续。</p><button class="primary" data-action="resume">${T("play")}继续营救</button><button class="secondary" data-action="rest">暂离休息 · 保留本局</button><button class="secondary" data-action="settings">声音与画面</button><button class="text-btn" data-action="home">返回标题</button></div></section>
@@ -5268,7 +5268,7 @@ async function La() {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: "勇者奶蛙传：关于如何从憋笑魔王手中救下公主这件事",
+        title: "勇者奶皮传：关于如何从憋笑魔王手中救下公主这件事",
         text: t,
         url: a,
       });
@@ -5336,7 +5336,7 @@ async function Ma() {
       const n = URL.createObjectURL(s),
         c = document.createElement("a");
       ((c.href = n),
-        (c.download = "勇者奶蛙传-我的营救战绩.png"),
+        (c.download = "勇者奶皮传-我的营救战绩.png"),
         c.click(),
         setTimeout(() => URL.revokeObjectURL(n), 2e3),
         V("战绩图片已生成"));

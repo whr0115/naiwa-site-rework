@@ -1,6 +1,8 @@
 package com.naiwa.offline;
 
 import android.app.Activity;
+import android.content.res.AssetFileDescriptor;
+import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.webkit.WebChromeClient;
@@ -34,6 +36,7 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + PREFIX + "index.html";
 
     private WebView web;
+    private MediaPlayer bgm;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +75,29 @@ public class MainActivity extends Activity {
         });
 
         if (savedInstanceState == null) web.loadUrl(START);
+        startBgm();   // 打开应用就播 1.mp3，循环；页面切换也不会断
+    }
+
+    /**
+     * 启动 BGM：用原生 MediaPlayer 而不是网页 <audio>，
+     * 这样从主页跳进任意游戏页面都不会中断，也不依赖 WebView 的自动播放策略。
+     * 音频文件就是用户给的 1.mp3，放在 assets/www/1.mp3。
+     * 文件缺失时静默跳过，不影响应用启动。
+     */
+    private void startBgm() {
+        try {
+            if (bgm != null) return;
+            bgm = new MediaPlayer();
+            AssetFileDescriptor afd = getAssets().openFd("www/1.mp3");
+            bgm.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            bgm.setLooping(true);
+            bgm.setVolume(0.65f, 0.65f);
+            bgm.prepare();
+            bgm.start();
+        } catch (Exception e) {
+            bgm = null;   // 没放 1.mp3 也照常进游戏
+        }
     }
 
     /** 把虚拟 URL 翻译成 assets/www/ 下的真实文件 */
@@ -147,7 +173,18 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.destroy(); web = null; super.onDestroy(); }
+    @Override protected void onPause() {
+        super.onPause(); web.onPause();
+        // 只暂停不释放：回到前台接着播；localStorage 也原样留在应用数据里
+        if (bgm != null) { try { bgm.pause(); } catch (Exception ignored) {} }
+    }
+    @Override protected void onResume() {
+        super.onResume(); web.onResume();
+        if (bgm != null) { try { bgm.start(); } catch (Exception ignored) {} }
+        else startBgm();
+    }
+    @Override protected void onDestroy() {
+        if (bgm != null) { try { bgm.stop(); bgm.release(); } catch (Exception ignored) {} bgm = null; }
+        web.destroy(); web = null; super.onDestroy();
+    }
 }

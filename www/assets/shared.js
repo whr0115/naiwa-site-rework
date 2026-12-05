@@ -1,5 +1,5 @@
 // =============================================================================
-// 勇者奶蛙传 · 共享核心模块（由原站 Vite 产物 game-*.js 反混淆还原）
+// 勇者奶皮传 · 共享核心模块（由原站 Vite 产物 game-*.js 反混淆还原）
 //   关卡配置 chapters / 默认配置 / 角色名 kindNames / 存档读写 / 加载界面 /
 //   运行时状态类 RunState 等，供主逻辑 main.js 导入。
 // 注：压缩已丢失原始变量名，下方名称为按语义推断；逻辑与原版完全一致。
@@ -124,9 +124,9 @@ function ie() {
   const r = document.createElement("section");
   ((r.className = "leyuan-loading"),
     r.setAttribute("aria-busy", "true"),
-    r.setAttribute("aria-label", "正在加载勇者奶蛙传"),
+    r.setAttribute("aria-label", "正在加载勇者奶皮传"),
     (r.innerHTML =
-      '<div class="leyuan-loading-frame"><div class="leyuan-entry-copy"><p class="leyuan-eyebrow">七章冒险 · 从这里出发</p><h1>勇者奶蛙传</h1><p class="leyuan-subtitle">关于如何从憋笑魔王手中<br>救下公主这件事</p><div class="leyuan-loading-content"><p class="leyuan-loading-note" role="status" aria-live="polite">正在准备冒险…</p><progress max="100" value="0" aria-label="游戏加载进度"></progress><span class="leyuan-loading-count">0%</span><button class="leyuan-load-retry" hidden>重试加载</button></div></div></div>'),
+      '<div class="leyuan-loading-frame"><div class="leyuan-entry-copy"><p class="leyuan-eyebrow">七章冒险 · 从这里出发</p><h1>勇者奶皮传</h1><p class="leyuan-subtitle">关于如何从憋笑魔王手中<br>救下公主这件事</p><div class="leyuan-loading-content"><p class="leyuan-loading-note" role="status" aria-live="polite">正在准备冒险…</p><progress max="100" value="0" aria-label="游戏加载进度"></progress><span class="leyuan-loading-count">0%</span><button class="leyuan-load-retry" hidden>重试加载</button></div></div></div>'),
     document.body.append(r));
   const e = r.querySelector(".leyuan-loading-frame"),
     t = r.querySelector(".leyuan-loading-note"),

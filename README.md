@@ -1,4 +1,4 @@
-# 勇者奶蛙传 · 纯离线 APK 源码
+# 勇者奶皮传 · 纯离线 APK 源码
 
 **这一版没有服务器。** 打开 APK 就能自己玩，不需要域名、不需要数据库、不需要登录、不需要联网。
 
@@ -17,9 +17,9 @@
 | 存档 | 云同步 `/api/save` | **本机 localStorage** |
 | 排行榜 / 积分 | 三份全服榜 + 后台统计 | **本机成绩**（只记在这台设备） |
 | 在线人数 | 心跳 `/api/online` | **无** |
-| 贪吃蛇 | socket.io 多人联机 | **本地世界模拟 + 4 个 AI 机器人** |
+| 贪吃皮 | socket.io 多人联机 | **本地世界模拟 + 4 个 AI 机器人** |
 | 扔奶球 | 全服真人互砸 | **6 个 AI 机器人** 陪你砸 |
-| 五子棋 | 双人对弈 / 人机 | **两种模式都是 AI 机器人** |
+| 三国志 | 双人对弈 / 人机 | **两种模式都是 AI 机器人** |
 | 陈富国行动 | 全服学习榜 | **本机战绩 + 3 个练习机器人** |
 | 首页一言 | Hitokoto 外部 API | **本地中文句池**（32 句，点一下换一句） |
 | 后台 admin / rank / 登录页 | 有 | **整页删除** |
@@ -43,13 +43,13 @@ www/                        ★ 站点源码，也是 APK 的 WebView 内容
   index.html                主页（本地句池 + 本机成绩）
   naiwa.html / milk.html / snake.html / jump.html
   textbook.html / fuguo.html
-  assets/                    奶娃传 Phaser 构建产物 + 全部素材
+  assets/                    奶皮传 Phaser 构建产物 + 全部素材
   cloud/
     cloud.css
     cloud.js                 纯本地存档层（不发 /api）
     hitokoto.js              本地中文句池
-  gomoku/                    五子棋（含 6 张圆脸棋子图）
-  snake/                     贪吃蛇（game.js 已换成本地 AI 世界）
+  gomoku/                    三国志（含 6 张圆脸棋子图）
+  snake/                     贪吃皮（game.js 已换成本地 AI 世界）
   fuguo/ idle/ PDF/ 素材/
   site-adapt.*               横竖屏 / 键盘适配
 android-webview/            ★ 可直接用 Android Studio 打开的原生 WebView 工程
@@ -69,7 +69,7 @@ standalone/                 ★ 零依赖手工打包（已实测出包）
 ## 已实测出包 ✅
 
 `standalone/` 里是一条**零依赖手工打包链路**，本机实测已产出可直接安装的
-`勇者奶蛙传-离线版.apk`（12 MB，v1 + v2 + v3 签名，Android 6.0+ / API 23+）。
+`勇者奶皮传-离线版.apk`（12 MB，v1 + v2 + v3 签名，Android 6.0+ / API 23+）。
 GitHub 的 Release 里也放了一份，手机浏览器打开就能下载安装。
 
 不用 Android Studio、不用 Gradle、不拉 Maven 依赖：
@@ -77,7 +77,7 @@ GitHub 的 Release 里也放了一份，手机浏览器打开就能下载安装�
 ```bash
 cd standalone
 ./fetch-tools.sh     # 第一次：从国内镜像备好工具链（约 120 MB）
-./build-apk.sh       # 输出 dist/勇者奶蛙传-离线版.apk
+./build-apk.sh       # 输出 dist/勇者奶皮传-离线版.apk
 ```
 
 详见 `构建APK.md` 路线 C；逐步原理与全部踩坑记录见 `standalone/编译流程复现.md`。
@@ -121,7 +121,7 @@ cd android-webview && gradle assembleDebug
 这几样**本来就没上传过 GitHub**（main 分支里也只是占位说明），APK 里同样没有，游戏会自动跳过，不影响玩：
 
 - `PDF/数学.pdf` 等 6 本教材 → 课本页显示占位说明
-- `1.mp3`（贪吃蛇 BGM）→ 静音，按钮不报错
+- `1.mp3`（贪吃皮 BGM）→ 静音，按钮不报错
 - `011.mp4`（陈富国行动片头）→ 32 秒片头自动跳过
 
 想补进去：把文件放进 `www/` 对应位置，重新构建即可。
@@ -132,10 +132,29 @@ cd android-webview && gradle assembleDebug
 
 本仓库是在以下公开项目基础上**二次改造**出来的，与原作者**没有任何关系**，非官方版本，原作者未参与、未审阅、未授权、未背书：
 
-- `a616181919/yongzhe-naiwa-chuan` — 勇者奶蛙传
-- `m0Corut/snake-io-multiplayer` — 多人联机贪吃蛇
+- `a616181919/yongzhe-naiwa-chuan` — 勇者奶皮传
+- `m0Corut/snake-io-multiplayer` — 多人联机贪吃皮
 - `gityuanbao/liuxiaoyan-action` — 刘晓艳行动（陈富国行动的结构参考）
-- `windoze/gomoku` — 五子棋
+- `windoze/gomoku` — 三国志
 - 鲁教版五四制英语词表、站方自行提供的照片与合成立绘、ZCOOL KuaiLe 字体、Phaser 3
 
 详见 `贡献名单.md`。站点内新增的登录/后台/榜单/服务器版代码在**这一版里已全部删除**，本版只保留纯前端与离线改造部分。
+
+
+## 改名与公告（v1.1）
+
+| 原名 | 现名 |
+|---|---|
+| 勇者奶娃传 | 奶皮传 |
+| 贪吃蛇 | 贪吃皮 |
+| 五子棋 | 三国志 |
+
+**只是改名，游戏内容一个字没动**。应用名、标题、卡片、页脚与公告都已同步；
+最后一个静态小网站（`www/idle/`）已删除。
+
+公告（`www/公告.txt`）写明：服务器到期，转成 APP 形式；更新仓库是本仓库 `apk` 分支，
+安装包在 Releases。所有进度只写本机 `localStorage`，不联网、不上云。
+
+打开应用即循环播放 `www/1.mp3`（用户提供的音频，需保持未压缩 STORED）。
+所有 AI 机器人昵称已换成与《奶娃传》无关的一组，并整体加强；
+详见 `更新日志.md` 第八节。

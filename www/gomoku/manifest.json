@@ -1,7 +1,7 @@
 {
-    "name": "五子棋",
-    "short_name": "五子棋",
-    "description": "支持双人对弈和AI对战的五子棋游戏",
+    "name": "三国志",
+    "short_name": "三国志",
+    "description": "支持双人对弈和AI对战的三国志游戏",
     "start_url": "./",
     "display": "standalone",
     "background_color": "#1a1a2e",
