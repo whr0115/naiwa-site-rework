@@ -158,3 +158,13 @@ cd android-webview && gradle assembleDebug
 打开应用即循环播放 `www/1.mp3`（用户提供的音频，需保持未压缩 STORED）。
 所有 AI 机器人昵称已换成与《奶娃传》无关的一组，并整体加强；
 详见 `更新日志.md` 第八节。
+
+
+## 下载安装包
+
+- 最新版：**[download/奶皮传-离线版.apk](./download/奶皮传-离线版.apk)**（v1.1，15 MB）
+- 或到本仓库 **Releases** 页面下载 `NaiwaOffline-v1.1.apk`
+- 手机点开 → 允许「未知来源应用」→ 安装；覆盖安装不会清掉本机存档
+
+> `1.mp3` 已随源码入库（`www/1.mp3`），因为 `build-apk.sh` 需要把它打进 assets。
+> 换歌直接覆盖这个文件再重新构建即可，代码不用动。
