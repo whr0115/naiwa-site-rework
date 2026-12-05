@@ -1,11 +1,13 @@
-# 运行时生成 / 含当前有效凭据，绝不入库
-找回密码验证码.txt
-*.log
-*.pid
-.DS_Store
-
-# 依赖目录（源站这里是指向本机构建目录的符号链接，不是源码）
 node_modules/
-
-# 片头视频由站长自行放到根目录，体积大且不随源码分发
-011.mp4
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android-webview/.gradle/
+android-webview/build/
+android-webview/app/build/
+android-webview/local.properties
+*.apk
+*.aab
+.DS_Store
+android-webview/app/src/main/assets/www/

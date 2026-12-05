@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f23">
+<link rel="icon" href="data:,">
+<title>全服互扔奶球 · 奶蛙宇宙</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0f0f23;--card:#1b1730;--card2:#251d3d;--line:#3a2f52;
+    --gold:#ffd75e;--cyan:#79e2ff;--dim:#9b8fb2;--pink:#ff9bc8;--ok:#8ff5cf;
+    --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:#ece6f7;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-text-size-adjust:100%}
+  body{padding:calc(var(--safe-t) + 56px) 14px calc(var(--safe-b) + 30px);min-height:100vh}
+
+  .topbar{position:fixed;z-index:40;top:calc(var(--safe-t) + 8px);
+    left:calc(var(--safe-l) + 10px);right:calc(var(--safe-r) + 10px);
+    display:flex;align-items:center;gap:8px;font-size:12px;pointer-events:none}
+  .topbar>*{pointer-events:auto}
+  .topbar a,.topbar span{padding:7px 11px;border-radius:999px;background:#1b1730d9;
+    border:1px solid var(--line);white-space:nowrap;text-decoration:none;color:var(--gold)}
+  .topbar .who{color:var(--gold);max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+  .topbar .best{margin-left:auto;color:var(--dim);font-size:11px;border:0;background:none}
+
+  .wrap{max-width:920px;margin:0 auto}
+  h1{font-size:clamp(22px,5vw,30px);margin:6px 0 4px;letter-spacing:.03em}
+  h1 em{font-style:normal;color:var(--gold)}
+  .sub{font-size:12px;color:var(--dim);line-height:1.8;margin:0 0 16px}
+  .pane{background:linear-gradient(150deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  .pane h2{margin:0 0 10px;font-size:14px;color:var(--cyan);letter-spacing:.08em;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pane h2 small{margin-left:auto;color:var(--dim);font-weight:400;font-size:11px;letter-spacing:0}
+
+  /* 一屋子人：点一下就扔 */
+  .room{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .who-card{min-height:96px;padding:10px 6px;border-radius:14px;border:1px solid var(--line);
+    background:#120f22;color:inherit;cursor:pointer;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    transition:transform .12s,border-color .12s,background .12s;font:inherit}
+  .who-card:active{transform:scale(.95)}
+  .who-card:hover{border-color:var(--gold)}
+  .who-card.me{border-color:var(--cyan);background:#122530;cursor:default;opacity:.85}
+  .who-card .face{font-size:30px;line-height:1}
+  .who-card .nm{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .who-card .cnt{font-size:10px;color:var(--dim)}
+  .who-card.splashed{animation:splash .55s ease;border-color:var(--pink);background:#3a1a2e}
+  @keyframes splash{0%{transform:scale(1)}30%{transform:scale(1.12) rotate(-7deg)}
+    60%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}
+
+  .msg{min-height:22px;font-size:12px;line-height:1.7;margin:10px 0 0;color:var(--ok)}
+  .msg.err{color:#ff9b9b}
+  .msg.busy{color:var(--dim)}
+
+  /* 战报 */
+  #feed{list-style:none;margin:0;padding:0;max-height:190px;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;font-size:12px;line-height:1.6}
+  #feed li{padding:7px 2px;border-bottom:1px solid #ffffff12;color:#d8cfeb;
+    display:flex;gap:8px;align-items:flex-start}
+  #feed li time{color:var(--dim);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #feed li.hit{color:var(--pink)}
+  /* AI 说的话跟真人一个色，只是失手那行稍淡，别让人一眼看出是系统消息 */
+  #feed li.bot{color:#d8cfeb}
+  #feed li.bot-miss{color:#a99bb6}
+  #feed .empty{color:var(--dim);justify-content:center;padding:16px}
+
+  /* 两个小榜 */
+  .boards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .board ol{list-style:none;margin:0;padding:0;font-size:12px}
+  .board li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;
+    border-bottom:1px solid #ffffff10}
+  .board li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .board li b{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .board .none{color:var(--dim);text-align:center;padding:10px;font-size:11px}
+
+  .foot{max-width:920px;margin:18px auto 0;font-size:11px;color:var(--dim);line-height:1.9}
+  .foot a{color:var(--cyan);text-decoration:none}
+  .foot code{background:#241b33;padding:2px 5px;border-radius:4px}
+
+  @media(max-width:560px){
+    body{padding-left:10px;padding-right:10px}
+    .room{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+    .who-card{min-height:88px}
+    .boards{grid-template-columns:1fr}
+    .topbar .best{display:none}
+  }
+  @media(min-width:820px){
+    .two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+    .two>.pane{margin-bottom:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="./">← 目录</a>
+  <span class="who" id="who">读取账号中…</span>
+  <span class="best" id="best"></span>
+</div>
+
+<div class="wrap">
+  <h1>🥛 <em>全服互扔奶球</em></h1>
+  <p class="sub">进房只能干一件事：点谁就朝谁泼一杯奶球。被砸中的人头像变豆公主 🥛，全服一起看战报。<br>
+    共用一个云端账号，不用再注册；扔一下缓 0.9 秒，别把魔王淹了。</p>
+
+  <div class="two">
+    <div>
+      <div class="pane">
+        <h2>🏠 屋里的人 <small id="online">连接中…</small></h2>
+        <div class="room" id="room"></div>
+        <p class="msg" id="msg">正在接入全服…</p>
+      </div>
+
+      <div class="pane">
+        <h2>📜 全服战报 <small>最近 30 条 · 2.5 秒刷新</small></h2>
+        <ul id="feed"><li class="empty">还没有人动手，来做第一个吧</li></ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="pane boards">
+        <div class="board">
+          <h2>💦 被砸最多</h2>
+          <ol id="hitBoard"><li class="none">暂无</li></ol>
+        </div>
+        <div class="board">
+          <h2>🎯 扔得最多</h2>
+          <ol id="throwBoard"><li class="none">暂无</li></ol>
+        </div>
+      </div>
+
+      <div class="pane">
+        <h2>📊 我的战绩 <small>随云存档同步</small></h2>
+        <div style="font-size:13px;line-height:2" id="myStats">读取中…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    玩法数据只存在服务器内存里，<b>不建表、不写数据库、不进 rank.html 双榜</b>；重启 PM2 会清空，纯图一乐。<br>
+    本页静默接入统一账号与本机存档，<a href="./">回目录</a> 看别的。<code>最高战绩</code> 存在浏览器并随云存档换设备带走。
+  </div>
+</div>
+
+<!-- 统一账号门禁 / 本机存档：静默模式，本页不建任何界面 -->
+<script defer src="./cloud/cloud.js"></script>
+<script>
+/* 离线 APK 版「扔奶球」：全场都是 AI 机器人，没有真人匹配、没有服务器。
+ * 战绩、榜单、战报全部写在 localStorage，刷新不丢。 */
+(function(){
+  'use strict';
+  var STAT_KEY='naiwa:milk-stats', BOARD_KEY='naiwa:milk-board';
+  var $=function(s){return document.querySelector(s);};
+  var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var BOTS=['豆公主','憋笑魔王','摇铃僧','铁桶队长','刀盾狗','冰霜书吏'];
+  var me='', board=[], myStats={thrown:0,hit:0,bestHit:0};
+  var feedTimer=null, cooling=false, seq=0;
+
+  function get(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+  function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function nick(){try{return (window.NAIWA_NICK&&window.NAIWA_NICK())||'玩家';}catch(e){return '玩家';}}
+
+  try{ myStats=Object.assign(myStats,get(STAT_KEY,{})); }catch(e){}
+  board=get(BOARD_KEY,null);
+  if(!Array.isArray(board)||!board.length){
+    board=BOTS.map(function(n,i){return {name:n,hit:3+i,thrown:5+i*2,bot:true};});
+    set(BOARD_KEY,board);
+  }
+  function saveStats(){
+    set(STAT_KEY,myStats);
+    var b=$('#best'); if(b) b.textContent='命中 '+myStats.thrown+' · 被砸 '+myStats.hit;
+    var ms=$('#myStats');
+    if(ms) ms.innerHTML='扔中过 <b style="color:var(--gold)">'+myStats.thrown+'</b> 次 · '+
+      '被砸过 <b style="color:var(--pink)">'+myStats.hit+'</b> 次<br>'+
+      '<span style="color:var(--dim);font-size:11px">离线版 · 战绩只存在这台设备</span>';
+  }
+  function say(t,cls){var el=$('#msg');if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'');}
+  function hhmm(ts){var d=new Date(Number(ts));if(isNaN(d.getTime()))return '';
+    function p(n){return n<10?'0'+n:''+n;}return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+  function faceOf(name){
+    if(name==='豆公主')return '👸';if(name==='憋笑魔王')return '😈';if(name==='摇铃僧')return '🔔';
+    if(name==='铁桶队长')return '🪣';if(name==='刀盾狗')return '🐶';if(name==='冰霜书吏')return '🧊';
+    var pool=['🐸','🐰','🐱','🦊','🐼','🐯','🐨','🐙','🦄','🐧'],h=0;
+    for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+    return pool[h%pool.length];
+  }
+  function drawRoom(){
+    var box=$('#room');if(!box)return;
+    var list=[me].concat(BOTS);
+    box.innerHTML=list.map(function(n){
+      var isMe=n===me,c=null;
+      for(var i=0;i<board.length;i++)if(board[i].name===n){c=board[i];break;}
+      c=c||{hit:0,thrown:0};
+      return '<button type="button" class="who-card'+(isMe?' me':'')+'" data-name="'+esc(n)+'"'+
+        (isMe?' disabled':'')+' aria-label="'+(isMe?'自己':('朝 '+esc(n)+' 扔奶球'))+'">'+
+        '<span class="face">'+(isMe?'🐸':faceOf(n))+'</span>'+
+        '<span class="nm">'+esc(n)+(isMe?'（我）':'（机器人）')+'</span>'+
+        '<span class="cnt">被砸 '+c.hit+' · 扔 '+c.thrown+'</span></button>';
+    }).join('');
+    var on=$('#online');if(on)on.textContent='离线模拟 · '+BOTS.length+' 个 AI 机器人在屋里';
+    Array.prototype.forEach.call(document.querySelectorAll('.who-card'),function(btn){
+      btn.addEventListener('click',function(){throwAt(btn.getAttribute('data-name'));});
+    });
+  }
+  function drawBoards(){
+    var byHit=board.slice().sort(function(a,b){return b.hit-a.hit||b.thrown-a.thrown;}).slice(0,6);
+    var byThrow=board.slice().sort(function(a,b){return b.thrown-a.thrown||b.hit-a.hit;}).slice(0,6);
+    function ol(arr,field){
+      return arr.length?arr.map(function(r,i){
+        return '<li><span>'+(i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':'')+esc(r.name)+'</span><b>'+r[field]+'</b></li>';
+      }).join(''):'<li class="none">暂无</li>';
+    }
+    var a=$('#hitBoard'),b=$('#throwBoard');
+    if(a)a.innerHTML=ol(byHit,'hit');if(b)b.innerHTML=ol(byThrow,'thrown');
+  }
+  function pushFeed(evs){
+    var box=$('#feed');if(!box)return;
+    if(box.querySelector('.empty'))box.innerHTML='';
+    evs.forEach(function(e){
+      var li=document.createElement('li');li.className=e.kind||'';
+      li.innerHTML='<time>'+hhmm(e.at)+'</time><span>'+esc(e.text)+'</span>';
+      box.insertBefore(li,box.firstChild);
+      if(e.to===me&&e.kind!=='miss'&&e.kind!=='bot-miss'){
+        myStats.hit++;saveStats();
+        var mine=$('.who-card.me');
+        if(mine){mine.classList.add('splashed');var f=mine.querySelector('.face');if(f)f.textContent='🥛';
+          setTimeout(function(){mine.classList.remove('splashed');if(f)f.textContent='🐸';},2000);}
+      }
+    });
+    while(box.children.length>30)box.removeChild(box.lastChild);
+  }
+  function findRow(n){
+    for(var i=0;i<board.length;i++)if(board[i].name===n)return board[i];
+    var r={name:n,hit:0,thrown:0,bot:true};board.push(r);return r;
+  }
+  /* ---- 机器人之间互相扔：每 2.5 秒制造几条战报 ---- */
+  function botTick(){
+    var a=BOTS[Math.floor(Math.random()*BOTS.length)],b=BOTS[Math.floor(Math.random()*BOTS.length)];
+    if(a===b)return;
+    var hit=Math.random()<0.62;
+    if(hit){findRow(b).hit++;findRow(a).thrown++;}
+    pushFeed([{at:Date.now(),kind:hit?'bot-hit':'bot-miss',to:b,
+      text:hit?(a+' 砸中了 '+b+' 🥛'):(a+' 手一滑，奶球飞了')}]);
+    // 机器人偶尔也朝你扔
+    if(Math.random()<0.28){
+      var h2=Math.random()<0.5;
+      if(h2){findRow(me).hit++;findRow(a).thrown++;}
+      pushFeed([{at:Date.now()+1,kind:h2?'bot-hit':'bot-miss',to:me,
+        text:h2?(a+' 反手泼了你一脸 🥛'):(a+' 想偷袭你，没砸着')}]);
+    }
+    set(BOARD_KEY,board);
+    drawRoom();drawBoards();
+  }
+  function throwAt(to){
+    if(!to||to===me)return;
+    if(cooling){say('手速太快了，缓 0.9 秒','busy');return;}
+    cooling=true;say('瞄准 '+to+' …','busy');
+    var hit=Math.random()<0.76;
+    var ev={at:Date.now(),kind:hit?'hit':'miss',to:to,
+      text:hit?(me+' 砸中了 '+to+' 🥛'):(me+' 砸歪了，奶球飞进魔王汤里')};
+    if(hit){findRow(to).hit++;myStats.thrown++;findRow(me).thrown++;}
+    var back=null;
+    if(Math.random()<0.35){
+      var b=BOTS[Math.floor(Math.random()*BOTS.length)];
+      var bh=Math.random()<0.5;
+      if(bh){findRow(me).hit++;findRow(b).thrown++;}
+      back={at:Date.now()+1,kind:bh?'bot-hit':'bot-miss',to:me,
+        text:bh?(b+' 回敬了你一下 🥛'):(b+' 想还手，没砸着')};
+    }
+    seq++;
+    pushFeed(back?[ev,back]:[ev]);
+    saveStats();set(BOARD_KEY,board);
+    drawRoom();drawBoards();
+    say(hit?('命中！'+to+' 满脸奶球 🥛'):'砸歪了，奶球飞进魔王汤里',hit?'':'busy');
+    try{window.NAIWA_LOCAL_SCORE&&window.NAIWA_LOCAL_SCORE('扔奶球',myStats.thrown,'累计命中');}catch(e){}
+    setTimeout(function(){cooling=false;},950);
+  }
+  /* ---- 启动 ---- */
+  me=nick();findRow(me);
+  var who=$('#who');if(who)who.textContent=me;
+  saveStats();drawRoom();drawBoards();
+  say('离线版 · 屋里都是 AI 机器人，点一下头像就泼出去','');
+  pushFeed([{at:Date.now(),kind:'sys',to:'',text:'离线模拟已启动，'+BOTS.length+' 个机器人入场'}]);
+  feedTimer=setInterval(function(){if(!document.hidden)botTick();},2500);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)botTick();});
+  window.addEventListener('pagehide',function(){if(feedTimer)clearInterval(feedTimer);});
+  window.__milk={state:function(){return {me:me,seq:seq,board:board,players:[me].concat(BOTS),
+    bots:BOTS,stats:myStats,cooling:cooling,offline:true};},throwAt:throwAt,tick:botTick};
+})();
+</script>
+</body>
+</html>

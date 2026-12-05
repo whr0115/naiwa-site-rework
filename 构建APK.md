@@ -1,0 +1,123 @@
+# 构建 APK · 详细步骤
+
+## 准备
+
+- JDK 17
+- Android SDK（API 34），或用 Android Studio（自带）
+- Node 18+（只有路线 A 需要）
+
+不需要域名、不需要服务器、不需要数据库、不需要任何 key。
+
+---
+
+## 路线 A · Capacitor
+
+```bash
+cd 仓库根目录
+npm install                    # 装 @capacitor/core / cli / android
+npx cap add android            # 第一次执行，生成 android/ 工程
+npx cap sync                   # 把 www/ 拷进 android/app/src/main/assets/public
+cd android
+./gradlew assembleDebug        # Windows 用 gradlew.bat
+```
+
+产物：`android/app/build/outputs/apk/debug/app-debug.apk`
+
+以后改了 `www/` 里的任何文件，只要：
+
+```bash
+npx cap sync && cd android && ./gradlew assembleDebug
+```
+
+签名正式包：
+
+```bash
+cd android && ./gradlew assembleRelease
+# 用 apksigner 或 Android Studio 的 Generate Signed Bundle / APK 签名
+```
+
+**为什么用 Capacitor**：它把页面挂在 `https://localhost` 自定义 scheme 下，WebView 会把相对路径请求交给本地资源处理器，所以 `fetch('./公告.txt')`、`fetch('fuguo/words.json')`、`localStorage`、Phaser 的资源加载都能正常工作，和以前跑在服务器上时一致。
+
+---
+
+## 路线 B · 原生 WebView（不装 Node）
+
+1. Android Studio → **Open** → 选择 `android-webview/` 目录
+2. 等待 Gradle Sync（第一次会下载 AGP 8.1.4 / Gradle 8.0）
+3. **Build → Build Bundle(s) / APK(s) → Build APK(s)**
+4. 产物：`android-webview/app/build/outputs/apk/debug/app-debug.apk`
+
+命令行：
+
+```bash
+cd android-webview
+gradle assembleDebug
+```
+
+### 它做了什么
+
+`app/build.gradle`：
+
+```gradle
+task syncWebAssets(type: Copy) {
+    from('../../www')
+    into('src/main/assets/www')
+}
+tasks.named('preBuild') { dependsOn syncWebAssets }
+```
+
+构建前自动把 `www/` 同步进 `assets/www/`，**不用手动复制**。`MainActivity.java` 里：
+
+```java
+loader = new WebViewAssetLoader.Builder()
+    .setDomain("appassets.androidplatform.net")
+    .addPathHandler("/assets/", new AssetsPathHandler(this))
+    .build();
+web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+```
+
+- 用 `https://appassets.androidplatform.net` 而不是 `file://`，是为了让 `fetch()` / `localStorage` / 音频自动播放都正常
+- `setDomStorageEnabled(true)`：所有游戏存档靠它
+- `setMediaPlaybackRequiresUserGesture(false)`：BGM 与片头不用先点一下
+- `shouldOverrideUrlLoading`：只放行包内资源，外链一律不跳
+- 返回键：有历史就 `goBack()`，否则退出
+- **AndroidManifest 不申请 INTERNET 权限**，装了也连不上网
+
+### gradle-wrapper.jar
+
+仓库里只有 `gradle/wrapper/gradle-wrapper.properties`，没有 `.jar`（二进制不入库）。用 Android Studio 打开会自动补齐；命令行请用系统 `gradle`，或执行 `gradle wrapper` 生成一次。
+
+---
+
+## 改完代码怎么同步
+
+- 改 `www/` → 路线 A：`npx cap sync`；路线 B：重新 Build（`syncWebAssets` 每次自动跑）
+- 改 Java / Manifest / Gradle → 直接在 `android-webview/` 里改，重新 Build
+
+---
+
+## 可选：放进包里
+
+这几样原本就不在 GitHub 上，游戏会自动跳过，放了就能用：
+
+| 文件 | 放哪里 | 作用 |
+|---|---|---|
+| `数学.pdf` 等 6 本 | `www/PDF/` | 课本页 |
+| `1.mp3` | `www/` | 贪吃蛇 BGM |
+| `011.mp4` | `www/` | 陈富国行动片头 |
+
+---
+
+## 常见问题
+
+**Q：装上去白屏？**
+确认 `assets/www/index.html` 存在（路线 A 看 `android/app/src/main/assets/public/index.html`）。路线 B 的 `syncWebAssets` 没跑就重新 Build 一次。
+
+**Q：游戏进度会不会丢？**
+不会，全在 `localStorage`。除非清应用数据或卸载重装。
+
+**Q：会不会偷偷联网？**
+不会。没有 `INTERNET` 权限，`www/` 里也没有任何 `/api` 或跨域请求；首页一言是本地句池。
+
+**Q：AI 机器人在哪？**
+贪吃蛇场上 4 个、扔奶球 6 个、五子棋两种模式各一个、陈富国行动榜单里 3 个练习对手。

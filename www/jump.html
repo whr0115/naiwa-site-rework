@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f23">
+<link rel="icon" href="data:,">
+<title>反向跳一跳 · 奶蛙宇宙</title>
+<style>
+  *{box-sizing:border-box}
+  /* ★ 长按蓄力不弹浏览器系统菜单（iOS Safari 的「拷贝/共享/翻译/阅读模式」、
+     安卓长按文字选择菜单）。这页全是按钮 + Canvas，没有需要选中复制的文本，整页禁用最稳。
+     -webkit-touch-callout 不继承，必须打到每个元素上，所以用 * 通配。 */
+  *,*::before,*::after{
+    -webkit-touch-callout:none;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  a[href]{-webkit-touch-callout:default}   /* 链接保留长按「在新标签打开」等正常能力 */
+  :root{
+    --bg:#0f0f23;--card:#1b1730;--card2:#251d3d;--line:#3a2f52;
+    --gold:#ffd75e;--cyan:#79e2ff;--dim:#9b8fb2;--pink:#ff9bc8;--ok:#8ff5cf;
+    --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:#ece6f7;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-text-size-adjust:100%;overscroll-behavior:none}
+  body{padding:calc(var(--safe-t) + 54px) 12px calc(var(--safe-b) + 20px);min-height:100vh}
+
+  .topbar{position:fixed;z-index:40;top:calc(var(--safe-t) + 8px);
+    left:calc(var(--safe-l) + 10px);right:calc(var(--safe-r) + 10px);
+    display:flex;align-items:center;gap:8px;font-size:12px;pointer-events:none}
+  .topbar>*{pointer-events:auto}
+  .topbar a,.topbar span{padding:7px 11px;border-radius:999px;background:#1b1730d9;
+    border:1px solid var(--line);white-space:nowrap;text-decoration:none;color:var(--gold)}
+  .topbar .who{color:var(--gold);max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+  .topbar .best{margin-left:auto;color:var(--dim);font-size:11px;border:0;background:none}
+
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:clamp(21px,5vw,29px);margin:4px 0 4px;letter-spacing:.03em}
+  h1 em{font-style:normal;color:var(--gold)}
+  .sub{font-size:12px;color:var(--dim);line-height:1.8;margin:0 0 12px}
+  .warn{margin:0 0 12px;padding:9px 12px;border-radius:10px;font-size:11px;line-height:1.8;
+    border:1px solid #a4483f;background:#2a1414;color:#ffc9c9}
+  .warn b{color:#ff9b9b}
+
+  .stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    background:linear-gradient(180deg,#171232,#0d0b1c)}
+  canvas{display:block;width:100%;height:clamp(210px,42vh,360px);touch-action:none}
+
+  .hud{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:8px;
+    align-items:flex-start;pointer-events:none;flex-wrap:wrap}
+  .pill{padding:5px 10px;border-radius:999px;background:#120f22d9;border:1px solid var(--line);
+    font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .pill.alt{color:var(--cyan)}
+  .pill small{color:var(--dim);font-size:10px}
+
+  .charge{height:12px;margin:10px 0 0;border-radius:999px;background:#120f22;
+    border:1px solid var(--line);overflow:hidden}
+  .charge i{display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--cyan),var(--gold),var(--pink))}
+  .charge-label{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:5px}
+
+  /* 两个坑人大按钮：左标 ← 实际往右，右标 → 实际往左 */
+  .pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .pad{min-height:74px;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(150deg,var(--card2),var(--card));color:#ece6f7;
+    font:inherit;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;touch-action:none;user-select:none;
+    transition:transform .1s,border-color .1s}
+  .pad .k{font-size:24px;font-weight:900;color:var(--gold);line-height:1}
+  .pad .t{font-size:11px;color:var(--dim)}
+  .pad:active,.pad.on{transform:scale(.97);border-color:var(--gold);background:#2e2342}
+  .pad.on .k{color:var(--pink)}
+
+  .over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:10px;background:#0b0919f7;z-index:5}
+  .over.hidden{display:none}
+  .over h2{margin:0;font-size:24px;color:var(--pink)}
+  .over .sc{font-size:15px;color:var(--gold)}
+  .over .sc b{font-size:30px}
+  .btn{min-height:48px;padding:0 24px;border-radius:999px;border:1px solid var(--gold);
+    background:#2a2038;color:var(--gold);font:inherit;font-weight:700;cursor:pointer}
+  .btn:active{transform:scale(.97)}
+
+  .foot{max-width:760px;margin:16px auto 0;font-size:11px;color:var(--dim);line-height:1.9}
+  .foot a{color:var(--cyan);text-decoration:none}
+  .foot code{background:#241b33;padding:2px 5px;border-radius:4px}
+
+  @media(max-width:420px){
+    .hud{gap:5px}.pill{font-size:11px;padding:4px 8px}
+    .pad{min-height:66px}
+  }
+  @media(orientation:landscape) and (max-height:460px){
+    canvas{height:clamp(170px,52vh,260px)}
+    .sub,.warn{display:none}
+    .pad{min-height:56px}
+    .pad .k{font-size:19px}
+  }
+</style>
+    <link rel="stylesheet" href="./site-adapt.css">
+    <script defer src="./site-adapt.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="./">← 目录</a>
+  <span class="who" id="who">读取账号中…</span>
+  <span class="best" id="best">最高 0 台</span>
+</div>
+
+<div class="wrap">
+  <h1>🌀 <em>反向跳一跳</em></h1>
+  <p class="sub">平台一格一格往前排，跳过去就 +1 台。最高分存在浏览器里，跟着云存档走。</p>
+  <div class="warn">
+    <b>⚠ 操作全是反的：</b>按住 <b>←</b> 其实是<b>往右</b>蓄力，按住 <b>→</b> 其实是<b>往左</b>。<br>
+    而且<b>松手才起跳</b>，按住越久跳越远——太短够不着，太长直接飞过头。键盘 A / D 或 ← / → 同效。
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" draggable="false" aria-label="反向跳一跳画面"></canvas>
+    <div class="hud">
+      <span class="pill">第 <b id="score">0</b> 台</span>
+      <span class="pill alt" id="target">下一台 —</span>
+      <span class="pill" id="state">按住蓄力</span>
+    </div>
+    <div class="over hidden" id="over">
+      <h2>💀 掉下去了</h2>
+      <div class="sc">最远跳到 <b id="final">0</b> 台</div>
+      <div class="sc" id="newBest" style="font-size:12px;color:var(--ok)"></div>
+      <button class="btn" type="button" id="again">🔄 再来一局</button>
+    </div>
+  </div>
+
+  <div class="charge"><i id="bar"></i></div>
+  <div class="charge-label"><span>蓄力（松手才跳）</span><span id="dist">0 px</span></div>
+
+  <div class="pads">
+    <button class="pad" type="button" id="padL" draggable="false" aria-label="按住蓄力，实际往右跳">
+      <span class="k">←</span><span class="t">按住 → 实际往右</span></button>
+    <button class="pad" type="button" id="padR" draggable="false" aria-label="按住蓄力，实际往左跳">
+      <span class="k">→</span><span class="t">按住 → 实际往左</span></button>
+  </div>
+
+  <div class="foot">
+    纯前端 Canvas，30fps + DPR 限 1.5，2 核 2G 机器上不占后端。<br>
+    最高分键 <code>naiwa:jump-best</code>，和贪吃蛇最高分一样随云存档自动同步；<a href="./">回目录</a>。
+  </div>
+</div>
+
+<!-- 统一账号门禁 / 本机存档：静默模式，本页不建任何界面 -->
+<script defer src="./cloud/cloud.js"></script>
+<script>
+(function(){
+  'use strict';
+  var TK='__cloud_token', BEST_KEY='naiwa:jump-best';
+  var $=function(s){return document.querySelector(s);};
+  var cv=$('#cv'), ctx=cv.getContext('2d');
+  var W=600,H=300,dpr=1;
+  /* 性能：星点预渲染到离屏画布；font 与蓄力条只在值变化时写，避免每帧 DOM/状态抖动 */
+  var starCanvas=null, curFont='', lastBarPct=-1, rzPending=false;
+  function setFont(f){ if(curFont!==f){ ctx.font=f; curFont=f; } }
+  function buildStars(){
+    starCanvas=document.createElement('canvas');
+    starCanvas.width=W; starCanvas.height=H;
+    var sc=starCanvas.getContext('2d');
+    sc.fillStyle='#2b2450';
+    for(var i=0;i<26;i++) sc.fillRect((i*137.5)%W,(i*73.3)%(H*0.62),2,2);
+  }
+
+  var FPS=30;                       // 全站统一 30fps，这一页本来就是这个值
+  var START=3, GRAV=1500, FLIGHT=0.62, VY0=GRAV*FLIGHT/2;
+  // 平台中心距 = gap(88~182) + 两半宽(36~66 ×2) ∈ [160,314] px，
+  // 所以蓄力区间必须完整覆盖，否则会出现「怎么蓄都够不着」的死局。
+  var MIN_DIST=100, MAX_DIST=330, CHARGE_MAX=1.15;
+  var platforms=[], p={x:0,y:0,vx:0,vy:0}, cur=START, maxCur=START;
+  var phase='aim', charge=0, dir=1, camX=0, score=0, best=0;
+  var holding=false, holdDir=0, lastT=0, acc=0, raf=null;
+
+  try{ best=parseInt(localStorage.getItem(BEST_KEY)||'0',10)||0; }catch(e){}
+  function saveBest(){
+    if(score>best){best=score;try{localStorage.setItem(BEST_KEY,String(best));}catch(e){}}
+    $('#best').textContent='最高 '+best+' 台';
+  }
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function platY(){return H*0.72;}
+
+  function ensure(to){
+    while(platforms.length<=to){
+      var i=platforms.length;
+      var prev=platforms[i-1];
+      var w=rnd(72,132);
+      var x=prev?prev.x+prev.w+rnd(88,182):40;
+      platforms.push({x:x,w:w,y:platY(),i:i});
+    }
+  }
+  function reset(){
+    platforms=[]; ensure(START+10);
+    cur=START; maxCur=START; score=0; phase='aim'; charge=0; dir=1;
+    p={x:platforms[cur].x+platforms[cur].w/2,y:platY(),vx:0,vy:0};
+    camX=p.x-W*0.35;
+    holding=false; holdDir=0;
+    $('#over').classList.add('hidden');
+    $('#score').textContent='0'; $('#state').textContent='按住蓄力';
+    $('#bar').style.width='0%'; $('#dist').textContent='0 px';
+    updateTarget();
+  }
+  function updateTarget(){
+    var t=platforms[cur+1];
+    $('#target').textContent=t?('下一台 '+Math.round(t.x+t.w/2 - p.x)+' px'):'下一台 —';
+  }
+
+  function resize(){
+    var r=cv.getBoundingClientRect();
+    var nW=Math.max(280,Math.round(r.width)), nH=Math.max(180,Math.round(r.height));
+    var changed=(nW!==W||nH!==H||!cv.width);
+    W=nW; H=nH;
+    if(changed){
+      dpr=Math.min(1.5,window.devicePixelRatio||1);
+      cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      curFont=''; buildStars();
+    }
+    // 平台高度跟随容器，重排已有平台的 y
+    platforms.forEach(function(pl){pl.y=platY();});
+    if(phase==='aim') p.y=platY();
+    camX=p.x-W*0.35;
+  }
+
+  function startHold(d){
+    if(phase!=='aim') return;
+    holding=true; holdDir=d; charge=0; lastBarPct=-1;
+    dir=-d;               // ★ 反向：按左(-1)→往右(+1)，按右(+1)→往左(-1)
+    $('#state').textContent=d<0?'蓄力：往右 →':'蓄力：往左 ←';
+    (d<0?$('#padL'):$('#padR')).classList.add('on');
+  }
+  function endHold(){
+    if(!holding||phase!=='aim') return;
+    holding=false;
+    $('#padL').classList.remove('on'); $('#padR').classList.remove('on');
+    var ratio=Math.min(1,charge/CHARGE_MAX);
+    var dist=MIN_DIST+ratio*(MAX_DIST-MIN_DIST);
+    p.vx=dist/FLIGHT*dir; p.vy=-VY0;
+    phase='fly';
+    $('#state').textContent='飞！';
+    $('#bar').style.width='0%'; $('#dist').textContent=Math.round(dist)+' px';
+  }
+
+  function step(dt){
+    if(phase==='aim'){
+      if(holding){
+        charge=Math.min(CHARGE_MAX,charge+dt);
+        var ratio=charge/CHARGE_MAX, pct=Math.round(ratio*100);
+        if(pct!==lastBarPct){
+          lastBarPct=pct;
+          $('#bar').style.width=pct+'%';
+          $('#dist').textContent=Math.round(MIN_DIST+ratio*(MAX_DIST-MIN_DIST))+' px';
+        }
+      }
+    }else if(phase==='fly'){
+      p.vy+=GRAV*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+      ensure(cur+8);
+      if(p.vy>0 && p.y>=platY()){
+        var landed=-1;
+        for(var i=0;i<platforms.length;i++){
+          var pl=platforms[i];
+          if(p.x>=pl.x-6 && p.x<=pl.x+pl.w+6){landed=i;break;}
+        }
+        if(landed>=0){
+          p.y=platY(); p.vx=0; p.vy=0; cur=landed; phase='aim'; charge=0;
+          if(cur>maxCur){maxCur=cur;score=cur-START;saveBest();}
+          $('#score').textContent=score;
+          $('#state').textContent='按住蓄力';
+          $('#bar').style.width='0%'; $('#dist').textContent='0 px';
+          updateTarget();
+        }
+      }
+      if(p.y>H+70) gameOver();
+    }
+    var want=p.x-W*0.35;
+    camX+=(want-camX)*Math.min(1,dt*7);
+  }
+  function gameOver(){
+    phase='over';
+    $('#final').textContent=score;
+    var nb=$('#newBest');
+    nb.textContent=(score>=best&&score>0)?'🏆 新纪录！已存进云存档':'';
+    $('#over').classList.remove('hidden');
+    $('#state').textContent='掉下去了';
+    saveBest();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // 背景星点：离屏画布一次贴图，不再每帧 26 次 fillRect
+    if(starCanvas) ctx.drawImage(starCanvas,0,0,W,H);
+    // 平台
+    setFont('10px monospace');
+    for(var j=0;j<platforms.length;j++){
+      var pl=platforms[j], x=pl.x-camX;
+      if(x+pl.w<-20||x>W+20) continue;
+      ctx.fillStyle=j===cur?'#ffd75e':'#5a4a7d';
+      ctx.beginPath();
+      ctx.roundRect?ctx.roundRect(x,pl.y,pl.w,13,6):ctx.rect(x,pl.y,pl.w,13);
+      ctx.fill();
+      ctx.fillStyle='#0f0f23';
+      ctx.fillText(String(j-START),x+5,pl.y+10);
+    }
+    // 落点预测（只给方向箭头，不给精确落点，保持坑感）
+    if(phase==='aim'){
+      ctx.fillStyle='rgba(121,226,255,.55)';
+      setFont('13px sans-serif');
+      ctx.fillText(dir>0?'→ 其实往右':'← 其实往左',p.x-camX-28,p.y-38);
+    }
+    // 奶蛙
+    var px=p.x-camX, py=p.y-16;
+    setFont('26px serif'); ctx.textAlign='center';
+    ctx.fillText(phase==='over'?'💀':'🐸',px,py);
+    ctx.textAlign='left';
+  }
+  function loop(t){
+    raf=requestAnimationFrame(loop);
+    if(!lastT) lastT=t;
+    var dt=Math.min(0.05,(t-lastT)/1000); lastT=t;
+    // 切后台彻底不画，回来不补帧（避免一口气追几百毫秒的 dt）
+    if(document.hidden){ acc=0; return; }
+    // 锁 FPS（30fps，2G 友好；与贪吃蛇 / 奶娃传一致）
+    acc+=dt; if(acc<1/FPS) return;
+    var s=acc; acc=0;
+    step(s); draw();
+  }
+
+  /* ---------- 长按蓄力不弹系统菜单 ----------
+     CSS 的 -webkit-touch-callout:none 管 iOS；这几行管安卓/桌面右键与文本选择。
+     刻意【不动 touchstart】：pointerdown 已在按钮上 preventDefault，再拦 touchstart
+     个别 WebKit 会不派发 pointerup，反而把蓄力卡死。链接不拦，长按「← 目录」照常。 */
+  (function(){
+    var block=function(e){
+      if(e.target && e.target.closest && e.target.closest('a[href]')) return;
+      e.preventDefault();
+    };
+    ['contextmenu','selectstart','dragstart'].forEach(function(ev){
+      document.addEventListener(ev,block,true);
+    });
+  })();
+
+  /* ---------- 输入 ---------- */
+  function bindPad(el,d){
+    el.addEventListener('pointerdown',function(e){e.preventDefault();startHold(d);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      el.addEventListener(ev,function(e){e.preventDefault();endHold();});});
+  }
+  bindPad($('#padL'),-1);
+  bindPad($('#padR'),1);
+  // canvas 左右半屏也能按住
+  cv.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    var r=cv.getBoundingClientRect();
+    startHold((e.clientX-r.left)<r.width/2?-1:1);
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){
+    cv.addEventListener(ev,function(e){e.preventDefault();endHold();});});
+  window.addEventListener('keydown',function(e){
+    if(e.repeat) return;
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();startHold(-1);}
+    if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();startHold(1);}
+  });
+  window.addEventListener('keyup',function(e){
+    if(['ArrowLeft','ArrowRight','a','A','d','D'].indexOf(e.key)>=0){e.preventDefault();endHold();}
+  });
+  window.addEventListener('blur',function(){ if(holding) endHold(); });
+  window.addEventListener('resize',function(){
+    if(rzPending) return;
+    rzPending=true;
+    requestAnimationFrame(function(){ rzPending=false; resize(); });
+  });
+  $('#again').addEventListener('click',reset);
+
+  /* ---------- 账号 ---------- */
+  // 离线 APK 版：没有登录，昵称由本机存档层提供
+  try{ $('#who').textContent=(window.NAIWA_NICK&&window.NAIWA_NICK())||'玩家'; }
+  catch(e){ $('#who').textContent='玩家'; }
+
+  saveBest(); resize(); reset(); raf=requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden) lastT=0;
+  });
+
+  // 供回归脚本读取，生产无副作用
+  window.__jump={state:function(){return {phase:phase,dir:dir,charge:charge,score:score,
+    best:best,cur:cur,x:p.x,vx:p.vx,platforms:platforms.length};},
+    hold:startHold,release:endHold,reset:reset};
+})();
+</script>
+</body>
+</html>

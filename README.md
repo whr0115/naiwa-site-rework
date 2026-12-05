@@ -1,95 +1,118 @@
-# 奶娃站点 · 二次改造存档
+# 勇者奶蛙传 · 纯离线 APK 源码
 
-一个**整站源码存档**：主页 + 七个入口（勇者奶娃传、多人联机贪吃蛇、五子棋、课本 PDF、陈富国行动、反向跳一跳、以前的小主页），外加登录注册（**只要昵称和密码**，没有分班、没有名单、没有实名）、找回密码、后台人员管理、三个排行榜 + 五子棋对局统计、在线人数。
+**这一版没有服务器。** 打开 APK 就能自己玩，不需要域名、不需要数据库、不需要登录、不需要联网。
 
-**这是二改版本，不是上面任何一个原项目的官方版本。**
+它是从 `main` 分支那套「带 MySQL 后端的整站源码」改造出来的：把服务器、后台、账号、排行榜、积分、在线人数、联机全部删掉，**所有真人对真人的匹配一律改成本地 AI 机器人**，然后套一个 Android WebView 壳打成 APK。
 
----
-
-## ⚠️ 二改声明（请先读这一段）
-
-- 本仓库里的《勇者奶娃传》《多人联机贪吃蛇》《陈富国行动》以及整套站点，都是**在别人公开仓库的基础上二次改造**出来的：拉下来 → 改图、改字、改玩法、加后端、加登录、加后台、调性能 → 变成现在这套自用站点。五子棋同样是拉了公开仓库再改的，详见 `贡献名单.md`。
-- **本仓库与所有原作者没有任何关系。** 原作者**没有参与、没有审阅、没有授权、没有背书**本仓库的任何改动；本仓库不代表原项目，也不是原项目的分支、续作或官方发布。
-- 原项目的代码、美术、音频、名称、商标版权仍归**各自原作者**所有，各自按其原许可证使用。本仓库只是个人存档与学习交流，请勿当作原项目官方版本，也请勿用于商业用途。
-- 本仓库内新加的照片、合成立绘、战场背景、词表、文案，由本仓库维护者自行提供并自行负责授权，与原项目作者无关。
-- 若任一原作者不希望被列在来源清单里，提 issue 即可移除。
-
-完整来源与致谢见 **[贡献名单.md](./贡献名单.md)**，逐轮改动见 **[更新日志.md](./更新日志.md)**。
+> 源码与素材本来就在 GitHub 上，这一版是把其中能离线跑的部分重新组织成完整可构建的 APK 工程。
 
 ---
 
-## 拉下来要自己改什么
+## 和 main 分支（服务器版）的区别
 
-仓库里放的是**能跑的源码 + 占位配置**，不含任何真实凭据、真实姓名、运行时生成文件。想让它跑起来，需要自己补 4 样东西：
+| | main 分支 | 本版（apk） |
+|---|---|---|
+| 服务器 | `server.js` + MySQL + PM2 | **无**，一个后端文件都没有 |
+| 登录注册 | 昵称 + 密码 + 会话 | **无**，打开即玩 |
+| 存档 | 云同步 `/api/save` | **本机 localStorage** |
+| 排行榜 / 积分 | 三份全服榜 + 后台统计 | **本机成绩**（只记在这台设备） |
+| 在线人数 | 心跳 `/api/online` | **无** |
+| 贪吃蛇 | socket.io 多人联机 | **本地世界模拟 + 4 个 AI 机器人** |
+| 扔奶球 | 全服真人互砸 | **6 个 AI 机器人** 陪你砸 |
+| 五子棋 | 双人对弈 / 人机 | **两种模式都是 AI 机器人** |
+| 陈富国行动 | 全服学习榜 | **本机战绩 + 3 个练习机器人** |
+| 首页一言 | Hitokoto 外部 API | **本地中文句池**（32 句，点一下换一句） |
+| 后台 admin / rank / 登录页 | 有 | **整页删除** |
 
-| 要改的东西 | 在哪 | 不改会怎样 |
-| --- | --- | --- |
-| MySQL 连接信息 | `config.json`（也可用环境变量 `DB_HOST/DB_PORT/DB_USER/DB_PASS/DB_NAME`） | 占位值是空的，`node server.js` 会明确报「还没配置数据库」并退出 |
-| 人员名单 | `人名名单.txt` | 只剩一行「请自行导入」的占位文件，**站点已不再读取**；不用改、不用换，HTTP 访问会被 403 拦住 |
-| 依赖 | `npm ci` 或 `npm install` | `node_modules/` 不入库（源站里它只是个符号链接），必须自己装 |
-| 片头视频 | 根目录放 `011.mp4` | 不放也能进游戏，片头会自动跳过 |
+页面、玩法、图片、词表、战斗特效、30fps、横竖屏适配、三张圆脸名字（孙鹏玲 / 张悦 / 陈富国）全部原样保留。
 
-首页那句随机文案走公开的 **一言 Hitokoto API**（`cloud/hitokoto.js`），不用配密钥；**只收中文句段**：分类限定中文来源，接口带 `min_length=10&max_length=30`，前端再验「去掉中文标点后全是汉字、至少 10 字、不含日文假名 / 英文 / 数字」，外文台词、歌词、单词一律不显示。合格句子存本地池轮转显示，省公益接口 QPS。想改分类 / 字数 / 池容量 / 补池间隔，改文件顶部的 `CATS` / `MIN_CN` / `POOL_MAX` / `FETCH_GAP` 即可，来源与致谢见 `贡献名单.md`。
+---
 
-另外这几项按自己需要改：`公告.txt`（进游戏前的公告）、`PDF/`（课本 PDF）、`admin` 查看口令（`config.json` 的 `admin.key` 或环境变量 `ADMIN_KEY`）、**`gomoku/pieces/black.png` / `white.png`**（五子棋的两张棋子图，换成任意透明贴纸即可，见 `gomoku/README.md`）。
+## 目录结构
 
-### 最短启动路径
-
-```bash
-git clone https://github.com/<你的账号>/<仓库名>.git
-cd <仓库名>
-
-npm ci                       # 装 mysql2 / socket.io
-# 1) 建库：mysql -u root -p < 数据库初始化.sql
-# 2) 编辑 config.json，填 mysql.user / password / database
-# 3) 编辑 人名名单.txt，换成自己的名单
-node server.js               # 默认监听 3000
+```
+README.md                   本文件
+构建APK.md                  两条构建路线的详细步骤
+移除清单.md                 从服务器版删掉了什么
+更新日志.md                 离线版改动记录
+贡献名单.md                 上游项目与二改声明
+package.json                Capacitor 依赖
+capacitor.config.json       Capacitor 配置（webDir = www）
+.gitignore
+www/                        ★ 站点源码，也是 APK 的 WebView 内容
+  index.html                主页（本地句池 + 本机成绩）
+  naiwa.html / milk.html / snake.html / jump.html
+  textbook.html / fuguo.html
+  assets/                    奶娃传 Phaser 构建产物 + 全部素材
+  cloud/
+    cloud.css
+    cloud.js                 纯本地存档层（不发 /api）
+    hitokoto.js              本地中文句池
+  gomoku/                    五子棋（含 6 张圆脸棋子图）
+  snake/                     贪吃蛇（game.js 已换成本地 AI 世界）
+  fuguo/ idle/ PDF/ 素材/
+  site-adapt.*               横竖屏 / 键盘适配
+android-webview/            ★ 可直接用 Android Studio 打开的原生 WebView 工程
+  app/src/main/java/.../MainActivity.java
+  app/build.gradle          构建前自动把 www/ 同步进 assets/www/
+  ...
 ```
 
-浏览器打开 `http://127.0.0.1:3000`。**必须走 HTTP 服务**，直接双击 `index.html` 会因为接口和前端路由限制加载不出来。
-
-更完整的部署细节（宝塔 / PM2 / Nginx 反代 / WebSocket / 建表 / 换图工具）看仓库里的 `部署说明.md`、`部署说明.txt`、`部署前必看.txt`。
-
-> 注：这几份历史部署文档记录的是站长自用服务器的部署状态（例如「依赖已随包附带」「50 个真实姓名」「分班 / 实名」），其中实名与分班相关功能**已全部撤除**，与这个公开存档版的占位配置也不一致，一律以本 README 和 `更新日志.md` 最后一节为准。文档原样保留，方便对照。
+`www/` 里 **没有任何** `/api/...`、`socket.io`、`io()`、跨域 fetch，也不申请 `INTERNET` 权限。
 
 ---
 
-## 仓库里有什么
+## 两条构建路线（任选其一）
 
-**入口与游戏**
-- `index.html` — 主目录，七个卡片入口（五子棋排 **03**，原 03–06 顺延为 04–07），账号状态条 + 在线人数；顶部标题位接**一言 API** 随机一句
-- `cloud/hitokoto.js` — 首页一言（**只收中文句段**）：分类与中文双重过滤、本地池轮转、主线路 / 国际线路回退、失败可点重试、句子按官方要求带 `uuid` 链接
-- `naiwa.html` / `assets/` — 勇者奶娃传（Phaser 3，七章）
-- `snake.html` / `snake/` / `snake-server/` — 多人联机贪吃蛇（同源 socket.io）
-- `fuguo.html` / `fuguo/` — 陈富国行动（四册词书、战斗、拼写、百词、12 关）
-- `gomoku/` — 网页版五子棋（15×15、双人 / 人机、四档 AI、悔棋、PWA），**黑白子是两张可替换图片**
-- `jump.html` — 反向跳一跳
-- `textbook.html` / `PDF/` — 课本 PDF 下载
-- `idle/` — 以前那个静态小主页（23 个小工具、留言板、公告）
-- `milk.html` / `素材/` / `tools/` — 换图素材备份与换图工具
+### A. Capacitor（推荐，Node 环境）
 
-**账号与后台**
-- `login.html` / `register.html` — 登录页、注册页，都只有昵称和密码两个框；`pickname.html` 是自动跳回主页的过渡页，全站没有任何弹窗、没有选名字流程
-- `admin.html` — 人员管理（增用户 / 改密码 / 改昵称）、查看数据
-- `rank.html` — 三个榜单（奶娃传 / 贪吃蛇 / 陈富国行动），与 `admin.html` 一起打包提供
-- `naiwa_gomoku_matches` — 五子棋每局流水，后台 ④ 面板汇总游玩人数、AI 胜 / 真人胜 / 败局
-- `cloud/` — 会话门禁、云同步、在线心跳
-- `server.js` — 单进程 Node 服务：静态文件 + 全部 API + socket.io
+```bash
+npm install
+npx cap add android          # 生成 android/ 工程（已被 .gitignore 忽略）
+npm run build:apk            # = npx cap sync + ./gradlew assembleDebug
+# 产物：android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-**口径**：站点不收集真实姓名，前台与所有榜单**只显示昵称**；账号只有昵称、密码哈希和注册时间。刷新免登录，换 IP 要重新输密码，换浏览器自动填昵称。
+Capacitor 用 `https://localhost` 这类自定义 scheme 加载 `www/`，所以页面里 `fetch('./公告.txt')`、`fetch('fuguo/words.json')` 都能正常工作。
 
-**性能**：全站渲染统一 30fps（五子棋是回合制、无帧循环），全站 `backdrop-filter` 毛玻璃已清零，云同步空轮询已收敛。
+### B. 原生 WebView（不用 Node，Android Studio 直接开）
 
----
+1. Android Studio → Open → 选 `android-webview/` 目录
+2. 等 Gradle Sync 完成
+3. Build → Build Bundle(s) / APK(s) → Build APK(s)
 
-## 不入库的东西
+`app/build.gradle` 里的 `syncWebAssets` 任务会在 `preBuild` 前自动把 `../../www` 复制进 `app/src/main/assets/www/`，不用手动拷。`MainActivity` 用 `WebViewAssetLoader` 把资源映射到 `https://appassets.androidplatform.net/assets/www/index.html`，`localStorage`、音频自动播放、返回键、相对路径 fetch 都配好了。
 
-`.gitignore` 排除了：`node_modules/`、`找回密码验证码.txt`（每小时变化的当前有效码）、`*.log`、`*.pid`、`011.mp4`。
+命令行也行（需本机装 Gradle 8.0 + Android SDK 34）：
 
-仓库里**不含**：数据库口令、任何真实姓名名单、当前有效的找回密码验证码、任何访问令牌、运行时日志。公开仓库请勿把 `config.json` 填好后再提交。
+```bash
+cd android-webview && gradle assembleDebug
+```
+
+> 仓库里没有 `gradle-wrapper.jar`（二进制文件不入库）。用 Android Studio 打开会自动补齐，或用系统 `gradle` 命令。
 
 ---
 
-## 声明
+## 不在包里的大文件
 
-仅供个人存档、学习与交流。原项目权利归各自原作者；本仓库的二次改造部分与原作者无关，也不构成对任何原项目的官方发布或替代。
+这几样**本来就没上传过 GitHub**（main 分支里也只是占位说明），APK 里同样没有，游戏会自动跳过，不影响玩：
+
+- `PDF/数学.pdf` 等 6 本教材 → 课本页显示占位说明
+- `1.mp3`（贪吃蛇 BGM）→ 静音，按钮不报错
+- `011.mp4`（陈富国行动片头）→ 32 秒片头自动跳过
+
+想补进去：把文件放进 `www/` 对应位置，重新构建即可。
+
+---
+
+## 二改声明
+
+本仓库是在以下公开项目基础上**二次改造**出来的，与原作者**没有任何关系**，非官方版本，原作者未参与、未审阅、未授权、未背书：
+
+- `a616181919/yongzhe-naiwa-chuan` — 勇者奶蛙传
+- `m0Corut/snake-io-multiplayer` — 多人联机贪吃蛇
+- `gityuanbao/liuxiaoyan-action` — 刘晓艳行动（陈富国行动的结构参考）
+- `windoze/gomoku` — 五子棋
+- 鲁教版五四制英语词表、站方自行提供的照片与合成立绘、ZCOOL KuaiLe 字体、Phaser 3
+
+详见 `贡献名单.md`。站点内新增的登录/后台/榜单/服务器版代码在**这一版里已全部删除**，本版只保留纯前端与离线改造部分。

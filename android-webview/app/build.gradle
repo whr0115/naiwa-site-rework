@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.naiwa.offline'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.naiwa.offline"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+        debug   { debuggable false }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// ★ 构建前把仓库里的 www/ 同步进 APK 的 assets/www/，不用手动复制
+task syncWebAssets(type: Copy) {
+    from('../../www')
+    into('src/main/assets/www')
+}
+tasks.named('preBuild') { dependsOn syncWebAssets }
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.webkit:webkit:1.8.0'
+}
