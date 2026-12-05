@@ -80,7 +80,8 @@ cd standalone
 ./build-apk.sh       # 输出 dist/勇者奶蛙传-离线版.apk
 ```
 
-详见 `构建APK.md` 路线 C。
+详见 `构建APK.md` 路线 C；逐步原理与全部踩坑记录见 `standalone/编译流程复现.md`。
+（v1.0.1 已修复 Android 11+ 安装报 `-124` 的问题：`resources.arsc` 必须未压缩且 4 字节对齐。）
 
 ---
 

@@ -186,3 +186,33 @@ launchable-activity: name='com.naiwa.offline.MainActivity'
 
 把 APK 传到安卓手机（微信/QQ 发文件、数据线、或手机浏览器直接打开 Release 下载），
 系统提示「未知来源应用」时允许即可。首次安装后不需要联网。
+
+
+### ⚠️ 坑 4 · 真机安装报 `-124`（v1.0.1 已修复）
+
+手机弹出：
+
+```
+-124: Failed parse during installPackageLI: Targeting R+ (version 30 and above)
+      requires the resources.arsc of installed APKs to be stored uncompressed
+      and aligned on a 4-byte boundary
+```
+
+**原因**：`build-apk.sh` 第 5 步用 `zipfile.ZipFile(..., ZIP_DEFLATED)` 重写全部条目，
+把 `aapt2` 原本 **STORED（未压缩）** 的 `resources.arsc` 压成了 DEFLATE。
+`zipalign` 只负责对齐、不会解压，于是数据被压缩且偏移 `%4=3`，
+Android 11+（targetSdk ≥ 30）解析阶段直接拒绝安装。
+
+**修复**：逐条保留原 `compress_type`，`resources.arsc` 强制 `ZIP_STORED`；
+`zipalign` 改成 `-f 4`；出包前加硬校验（STORED + 数据偏移 `%4==0`），
+不满足直接 assert 失败，不再等到装手机才发现。
+
+| | 修复前 | 修复后 |
+|---|---|---|
+| `resources.arsc` 压缩 | DEFLATED（912→272） | STORED（912） |
+| 数据偏移 | 2147，`%4=3` | 2148，`%4=0` |
+| 手机安装 | `-124` 失败 | 正常 |
+
+> 别用「把 targetSdk 降到 29」绕开 —— 那是掩盖问题，不是修问题。
+
+完整的逐步原理、4 个坑与全部验证命令见 `standalone/编译流程复现.md`。

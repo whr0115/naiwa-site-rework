@@ -69,6 +69,13 @@ mapfile -t CLASSES < <(find "$OUT/classes" -name '*.class' | sort)
 "$D8" --lib "$ANDROID_JAR" --min-api 23 --output "$OUT/dex" "${CLASSES[@]}"
 
 echo "[5/7] 组装 APK：基础包 + classes.dex + assets/www"
+# 关键：Android 11+（targetSdk >= 30）要求 resources.arsc 必须
+#   (a) 未压缩 STORED   (b) 数据偏移 4 字节对齐
+# aapt2 link 出来的 base.apk 本来就是 STORED 的，若用 zipfile 默认
+# ZIP_DEFLATED 重写全部条目，会把它压掉 —— 安装时报
+#   -124: Targeting R+ requires the resources.arsc of installed APKs
+#         to be stored uncompressed and aligned on a 4-byte boundary
+# 所以这里必须逐条保留原 compress_type，并对 resources.arsc 强制 STORED。
 python3 - "$OUT/base.apk" "$OUT/dex/classes.dex" "$WWW" "$OUT/unsigned.apk" <<'PY'
 import sys, os, zipfile
 base, dex, www, out = sys.argv[1:5]
@@ -76,7 +83,14 @@ zin = zipfile.ZipFile(base, 'r')
 names = set(zin.namelist())
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for i in zin.infolist():
-        z.writestr(i.filename, zin.read(i.filename))
+        # 新建干净 ZipInfo：不继承原 extra（避免 zipalign 重复填充 padding）
+        ni = zipfile.ZipInfo(i.filename, i.date_time)
+        ni.compress_type = i.compress_type
+        ni.external_attr = i.external_attr
+        ni.create_system = i.create_system
+        if i.filename == 'resources.arsc':
+            ni.compress_type = zipfile.ZIP_STORED
+        z.writestr(ni, zin.read(i.filename))
     zin.close()
     if 'classes.dex' in names:
         raise SystemExit('base.apk 里已有 classes.dex，冲突')
@@ -89,10 +103,17 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
             z.write(p, arc)
             n += 1
     print('  打入 www 文件:', n)
+
+# 组装完立刻自检，别等到装手机才发现
+z = zipfile.ZipFile(out)
+i = z.getinfo('resources.arsc')
+assert i.compress_type == zipfile.ZIP_STORED, 'resources.arsc 不是 STORED'
+z.close()
+print('  resources.arsc: STORED ✓')
 PY
 
-echo "[6/7] zipalign"
-"$ZIPALIGN" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
+echo "[6/7] zipalign -f 4（对齐未压缩条目，含 resources.arsc）"
+"$ZIPALIGN" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
 echo "[7/7] 调试签名（v1 + v2）"
 # apksigner 的 v2 摘要用 FileChannel 并发分块读；在 overlayfs / 部分容器
@@ -118,6 +139,25 @@ fi
 cp "$SIGN_OUT" "$DIST/$APK_NAME"
 rm -f /dev/shm/naiwa-sign-in.apk /dev/shm/naiwa-sign-out.apk
 "$APKSIGNER" verify --verbose "$DIST/$APK_NAME" | head -8
+
+echo "[校验] R+ 安装前置条件"
+python3 - "$DIST/$APK_NAME" <<'PY'
+import sys, zipfile, struct
+p = sys.argv[1]
+z = zipfile.ZipFile(p)
+i = z.getinfo('resources.arsc')
+with open(p, 'rb') as f:
+    f.seek(i.header_offset)
+    h = f.read(30)
+nl, el = struct.unpack('<HH', h[26:30])
+data_off = i.header_offset + 30 + nl + el
+print('  resources.arsc: compress_type=%d (0=STORED) 数据偏移=%d  %%4=%d'
+      % (i.compress_type, data_off, data_off % 4))
+assert i.compress_type == zipfile.ZIP_STORED, 'resources.arsc 被压缩了，R+ 装不上'
+assert data_off % 4 == 0, 'resources.arsc 没 4 字节对齐，R+ 装不上'
+print('  ✓ 满足 Android 11+ (targetSdk>=30) 解析要求')
+z.close()
+PY
 
 echo
 echo "✅ 完成：$DIST/$APK_NAME"
