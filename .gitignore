@@ -11,3 +11,7 @@ android-webview/local.properties
 *.aab
 .DS_Store
 android-webview/app/src/main/assets/www/
+standalone/tools/
+standalone/.downloads/
+standalone/build/
+standalone/dist/*.apk

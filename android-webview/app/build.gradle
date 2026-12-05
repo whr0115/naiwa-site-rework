@@ -32,7 +32,4 @@ task syncWebAssets(type: Copy) {
 }
 tasks.named('preBuild') { dependsOn syncWebAssets }
 
-dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'androidx.webkit:webkit:1.8.0'
-}
+// 零第三方依赖：只用 Android 框架本身，Gradle 构建时不拉任何 Maven 包

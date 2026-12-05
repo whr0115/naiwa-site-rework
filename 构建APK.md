@@ -121,3 +121,68 @@ web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
 
 **Q：AI 机器人在哪？**
 贪吃蛇场上 4 个、扔奶球 6 个、五子棋两种模式各一个、陈富国行动榜单里 3 个练习对手。
+
+
+---
+
+## 路线 C · 零依赖手工打包（已实测出包，最省事）
+
+**不用 Android Studio、不用 Node、不用 Gradle、不拉任何 Maven 依赖。**
+只用 Android SDK build-tools 的 4 个二进制 + `android.jar` + ECJ 编译器，7 步出包。
+本机已用这条链路产出 12 MB 的可安装 APK。
+
+```bash
+cd standalone
+./fetch-tools.sh     # 第一次：腾讯云镜像下载工具链，约 120 MB
+./build-apk.sh       # → dist/勇者奶蛙传-离线版.apk
+```
+
+`fetch-tools.sh` 只取需要的文件：
+
+| 来源 | 取什么 |
+|---|---|
+| `AndroidSDK/build-tools_r34-linux.zip` | `aapt2`、`d8`、`zipalign`、`apksigner`、`lib/d8.jar`、`lib/apksigner.jar`、`lib64/libc++.so` |
+| `AndroidSDK/platform-34-ext12_r01.zip` | 只提 `android.jar`（不展开两万多个小资源，秒级完成） |
+| Maven 镜像 | `ecj-3.33.0.jar`（替代 javac，Java 11 就能跑） |
+
+全部走 `mirrors.cloud.tencent.com`，国内直连，不需要登录、不需要 key。
+
+### build-apk.sh 的 7 步
+
+1. `aapt2 compile --dir res` → 编译资源
+2. `aapt2 link` → 基础 APK + `R.java`（minSdk 23 / targetSdk 34）
+3. `ECJ` 编译 `MainActivity.java`（`-bootclasspath android.jar`，无 AndroidX）
+4. `d8` → `classes.dex`
+5. Python 把 `base.apk` + `classes.dex` + `assets/www/`（170 个文件）合成未签名包
+6. `zipalign -p 4`
+7. `apksigner` v1 + v2 签名（自动生成的 debug keystore）
+
+`MainActivity.java` 已改成**纯 Android 框架实现**：不用 `WebViewAssetLoader`（那是 AndroidX 库），自己按虚拟域名 `appassets.androidplatform.net` 拦截请求并从 `assets/www/` 吐文件，带 MIME 判断。所以整条链路零第三方依赖。
+
+### 一个环境坑（脚本里已处理）
+
+`apksigner` 算 v2 摘要时用 `FileChannel` 并发分块读，在 overlayfs / 部分容器文件系统上会报
+`java.io.IOException: Input/output error`。**把输入 APK 放到 `/dev/shm`（tmpfs）再签就稳过**，
+与 APK 本身无关。`build-apk.sh` 已自动判断并回退；没有 `/dev/shm` 时走普通目录。
+
+### 产物自检
+
+```bash
+$ apksigner verify --verbose 勇者奶蛙传-离线版.apk
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+
+$ aapt2 dump badging 勇者奶蛙传-离线版.apk
+package: name='com.naiwa.offline' versionCode='1' versionName='1.0'
+sdkVersion:'23'  targetSdkVersion:'34'
+launchable-activity: name='com.naiwa.offline.MainActivity'
+```
+
+`aapt2 dump permissions` 只输出 `package:` 一行 —— **没有任何权限**，包括 `INTERNET`。
+
+### 安装
+
+把 APK 传到安卓手机（微信/QQ 发文件、数据线、或手机浏览器直接打开 Release 下载），
+系统提示「未知来源应用」时允许即可。首次安装后不需要联网。

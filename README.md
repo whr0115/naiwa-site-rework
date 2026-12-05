@@ -53,16 +53,38 @@ www/                        ★ 站点源码，也是 APK 的 WebView 内容
   fuguo/ idle/ PDF/ 素材/
   site-adapt.*               横竖屏 / 键盘适配
 android-webview/            ★ 可直接用 Android Studio 打开的原生 WebView 工程
-  app/src/main/java/.../MainActivity.java
+  app/src/main/java/.../MainActivity.java   （纯 Android 框架，零第三方依赖）
   app/build.gradle          构建前自动把 www/ 同步进 assets/www/
   ...
+standalone/                 ★ 零依赖手工打包（已实测出包）
+  fetch-tools.sh            从国内镜像备好 aapt2 / d8 / zipalign / apksigner / ECJ
+  build-apk.sh              7 步出 .apk，含 v1+v2 签名
+  dist/                     产物（gitignore 忽略）
 ```
 
 `www/` 里 **没有任何** `/api/...`、`socket.io`、`io()`、跨域 fetch，也不申请 `INTERNET` 权限。
 
 ---
 
-## 两条构建路线（任选其一）
+## 已实测出包 ✅
+
+`standalone/` 里是一条**零依赖手工打包链路**，本机实测已产出可直接安装的
+`勇者奶蛙传-离线版.apk`（12 MB，v1 + v2 + v3 签名，Android 6.0+ / API 23+）。
+GitHub 的 Release 里也放了一份，手机浏览器打开就能下载安装。
+
+不用 Android Studio、不用 Gradle、不拉 Maven 依赖：
+
+```bash
+cd standalone
+./fetch-tools.sh     # 第一次：从国内镜像备好工具链（约 120 MB）
+./build-apk.sh       # 输出 dist/勇者奶蛙传-离线版.apk
+```
+
+详见 `构建APK.md` 路线 C。
+
+---
+
+## 三条构建路线（任选其一）
 
 ### A. Capacitor（推荐，Node 环境）
 
